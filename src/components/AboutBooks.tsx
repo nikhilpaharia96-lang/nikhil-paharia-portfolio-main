@@ -213,7 +213,7 @@ const BOOKS: Book[] = [
         </>
       ),
       r: (
-        <dl style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3.4cqw", margin: 0 }}>
+        <dl className="ab-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3.4cqw", margin: 0 }}>
           {STATS.map(({ label, value }) => (
             <div key={label} className="ab-stat">
               <dt className="sr-only">{label}</dt>
@@ -237,7 +237,7 @@ const BOOKS: Book[] = [
         </>
       ),
       r: (
-        <div style={{ display: "grid", gap: "5cqw" }}>
+        <div className="ab-what" style={{ display: "grid", gap: "5cqw" }}>
           <div>
             <Code2 style={{ width: "8cqw", height: "8cqw", color: "#1266F1" }} aria-hidden="true" />
             <h4 className="ab-display" style={{ fontSize: "6.6cqw", margin: "2cqw 0 1cqw" }}>Full-Stack Development</h4>
@@ -264,7 +264,7 @@ const BOOKS: Book[] = [
         </>
       ),
       r: (
-        <ul style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3cqw", listStyle: "none", padding: 0, margin: 0 }}>
+        <ul className="ab-techgrid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3cqw", listStyle: "none", padding: 0, margin: 0 }}>
           {TECH.map((t) => (
             <li key={t.name} className="ab-chip dark" style={{ fontSize: "4.2cqw", padding: "3cqw" }}>
               <span aria-hidden="true" style={{ fontSize: "6cqw", display: "grid", placeItems: "center" }}>{t.node}</span>{t.name}
@@ -432,15 +432,15 @@ function BookViewer({ index, onClose, onChange }: { index: number; onClose: () =
         </div>
 
         <div className="ab-row">
-          <button type="button" className="ab-pill ab-mono" onClick={prevBook}>‹ Prev book</button>
+          <button type="button" className="ab-pill ab-mono" onClick={prevBook} aria-label="Previous book">‹ Prev<span className="ab-more"> book</span></button>
           <div className="ab-leds" role="group" aria-label="Books">
             {BOOKS.map((b, i) => (
               <button key={b.id} type="button" className="ab-led" aria-label={`Book ${i + 1}: ${b.title}`} aria-current={i === index ? "true" : undefined} onClick={() => onChange(i)} />
             ))}
           </div>
-          <button type="button" className="ab-pill ab-mono" onClick={nextBook}>Next book ›</button>
+          <button type="button" className="ab-pill ab-mono" onClick={nextBook} aria-label="Next book">Next<span className="ab-more"> book</span> ›</button>
         </div>
-        <p className="ab-hint ab-mono"><span className="desk">[ ← → ] Turn pages · </span>[ Click ] the book · [ Esc ] Close</p>
+        <p className="ab-hint ab-mono"><span className="desk">[ ← → ] Turn pages · </span>[ <span className="ab-fine">Click</span><span className="ab-coarse">Tap</span> ] the book · [ Esc ] Close</p>
       </div>
     </div>,
     document.body,
@@ -543,7 +543,7 @@ export default function AboutBooks() {
           <p className="ab-mono min-w-[150px] text-center text-xs font-bold uppercase tracking-widest" aria-live="polite">{pad(active + 1)} / {pad(TOTAL)} · {BOOKS[active].title}</p>
           <button type="button" className="ab-round" onClick={() => setActive((a) => clamp(a + 1))} disabled={active === TOTAL - 1} aria-label="Next book"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
         </div>
-        <p className="ab-hint ab-mono mt-3">Click the centre book to open it</p>
+        <p className="ab-hint ab-mono mt-3"><span className="ab-fine">Click</span><span className="ab-coarse">Tap</span> the centre book to open it</p>
       </div>
 
       {open !== null && <BookViewer index={open} onClose={() => setOpen(null)} onChange={setOpen} />}
