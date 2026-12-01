@@ -225,3 +225,11 @@ html.dark .ab-viewer { color: #e8eeff; background: linear-gradient(180deg, #0c1a
   .ab-close .sw .ab-x { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; background: #0b1020; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
   .ab-close small { display: none; }
 }
+
+/* Phone design: bigger hero book, tighter overlapping neighbours, sticker tucked in the corner */
+@media (max-width: 640px) {
+  .ab-section { --bw: min(62vw, 250px); --so: .68; padding: 3.5rem 0 3rem; }
+  .ab-stage { height: calc(var(--bh) + 56px); }
+  .ab-sticker { right: -8px; top: -10px; font-size: 10px; padding: 3px 8px; }
+  .ab-book[data-active="true"] .ab-book-in { filter: drop-shadow(0 18px 18px rgba(8, 24, 70, .35)); }
+}

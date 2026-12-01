@@ -517,7 +517,7 @@ export default function AboutBooks() {
             const a = Math.abs(o);
             const style: CSSProperties = {
               transform: ready
-                ? `translateX(calc(var(--bw) * ${o * 0.86})) translateZ(${-a * 150}px) rotateY(${-o * 32}deg)`
+                ? `translateX(calc(var(--bw) * var(--so, .86) * ${o})) translateZ(${-a * 150}px) rotateY(${-o * 32}deg)`
                 : `translateX(0) translateZ(-300px) rotateY(0deg) scale(.9)`,
               opacity: !ready || a > 2 ? 0 : 1,
               transitionDelay: ready && !rm ? `${a * 70}ms` : "0ms",
