@@ -380,8 +380,8 @@ function BookViewer({ index, onClose, onChange }: { index: number; onClose: () =
             <h3 className="ab-v-title ab-serif">{book.title}</h3>
           </div>
           <button ref={closeRef} type="button" className="ab-close" onClick={close} aria-label="Close book (Escape)">
-            <span className="sw ab-mono"><span>ON</span><span>OFF</span></span>
-            <small className="ab-mono">CLOSE · ESC</small>
+            <span className="sw ab-mono"><span>ON</span><span>OFF</span><span className="ab-x">✕ Close</span></span>
+            <small className="ab-mono">CLOSE<span className="ab-fine"> · ESC</span></small>
           </button>
         </div>
 
@@ -440,7 +440,7 @@ function BookViewer({ index, onClose, onChange }: { index: number; onClose: () =
           </div>
           <button type="button" className="ab-pill ab-mono" onClick={nextBook} aria-label="Next book">Next<span className="ab-more"> book</span> ›</button>
         </div>
-        <p className="ab-hint ab-mono"><span className="desk">[ ← → ] Turn pages · </span>[ <span className="ab-fine">Click</span><span className="ab-coarse">Tap</span> ] the book · [ Esc ] Close</p>
+        <p className="ab-hint ab-mono"><span className="desk">[ ← → ] Turn pages · </span>[ <span className="ab-fine">Click</span><span className="ab-coarse">Tap</span> ] the book<span className="ab-coarse"> · swipe to flip</span><span className="ab-fine"> · [ Esc ] Close</span></p>
       </div>
     </div>,
     document.body,
