@@ -6,12 +6,28 @@
   overflow: hidden;
   pointer-events: none;
   contain: layout paint;
+
+  /* Parallax inputs, written by ParallaxLandscape.tsx (one write per frame). */
+  --ps: 0; /* scroll progress through the hero, 0 → 1 */
+  --mx: 0; /* pointer, -1 → 1 */
+  --my: 0;
+  /* Every layer is scaled up by this much so a parallax shift never exposes an edge.
+     Must stay larger than the biggest per-layer travel in DEPTH (ParallaxLandscape.tsx):
+     3% of the hero height each side ≈ 23px at 768px tall. */
+  --px-overscan: 1.06;
 }
 
-/* One stacked layer of the photo / fog / light. */
+/* One stacked layer of the photo / fog / light. Per-layer --px-sy / --px-dx / --px-dy set the depth. */
 .px-layer {
   position: absolute;
   inset: 0;
+  transform: translate3d(
+      calc(var(--mx) * var(--px-dx, 0) * 1px),
+      calc((var(--ps) * var(--px-sy, 0) + var(--my) * var(--px-dy, 0)) * 1px),
+      0
+    )
+    scale(var(--px-overscan));
+  will-change: transform;
 }
 
 /* Photo layers share the same background image, size and position. */
@@ -82,6 +98,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* No parallax, no overscan: back to the original flat composition. */
+  .px-layer {
+    transform: none;
+    will-change: auto;
+  }
   .px-fog__drift,
   .px-light {
     animation: none;
