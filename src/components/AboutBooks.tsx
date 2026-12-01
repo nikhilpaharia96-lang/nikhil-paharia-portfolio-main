@@ -464,6 +464,19 @@ export default function AboutBooks() {
     io.observe(el);
     return () => io.disconnect();
   }, [rm]);
+  // Auto-slide: advance every few seconds while the shelf is on screen.
+  // Pauses while a book is open, while hovering, and for a while after any manual interaction.
+  const lastTouch = useRef(0);
+  const hovering = useRef(false);
+  const poke = () => { lastTouch.current = Date.now(); };
+  useEffect(() => {
+    if (rm || !ready || open !== null) return;
+    const id = window.setInterval(() => {
+      if (hovering.current || Date.now() - lastTouch.current < 6000) return;
+      setActive((a) => (a >= TOTAL - 1 ? 0 : a + 1));
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [rm, ready, open]);
   const drag = useRef<{ x: number } | null>(null);
   const clamp = (i: number) => Math.max(0, Math.min(TOTAL - 1, i));
 
@@ -488,8 +501,10 @@ export default function AboutBooks() {
           role="region"
           aria-roledescription="carousel"
           aria-label="About me books — use left and right arrows"
-          onKeyDown={onKey}
-          onPointerDown={(e) => { drag.current = { x: e.clientX }; }}
+          onKeyDown={(e) => { poke(); onKey(e); }}
+          onPointerEnter={(e) => { if (e.pointerType === "mouse") hovering.current = true; }}
+          onPointerLeave={() => { hovering.current = false; poke(); }}
+          onPointerDown={(e) => { poke(); drag.current = { x: e.clientX }; }}
           onPointerUp={(e) => {
             const d = drag.current; drag.current = null;
             if (!d) return;
@@ -536,9 +551,9 @@ export default function AboutBooks() {
         </div>
 
         <div className="ab-ctrl ab-shelfnav">
-          <button type="button" className="ab-round" onClick={() => setActive((a) => clamp(a - 1))} disabled={active === 0} aria-label="Previous book"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>
+          <button type="button" className="ab-round" onClick={() => { poke(); setActive((a) => clamp(a - 1)); }} disabled={active === 0} aria-label="Previous book"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>
           <p className="ab-mono min-w-[150px] text-center text-xs font-bold uppercase tracking-widest" aria-live="polite">{pad(active + 1)} / {pad(TOTAL)} · {BOOKS[active].title}</p>
-          <button type="button" className="ab-round" onClick={() => setActive((a) => clamp(a + 1))} disabled={active === TOTAL - 1} aria-label="Next book"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
+          <button type="button" className="ab-round" onClick={() => { poke(); setActive((a) => clamp(a + 1)); }} disabled={active === TOTAL - 1} aria-label="Next book"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
         </div>
         <p className="ab-hint ab-shelfnav ab-mono mt-3"><span className="ab-fine">Click</span><span className="ab-coarse">Tap</span> the centre book to open it</p>
       </div>
