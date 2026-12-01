@@ -534,12 +534,12 @@ export default function AboutBooks() {
           })}
         </div>
 
-        <div className="ab-ctrl">
+        <div className="ab-ctrl ab-shelfnav">
           <button type="button" className="ab-round" onClick={() => setActive((a) => clamp(a - 1))} disabled={active === 0} aria-label="Previous book"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>
           <p className="ab-mono min-w-[150px] text-center text-xs font-bold uppercase tracking-widest" aria-live="polite">{pad(active + 1)} / {pad(TOTAL)} · {BOOKS[active].title}</p>
           <button type="button" className="ab-round" onClick={() => setActive((a) => clamp(a + 1))} disabled={active === TOTAL - 1} aria-label="Next book"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
         </div>
-        <p className="ab-hint ab-mono mt-3"><span className="ab-fine">Click</span><span className="ab-coarse">Tap</span> the centre book to open it</p>
+        <p className="ab-hint ab-shelfnav ab-mono mt-3"><span className="ab-fine">Click</span><span className="ab-coarse">Tap</span> the centre book to open it</p>
       </div>
 
       {open !== null && <BookViewer index={open} onClose={() => setOpen(null)} onChange={setOpen} />}

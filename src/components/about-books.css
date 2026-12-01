@@ -214,3 +214,6 @@ html.dark .ab-viewer { color: #e8eeff; background: linear-gradient(180deg, #0c1a
   .ab-key, .ab-green { white-space: nowrap; }
   .ab-green { font-size: 10.5px; letter-spacing: .08em; }
 }
+
+/* Phones: swipe to change books, so hide the arrow row and hint under the shelf */
+@media (max-width: 640px) { .ab-shelfnav { display: none !important; } }
