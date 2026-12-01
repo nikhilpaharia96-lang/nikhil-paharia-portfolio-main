@@ -1,0 +1,86 @@
+/* Footer — Apple-style: quiet grey surface, SF type, hairlines, collapsible link groups on phones.
+   Own class names (af-*) so dark-theme.css substring rules never recolor them. */
+.af {
+  --af-bg: #f5f5f7;
+  --af-ink: #1d1d1f;
+  --af-mute: #6e6e73;
+  --af-line: #d2d2d7;
+  --af-link: #0066cc;
+  --af-blue: #0071e3;
+  --af-blue-hover: #0077ed;
+  position: relative;
+  background: var(--af-bg);
+  color: var(--af-mute);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 0 0 10rem; /* room for the floating call / WhatsApp / quote buttons on phones */
+}
+html.dark .af {
+  --af-bg: #161617;
+  --af-ink: #f5f5f7;
+  --af-mute: #a1a1a6;
+  --af-line: #424245;
+  --af-link: #2997ff;
+  --af-blue: #0a84ff;
+  --af-blue-hover: #409cff;
+}
+.af-wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+
+/* ---- Hero ---- */
+.af-hero { padding: 56px 0 40px; text-align: center; }
+.af-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .01em; color: var(--af-mute); }
+.af-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #30d158; }
+.af-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid #30d158; opacity: 0; animation: af-ping 2.4s ease-out infinite; }
+@keyframes af-ping { 0% { transform: scale(.6); opacity: .8; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
+.af-h { margin: 12px 0 0; font-size: 32px; line-height: 1.125; font-weight: 600; letter-spacing: -.003em; color: var(--af-ink); }
+.af-sub { margin: 10px 0 0; font-size: 17px; line-height: 1.47; letter-spacing: -.022em; color: var(--af-mute); }
+.af-cta { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; }
+.af-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px;
+  border-radius: 980px; background: var(--af-blue); color: #fff; font-size: 17px; font-weight: 400; letter-spacing: -.022em;
+  text-decoration: none; transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+.af-btn:hover { background: var(--af-blue-hover); }
+.af-btn:active { transform: scale(.97); }
+.af-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; letter-spacing: -.022em; color: var(--af-link); text-decoration: none; }
+.af-link:hover { text-decoration: underline; }
+
+/* ---- Link groups ---- */
+.af-groups { border-top: 1px solid var(--af-line); }
+.af-group { border-bottom: 1px solid var(--af-line); }
+.af-gh {
+  all: unset; box-sizing: border-box; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between;
+  font-size: 14px; font-weight: 600; letter-spacing: -.016em; color: var(--af-ink); cursor: pointer;
+}
+.af-gh:focus-visible, .af-a:focus-visible, .af-link:focus-visible, .af-btn:focus-visible, .af-top:focus-visible { outline: 2px solid var(--af-blue); outline-offset: 2px; border-radius: 6px; }
+.af-chev { width: 10px; height: 10px; border-right: 1.5px solid var(--af-mute); border-bottom: 1.5px solid var(--af-mute); transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms ease-out; }
+.af-gh[aria-expanded="true"] .af-chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.af-list { list-style: none; margin: 0; padding: 0 0 14px; display: none; }
+.af-list[data-open="true"] { display: block; }
+.af-a { display: flex; align-items: center; min-height: 40px; font-size: 14px; letter-spacing: -.016em; color: var(--af-mute); text-decoration: none; }
+.af-a:hover { color: var(--af-ink); text-decoration: underline; }
+
+/* ---- Legal row ---- */
+.af-legal { padding: 18px 0 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.33; letter-spacing: -.01em; }
+.af-legal p { margin: 0; }
+.af-top { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 12px; color: var(--af-link); cursor: pointer; }
+.af-top:hover { text-decoration: underline; }
+
+/* ---- Desktop: groups become open columns ---- */
+@media (min-width: 768px) {
+  .af { padding-bottom: 88px; } /* keeps the legal row clear of the floating quote pill */
+  .af-hero { padding: 72px 0 56px; }
+  .af-h { font-size: 40px; line-height: 1.1; }
+  .af-sub { font-size: 21px; }
+  .af-groups { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 96px; padding-top: 20px; }
+  .af-group { border-bottom: 0; }
+  .af-gh { cursor: default; min-height: 32px; pointer-events: none; font-size: 12px; color: var(--af-ink); }
+  .af-chev { display: none; }
+  .af-list { display: block; padding-bottom: 0; }
+  .af-a { min-height: 28px; font-size: 12px; }
+  .af-legal { flex-direction: row; align-items: center; justify-content: space-between; border-top: 1px solid var(--af-line); margin-top: 20px; padding: 14px 0 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-dot::after { animation: none; }
+  .af-btn, .af-chev { transition: none; }
+}
