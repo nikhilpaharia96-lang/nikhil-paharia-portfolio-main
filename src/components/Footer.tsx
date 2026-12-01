@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import footerBg from "../assets/images/footer-bg.webp";
 import { getLenis } from "@/lib/smoothScroll";
 import { PHONE_DISPLAY, PHONE_TEL, waLink } from "@/lib/contact";
 import "./footer-apple.css";
@@ -49,6 +50,10 @@ export default function Footer() {
 
   return (
     <footer className="af" aria-label="Site footer">
+      <div className="af-bg" aria-hidden="true">
+        <img src={footerBg} alt="" loading="lazy" decoding="async" />
+        <div className="af-veil" />
+      </div>
       <div className="af-wrap">
         <motion.section className="af-hero" variants={rise} initial="hidden" whileInView="show" viewport={view}>
           <span className="af-eyebrow">
