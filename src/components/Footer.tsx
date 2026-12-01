@@ -118,7 +118,7 @@ export default function Footer() {
   const headingWords = "Let's build the future.".split(" ");
 
   return (
-    <footer ref={footerRef} className="relative bg-blue-50 pt-6 md:pt-7 pb-24 md:pb-5 border-t border-blue-100 overflow-hidden">
+    <footer ref={footerRef} className="relative bg-blue-50 pt-6 md:pt-7 pb-44 md:pb-5 border-t border-blue-100 overflow-hidden">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <motion.div className="absolute inset-0" style={{ y: bgY }}>
           <img
@@ -174,7 +174,7 @@ export default function Footer() {
             </span>
             Taking new projects
           </motion.span>
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-0 text-center" style={FONT_HEADING} aria-label="Let's build the future.">
+          <h2 className="text-[1.9rem] leading-tight md:text-3xl font-bold text-foreground mb-0 text-center" style={FONT_HEADING} aria-label="Let's build the future.">
             <span className="inline-flex flex-wrap justify-center" aria-hidden="true">
               {headingWords.map((w, i) => (
                 <span key={i} className="relative inline-block overflow-hidden mr-[0.24em] py-[0.1em] -my-[0.1em]">
@@ -261,7 +261,7 @@ export default function Footer() {
                     {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
 
                     variants={child}
-                    className={`footer-social interactive w-10 h-10 rounded-full bg-white/55 flex items-center justify-center ${hoverBg} hover:text-white`}
+                    className={`footer-social interactive w-11 h-11 md:w-10 md:h-10 rounded-full bg-white/55 flex items-center justify-center ${hoverBg} hover:text-white`}
                   >
                     <Icon className="text-lg" />
                   </motion.a>
@@ -277,12 +277,14 @@ export default function Footer() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: false, amount: 0.5 }}
-          className="flex flex-col md:flex-row justify-between items-center gap-1 md:gap-6 pt-2 border-t border-blue-100"
+          className="flex flex-row justify-between items-center gap-3 md:gap-6 pt-2 md:border-t border-blue-100 max-md:mt-3 max-md:rounded-2xl max-md:border max-md:border-white/70 max-md:bg-white/60 max-md:backdrop-blur-md max-md:px-4 max-md:py-2.5"
         >
-          <p className="text-slate-700 text-xs font-medium md:pl-14">
-            © {new Date().getFullYear()} Nikhil Paharia. <span className="hidden sm:inline">All rights reserved.</span>
-          </p>
-          <p className="text-slate-700 text-xs italic">Crafted in Assam, for the world.</p>
+          <div className="text-left md:contents">
+            <p className="text-slate-700 text-xs font-medium md:pl-14">
+              © {new Date().getFullYear()} Nikhil Paharia. <span className="hidden sm:inline">All rights reserved.</span>
+            </p>
+            <p className="text-slate-700 text-xs italic mt-0.5 md:mt-0">Crafted in Assam, for the world.</p>
+          </div>
 
           {/* Back-to-top — elastic morph button with Magnetic */}
           <Magnetic range={60} strength={0.45} scaleHover={1.1}>
@@ -291,7 +293,7 @@ export default function Footer() {
               whileHover={reduce ? undefined : { y: -3, scale: 1.08 }}
               whileTap={reduce ? undefined : { scale: 0.9 }}
               transition={{ type: "spring", stiffness: 380, damping: 22 }}
-              className="footer-top-btn interactive w-10 h-10 rounded-full bg-white/90 border border-blue-200 flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary text-slate-600 overflow-hidden"
+              className="footer-top-btn interactive w-11 h-11 md:w-10 md:h-10 shrink-0 rounded-full bg-white/90 border border-blue-200 flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary text-slate-600 overflow-hidden"
               aria-label="Scroll to top"
             >
               <span className="footer-arrow">
