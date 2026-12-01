@@ -459,7 +459,8 @@ export default function AboutBooks() {
   useEffect(() => {
     const el = stageRef.current;
     if (!el || rm || typeof IntersectionObserver === "undefined") { setReady(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setReady(true); io.disconnect(); } }, { threshold: 0.25 });
+    // Toggle both ways so the reveal replays on every scroll (down and back up).
+    const io = new IntersectionObserver(([e]) => setReady(e.isIntersecting), { threshold: 0.25 });
     io.observe(el);
     return () => io.disconnect();
   }, [rm]);
