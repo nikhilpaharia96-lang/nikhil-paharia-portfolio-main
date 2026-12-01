@@ -478,11 +478,7 @@ export default function AboutBooks() {
       <img src={cloud} alt="" aria-hidden="true" loading="lazy" decoding="async" className="ab-cloud ab-cloud--2" />
 
       <div className="container-tight relative z-10">
-        <div className="mb-2 text-center">
-          <span className="ab-tag ab-mono"><Play className="h-3 w-3" aria-hidden="true" fill="currentColor" /> Book {pad(active + 1)} / {pad(TOTAL)}</span>
-          <h2 className="ab-display mt-3 text-3xl md:text-5xl">The story <span style={{ color: "#1266F1" }}>behind the work</span></h2>
-          <p className="mx-auto mt-2 max-w-md text-sm opacity-80">Pick a book and open it. Eight short chapters about who I am and what I make.</p>
-        </div>
+        <h2 className="sr-only">About me — the story behind the work</h2>
 
         <div
           ref={stageRef}
