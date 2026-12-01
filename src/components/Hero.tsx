@@ -3,11 +3,15 @@ import { SiReact, SiNodedotjs, SiJavascript } from "react-icons/si";
 import TechIcons from "@/components/TechIcons";
 import FloatingParticles from "@/components/FloatingParticles";
 import ParallaxLandscape from "@/components/ParallaxLandscape";
-import { desktopMasks, mobileMasks } from "@/components/parallaxMasks";
+import ParallaxPlates from "@/components/ParallaxPlates";
+import { mobileMasks } from "@/components/parallaxMasks";
+import plateFar from "../assets/images/parallax/plates/far.webp";
+import plateMid from "../assets/images/parallax/plates/mid.webp";
+import plateTerrace from "../assets/images/parallax/plates/terrace.webp";
+import plateLight from "../assets/images/parallax/plates/light.webp";
 import "@/components/brush-reveal.css";
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent, useInView, useReducedMotion } from "@/lib/static-motion";
 import { useRef, useState, useEffect } from "react";
-import teaBg from "../assets/images/file_0000000066b08207b18b1ec1e8269869.png";
 import teaBgMobile from "../assets/images/tea-brush-mobile.webp";
 import SplitText from "@/components/ui/SplitText";
 import HeroCTAs from "@/components/HeroCTA";
@@ -30,14 +34,6 @@ import assamMapImg from "../assets/images/assam-map-transparent.png";
 // export of the identical artwork has genuine transparency.
 import cleanPaperPlane from "../assets/images/Picsart_26-08-04_10-20-09-507.png";
 import cloudPhoto from "../assets/images/cloud.1ec8ee4225bd9e83bdc5.webp";
-
-// NOTE: "Desktop Background 01" (the intended white-left / tea-garden-right
-// composition) was uploaded to the repo as a 0-byte/corrupted file, so it
-// cannot be used yet. `teaBg` (the same landscape photo already used by the
-// mobile Hero) is used below as a TEMPORARY stand-in with adjusted
-// object-position — swap this for the real asset the moment it's
-// re-uploaded with valid image data; no other code needs to change.
-const desktopBg = teaBg;
 
 import cloudImg from "../assets/images/cloud2.895414a23f99e60c66ea.webp";
 
@@ -178,15 +174,14 @@ export default function Hero() {
         <div className="absolute inset-0 bg-gradient-to-t from-white/50 via-transparent to-white/15" />
       </motion.div>
 
-      {/* Background — DESKTOP ONLY (1024px+). Uses the "Desktop Background 01"
-          composition (white-left / tea-garden-right) once that asset is
-          re-uploaded; see the desktopBg note near the imports above. */}
+      {/* Background — DESKTOP ONLY (1024px+): clean depth plates (far sky / pine hills / tea terraces)
+          with scroll + mouse parallax, drifting fog and a sun glow. The diagonal white wash that keeps
+          the left text column readable is part of ParallaxPlates. Mobile keeps the photo version above. */}
       <motion.div style={{ y: smoothBgY }} className="absolute inset-0 z-0 hidden lg:block">
-        <ParallaxLandscape src={desktopBg} position="68% 50%" filter="brightness(0.97) saturate(0.92)" masks={desktopMasks} />
-        {/* Minimal left-side readability scrim only — the real background
-            already bakes its own white-left area in, so this stays light
-            and will likely shrink further (or be removed) once swapped in. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/25 to-transparent" />
+        <ParallaxPlates
+          plates={{ far: plateFar, mid: plateMid, terrace: plateTerrace, light: plateLight }}
+          position="50% 50%"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-white/30 via-transparent to-transparent" />
       </motion.div>
 

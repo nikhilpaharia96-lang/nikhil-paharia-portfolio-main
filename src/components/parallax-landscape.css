@@ -39,6 +39,30 @@
   filter: var(--filter, none);
 }
 
+/* Self-contained plate (ParallaxPlates): each layer carries its own image, all on one canvas. */
+.px-plate {
+  background-image: var(--img);
+  background-size: cover;
+  background-position: var(--pos);
+  background-repeat: no-repeat;
+}
+
+/* Diagonal white wash over the left of the stage (not a .px-layer, so it never moves).
+   133deg runs toward the bottom-right; the white edge sits ~47% along it, i.e. it slants from
+   about 72% of the width at the top to 20% at the bottom, like the original brush edge. */
+.px-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    133deg,
+    #fff 0%,
+    #fff 34%,
+    rgba(255, 255, 255, 0.72) 42%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 60%
+  );
+}
+
 /* Soft alpha cut-out, authored in photo coordinates → same cover/position as the photo. */
 .px-masked {
   -webkit-mask-image: var(--mask);
