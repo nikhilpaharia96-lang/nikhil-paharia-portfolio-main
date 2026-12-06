@@ -712,8 +712,8 @@ export default function Contact() {
               <fm.div variants={stagger} className="flex items-start justify-between gap-2 pt-1">
                 {trustBadges.map(({ img, line1, line2 }) => (
                   <fm.div key={line1} variants={child} className="flex flex-col items-center text-center gap-1.5 flex-1 min-w-0">
-                    <div className="w-full max-w-[9.5rem] aspect-[4/3] rounded-xl overflow-hidden bg-white border border-primary/15 shadow-[0_8px_20px_-12px_rgba(29,111,235,0.4)]">
-                      <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" />
+                    <div className="w-full h-[4.75rem] sm:h-24 flex items-center justify-center px-1.5">
+                      <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain drop-shadow-[0_10px_14px_rgba(29,60,120,0.18)]" />
                     </div>
                     <p className="text-[11px] sm:text-xs font-medium text-slate-600 leading-tight">
                       <span className="block font-semibold text-slate-700">{line1}</span>
