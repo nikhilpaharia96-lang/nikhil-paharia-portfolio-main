@@ -12,7 +12,7 @@ import {
 } from "react-icons/ri";
 import { SiInstagram, SiWhatsapp } from "react-icons/si";
 import Magnetic from "@/components/ui/Magnetic";
-import connectBg from "@/assets/images/showcase-bg.webp";
+import connectBg from "@/assets/images/connect-bg.webp";
 import cloudImg from "@/assets/images/cloud2.895414a23f99e60c66ea.webp";
 import { useReducedFx } from "@/hooks/use-reduced-fx";
 import "./video-showcase/showcase-fx.css";
@@ -474,7 +474,7 @@ export default function Contact() {
             >
               {/* Mountain sky backdrop — fades softly into the page */}
               <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 -top-10 h-[34rem] sm:h-[36rem] -z-10 overflow-hidden rounded-[2rem] [mask-image:linear-gradient(to_bottom,#000_55%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_55%,transparent_100%)]">
-                <img src={connectBg} alt="" className="w-full h-full object-cover object-left opacity-90" loading="lazy" />
+                <img src={connectBg} alt="" className="w-full h-full object-cover object-center opacity-90" loading="lazy" />
                 <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/65 to-white/85" />
                 {/* tiny birds */}
                 <svg viewBox="0 0 60 30" className="absolute right-6 top-24 w-14 text-[#0f2a5c]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
