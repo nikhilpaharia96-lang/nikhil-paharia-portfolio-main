@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { allTestimonials } from "@/constants/testimonials";
 import scenic from "@/assets/images/showcase-bg.webp";
 import comingSoonPoster from "@/assets/images/testimonial-video-coming-soon.webp";
 import AvatarImage from "./AvatarImage";
-import TestimonialVideoModal from "./TestimonialVideoModal";
+import { parseVideoUrl } from "@/utils/videoEmbed";
+
+const FILE_RE = /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i;
 
 const arrow =
   "w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 backdrop-blur border border-white shadow-[0_10px_24px_-10px_rgba(15,45,90,0.45)] flex items-center justify-center text-slate-900 transition hover:bg-white hover:shadow-[0_0_0_4px_rgba(8,102,255,0.16)] active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40";
@@ -39,6 +41,7 @@ export default function FeaturedTestimonial() {
 
   useEffect(() => {
     setNotice(false);
+    setPlaying(null); // switching testimonial stops the video
   }, [index]);
   useEffect(() => {
     if (!notice) return;
@@ -47,6 +50,14 @@ export default function FeaturedTestimonial() {
   }, [notice]);
 
   const onPlay = () => (t.videoUrl ? setPlaying(t.videoUrl) : setNotice(true));
+  const closeVideo = () => {
+    setPlaying(null);
+    playRef.current?.focus();
+  };
+  const inlineEmbed = playing && !FILE_RE.test(playing) ? (() => {
+    const parsed = parseVideoUrl(playing);
+    return parsed && parsed.kind !== "unknown" ? parsed.embedUrl : null;
+  })() : null;
 
   return (
     <div
@@ -95,6 +106,56 @@ export default function FeaturedTestimonial() {
 
         {/* Video message panel */}
         <div className="relative h-52 min-[360px]:absolute min-[360px]:inset-y-0 min-[360px]:right-0 min-[360px]:h-auto min-[360px]:w-[50%] lg:w-[52%]">
+          {playing && (
+            <div
+              className="testi-swap absolute inset-0 z-20 bg-black"
+              onKeyDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+            >
+              {FILE_RE.test(playing) ? (
+                <video
+                  key={playing}
+                  src={playing}
+                  poster={t.videoPoster}
+                  controls
+                  autoPlay
+                  playsInline
+                  onEnded={closeVideo}
+                  className="w-full h-full object-contain bg-black"
+                >
+                  Your browser can&apos;t play this video.
+                </video>
+              ) : inlineEmbed ? (
+                <iframe
+                  key={inlineEmbed}
+                  src={inlineEmbed}
+                  title={`Video message from ${t.name}`}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  frameBorder="0"
+                />
+              ) : (
+                <a
+                  href={playing}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-full flex items-center justify-center text-white/90 text-sm font-semibold underline"
+                >
+                  Open video
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={closeVideo}
+                aria-label="Close video"
+                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
           <img
             src={t.videoPoster ?? (t.videoUrl ? scenic : comingSoonPoster)}
             alt=""
@@ -159,16 +220,6 @@ export default function FeaturedTestimonial() {
         </div>
       </div>
 
-      <TestimonialVideoModal
-        url={playing}
-        title={t.name}
-        caption={`${t.name} · ${t.role}, ${t.company}`}
-        poster={t.videoPoster}
-        onClose={() => {
-          setPlaying(null);
-          playRef.current?.focus();
-        }}
-      />
     </div>
   );
 }
