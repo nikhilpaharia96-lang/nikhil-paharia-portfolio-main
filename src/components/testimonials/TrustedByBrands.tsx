@@ -43,7 +43,30 @@ function BrandLogo({ brand }: { brand: Brand }) {
   );
 }
 
+/** Wordmark-only pill for wide logos (Uber, Shopify…): the logo itself carries the name. */
+function WideBrandItem({ brand }: { brand: Brand }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <li className="flex items-center justify-center shrink-0 mr-[clamp(0.6rem,2.5vw,1rem)] h-[clamp(2.75rem,12vw,3.25rem)] px-[clamp(0.9rem,3.8vw,1.4rem)] rounded-full bg-white/80 border border-slate-200/80 shadow-[0_6px_16px_-10px_rgba(15,45,90,0.35)]">
+      {failed ? (
+        <span className="font-semibold text-[clamp(0.75rem,3.2vw,0.9rem)] text-slate-800 whitespace-nowrap">{brand.name}</span>
+      ) : (
+        <img
+          src={brand.logo}
+          alt={brand.name}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="h-[clamp(1rem,4.6vw,1.4rem)] w-auto max-w-none [filter:brightness(0.8)]"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </li>
+  );
+}
+
 function BrandItem({ brand }: { brand: Brand }) {
+  if (brand.wide) return <WideBrandItem brand={brand} />;
   const name = DISPLAY_NAME[brand.name] ?? brand.name;
   return (
     <li className="flex items-center gap-2.5 shrink-0 mr-[clamp(0.6rem,2.5vw,1rem)] pl-1.5 pr-[clamp(0.9rem,3.5vw,1.25rem)] py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-[0_6px_16px_-10px_rgba(15,45,90,0.35)]">

@@ -718,7 +718,7 @@ body::before {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-.brand-marquee-track { animation: brand-marquee 32s linear infinite; will-change: transform; }
+.brand-marquee-track { animation: brand-marquee 64s linear infinite; will-change: transform; }
 .brand-marquee:hover .brand-marquee-track,
 .brand-marquee:focus-within .brand-marquee-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,13 @@
 import apunbazarLogo from "@/assets/images/testimonials/apunbazar-logo.png";
+import uberLogo from "@/assets/images/testimonials/brands/uber.svg";
+import psgLogo from "@/assets/images/testimonials/brands/psg.svg";
+import supabaseLogo from "@/assets/images/testimonials/brands/supabase.svg";
+import zapierLogo from "@/assets/images/testimonials/brands/zapier.svg";
+import sportskeedaLogo from "@/assets/images/testimonials/brands/sportskeeda.svg";
+import zoominfoLogo from "@/assets/images/testimonials/brands/zoominfo.svg";
+import shopifyLogo from "@/assets/images/testimonials/brands/shopify.svg";
+import bookingLogo from "@/assets/images/testimonials/brands/booking.svg";
+import iheartmediaLogo from "@/assets/images/testimonials/brands/iheartmedia.svg";
 import { Users, Layers, Star, ThumbsUp, Globe2 } from "lucide-react";
 import type { Testimonial, TrustStat, TrustedBrand } from "@/types/testimonial";
 
@@ -251,6 +260,69 @@ export const trustedBrands: TrustedBrand[] = [
     logo: "https://theoutdoorbackpacker.com/ima/logo/logo.png",
     shortName: "PC",
     color: "#e1306c",
+  },
+  {
+    name: "Uber",
+    logo: uberLogo,
+    shortName: "UB",
+    color: "#000000",
+    wide: true,
+  },
+  {
+    name: "PSG",
+    logo: psgLogo,
+    shortName: "PS",
+    color: "#004170",
+    wide: true,
+  },
+  {
+    name: "Supabase",
+    logo: supabaseLogo,
+    shortName: "SU",
+    color: "#3ecf8e",
+    wide: true,
+  },
+  {
+    name: "Zapier",
+    logo: zapierLogo,
+    shortName: "ZA",
+    color: "#ff4f00",
+    wide: true,
+  },
+  {
+    name: "Sportskeeda",
+    logo: sportskeedaLogo,
+    shortName: "SK",
+    color: "#e11d48",
+    wide: true,
+  },
+  {
+    name: "ZoomInfo",
+    logo: zoominfoLogo,
+    shortName: "ZI",
+    color: "#165dff",
+    wide: true,
+  },
+  {
+    name: "Shopify",
+    logo: shopifyLogo,
+    shortName: "SH",
+    color: "#95bf47",
+    wide: true,
+  },
+  {
+    name: "Booking.com",
+    logo: bookingLogo,
+    shortName: "BK",
+    color: "#003b95",
+    wide: true,
+  },
+  {
+    name: "iHeartMedia",
+    logo: iheartmediaLogo,
+    shortName: "iH",
+    color: "#c6002b",
+    wide: true,
   },
   // ─────────────────────────────────────────────────────────────
   // 👇 EXAMPLE: naya brand logo add karne ka tarika — bas uncomment
