@@ -4,8 +4,8 @@ import { motion as fm, useReducedMotion, useScroll, useTransform } from "framer-
 import { toast } from "sonner";
 import {
   Send, Mail, Phone, MapPin, Check,
-  AlertCircle, ChevronDown, Clock, ShieldCheck, User, PenLine, ArrowRight,
-  Lock, Sparkles, Wallet, ListChecks,
+  AlertCircle, ChevronDown, User, PenLine, ArrowRight,
+  Lock, Wallet, ListChecks,
 } from "lucide-react";
 import {
   RiGithubFill, RiLinkedinFill, RiYoutubeFill, 
@@ -13,6 +13,9 @@ import {
 import { SiInstagram, SiWhatsapp } from "react-icons/si";
 import Magnetic from "@/components/ui/Magnetic";
 import connectBg from "@/assets/images/connect-bg.webp";
+import quickResponseImg from "@/assets/images/contact/quick-response.webp";
+import confidentialImg from "@/assets/images/contact/confidential.webp";
+import freeConsultImg from "@/assets/images/contact/free-consultation.webp";
 import cloudImg from "@/assets/images/cloud2.895414a23f99e60c66ea.webp";
 import { useReducedFx } from "@/hooks/use-reduced-fx";
 import "./video-showcase/showcase-fx.css";
@@ -295,9 +298,9 @@ const socials = [
 ].filter((s) => s.href);
 
 const trustBadges = [
-  { Icon: Clock,       line1: "Quick Response",    line2: "Usually within 24–48 hours" },
-  { Icon: ShieldCheck, line1: "100% Confidential", line2: "Your details stay private" },
-  { Icon: Sparkles,    line1: "Free Consultation", line2: "Let's discuss your idea" },
+  { img: quickResponseImg, line1: "Quick Response",    line2: "Usually within 24–48 hours" },
+  { img: confidentialImg,   line1: "100% Confidential", line2: "Your details stay private" },
+  { img: freeConsultImg,    line1: "Free Consultation", line2: "Let's discuss your idea" },
 ];
 
 type FormState = { name: string; email: string; phone: string; subject: string; budget: string; message: string };
@@ -706,10 +709,10 @@ export default function Contact() {
 
               {/* Trust badges — single horizontal row, no wrap */}
               <fm.div variants={stagger} className="flex items-start justify-between gap-2 pt-1">
-                {trustBadges.map(({ Icon, line1, line2 }) => (
+                {trustBadges.map(({ img, line1, line2 }) => (
                   <fm.div key={line1} variants={child} className="flex flex-col items-center text-center gap-1.5 flex-1 min-w-0">
-                    <div className="w-9 h-9 shrink-0 rounded-full border border-primary/25 bg-primary/5 flex items-center justify-center">
-                      <Icon className="w-4 h-4 text-primary" aria-hidden="true" />
+                    <div className="w-full max-w-[9.5rem] aspect-[4/3] rounded-xl overflow-hidden bg-white border border-primary/15 shadow-[0_8px_20px_-12px_rgba(29,111,235,0.4)]">
+                      <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" />
                     </div>
                     <p className="text-[11px] sm:text-xs font-medium text-slate-600 leading-tight">
                       <span className="block font-semibold text-slate-700">{line1}</span>
