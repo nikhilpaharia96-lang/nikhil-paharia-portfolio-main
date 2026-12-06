@@ -16,6 +16,7 @@ import connectBg from "@/assets/images/connect-bg.webp";
 import quickResponseImg from "@/assets/images/contact/quick-response.webp";
 import confidentialImg from "@/assets/images/contact/confidential.webp";
 import freeConsultImg from "@/assets/images/contact/free-consultation.webp";
+import sendPlaneImg from "@/assets/images/contact/send-plane.webp";
 import cloudImg from "@/assets/images/cloud2.895414a23f99e60c66ea.webp";
 import { useReducedFx } from "@/hooks/use-reduced-fx";
 import "./video-showcase/showcase-fx.css";
@@ -631,14 +632,14 @@ export default function Contact() {
                   <motion.div
 
 
-                    className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-primary/15 to-sky-400/15 flex items-center justify-center shadow-inner"
+                    className="w-12 h-12 shrink-0 flex items-center justify-center drop-shadow-[0_6px_10px_rgba(255,72,130,0.35)]"
                     aria-hidden="true"
                   >
-                    <Send className="w-5 h-5 text-primary" />
+                    <img src={sendPlaneImg} alt="" width={48} height={48} className="w-full h-full object-contain" />
                   </motion.div>
                   <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground">Send Me a Message</h3>
                 </div>
-                <p className="text-sm text-slate-500 font-light pl-[3.5rem] -mt-1">
+                <p className="text-sm text-slate-500 font-light pl-[3.75rem] -mt-1">
                   Tell me about your project and I'll get back to you.
                 </p>
               </div>
