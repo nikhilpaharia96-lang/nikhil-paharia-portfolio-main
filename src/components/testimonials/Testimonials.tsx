@@ -20,7 +20,7 @@ export default function Testimonials() {
   return (
     <section
       id="testimonials"
-      className="relative overflow-hidden section-wrap max-w-full pt-14 pb-14 sm:pt-32 sm:pb-20 lg:py-32"
+      className="relative overflow-hidden section-wrap max-w-full pt-10 pb-10 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-16"
       aria-label="Testimonials — Client Stories"
     >
       <ReviewsBackdrop />

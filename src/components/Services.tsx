@@ -112,7 +112,7 @@ export default function Services() {
   });
 
   return (
-    <section id="services" className="section-padding relative">
+    <section id="services" className="relative pt-16 pb-4 sm:pt-20 sm:pb-6 md:pt-28 md:pb-8 lg:pt-32 lg:pb-10">
       <div className="absolute inset-0 bg-gradient-to-b from-blue-50/50 to-white -z-10" />
 
       <div className="container-tight relative z-10">

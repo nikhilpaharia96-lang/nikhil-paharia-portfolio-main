@@ -423,7 +423,7 @@ export default function Contact() {
   };
 
   return (
-    <section ref={sectionRef} id="contact" className="section-padding relative overflow-hidden bg-transparent section-wrap max-w-full">
+    <section ref={sectionRef} id="contact" className="pt-10 pb-16 sm:pt-14 sm:pb-20 md:pt-16 md:pb-28 lg:pt-20 lg:pb-32 relative overflow-hidden bg-transparent section-wrap max-w-full">
       <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-blue-50/50 to-transparent -z-10" />
       <div className="absolute -left-20 top-1/4 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none z-0" />
 
