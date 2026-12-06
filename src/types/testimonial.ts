@@ -50,6 +50,10 @@ export type TrustedBrand = {
   color: string;
   /** Wide wordmark logo (e.g. Uber, Shopify): shown as a logo-only pill instead of a round badge + name. */
   wide?: boolean;
+  /** No real logo file yet: render the brand name as a grey wordmark instead. */
+  textOnly?: boolean;
+  /** Logo is just a mark/emblem (no name in it): show the name in grey beside it. */
+  showName?: boolean;
 };
 
 /** Visual weight of a carousel slide relative to the selected one. */

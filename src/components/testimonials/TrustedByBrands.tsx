@@ -46,20 +46,28 @@ function BrandLogo({ brand }: { brand: Brand }) {
 /** Wordmark-only pill for wide logos (Uber, Shopify…): the logo itself carries the name. */
 function WideBrandItem({ brand }: { brand: Brand }) {
   const [failed, setFailed] = useState(false);
+  const name = DISPLAY_NAME[brand.name] ?? brand.name;
+  const wordmark = "font-extrabold tracking-tight text-[#6e7076] whitespace-nowrap text-[clamp(0.95rem,4.2vw,1.2rem)]";
   return (
     <li className="flex items-center justify-center shrink-0 mr-[clamp(0.6rem,2.5vw,1rem)] h-[clamp(2.75rem,12vw,3.25rem)] px-[clamp(0.9rem,3.8vw,1.4rem)] rounded-full bg-white/80 border border-slate-200/80 shadow-[0_6px_16px_-10px_rgba(15,45,90,0.35)]">
-      {failed ? (
-        <span className="font-semibold text-[clamp(0.75rem,3.2vw,0.9rem)] text-slate-800 whitespace-nowrap">{brand.name}</span>
+      {failed || brand.textOnly ? (
+        <span className={wordmark}>{name}</span>
       ) : (
-        <img
-          src={brand.logo}
-          alt={brand.name}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="h-[clamp(1rem,4.6vw,1.4rem)] w-auto max-w-none [filter:brightness(0.8)]"
-          onError={() => setFailed(true)}
-        />
+        <span className="flex items-center gap-2">
+          <img
+            src={brand.logo}
+            alt={brand.showName ? "" : name}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className={`w-auto max-w-none mix-blend-multiply [filter:grayscale(1)_brightness(0.8)] ${
+              brand.showName ? "h-[clamp(1.3rem,5.6vw,1.7rem)]" : "h-[clamp(1rem,4.6vw,1.4rem)]"
+            }`}
+            onError={() => setFailed(true)}
+          />
+          {brand.showName && <span className={wordmark}>{name}</span>}
+        </span>
       )}
     </li>
   );
