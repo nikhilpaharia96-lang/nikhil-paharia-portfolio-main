@@ -17,7 +17,6 @@ import Testimonials from "@/components/testimonials/Testimonials";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import LeadFunnelPopup from "@/components/LeadFunnelPopup";
-import StickyContact from "@/components/StickyContact";
 import NotFound from "@/pages/not-found";
 import ServiceDetail from "@/pages/ServiceDetail";
 import Support from "@/pages/Support";
@@ -60,7 +59,6 @@ function Portfolio() {
       </main>
       <Footer />
       <LeadFunnelPopup />
-      <StickyContact />
     </>
   );
 }
