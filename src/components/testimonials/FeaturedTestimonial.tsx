@@ -29,6 +29,64 @@ function QuoteMark({ className = "" }: { className?: string }) {
   );
 }
 
+/**
+ * Inline player that blends into the card: the video floats as a rounded
+ * "screen" while a blurred, live copy of its own frames glows behind it and
+ * fades out toward the quote text (ambient-light effect), so text + video read
+ * as one surface instead of a flat black box.
+ */
+function InlineVideo({ src, poster, onEnded }: { src: string; poster?: string; onEnded: () => void }) {
+  const vRef = useRef<HTMLVideoElement>(null);
+  const cRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const v = vRef.current;
+    const c = cRef.current;
+    const ctx = c?.getContext("2d");
+    if (!v || !c || !ctx) return;
+    let raf = 0;
+    const draw = () => {
+      if (v.readyState >= 2) {
+        try {
+          ctx.drawImage(v, 0, 0, c.width, c.height);
+        } catch {
+          /* frame not drawable yet */
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [src]);
+
+  return (
+    <>
+      <canvas
+        ref={cRef}
+        width={48}
+        height={32}
+        aria-hidden="true"
+        className="testi-photo absolute inset-0 w-full h-full scale-125 blur-2xl saturate-150 opacity-90 pointer-events-none"
+      />
+      <div className="absolute inset-0 flex items-center justify-center p-[clamp(0.6rem,2.6vw,1.4rem)]">
+        <video
+          ref={vRef}
+          key={src}
+          src={src}
+          poster={poster}
+          controls
+          autoPlay
+          playsInline
+          onEnded={onEnded}
+          className="max-h-full max-w-full rounded-[clamp(0.9rem,3vw,1.5rem)] bg-black ring-1 ring-white/60 shadow-[0_24px_50px_-18px_rgba(15,45,90,0.65)]"
+        >
+          Your browser can&apos;t play this video.
+        </video>
+      </div>
+    </>
+  );
+}
+
 export default function FeaturedTestimonial() {
   const [index, setIndex] = useState(() => Math.max(0, allTestimonials.findIndex((x) => x.company === "Travel Assam")));
   const [playing, setPlaying] = useState<string | null>(null);
@@ -52,7 +110,7 @@ export default function FeaturedTestimonial() {
   const onPlay = () => (t.videoUrl ? setPlaying(t.videoUrl) : setNotice(true));
   const closeVideo = () => {
     setPlaying(null);
-    playRef.current?.focus();
+    requestAnimationFrame(() => playRef.current?.focus());
   };
   const inlineEmbed = playing && !FILE_RE.test(playing) ? (() => {
     const parsed = parseVideoUrl(playing);
@@ -108,24 +166,13 @@ export default function FeaturedTestimonial() {
         <div className="relative h-52 min-[360px]:absolute min-[360px]:inset-y-0 min-[360px]:right-0 min-[360px]:h-auto min-[360px]:w-[50%] lg:w-[52%]">
           {playing && (
             <div
-              className="testi-swap absolute inset-0 z-20 bg-black"
+              className="testi-swap absolute inset-0 z-20"
               onKeyDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
               onTouchEnd={(e) => e.stopPropagation()}
             >
               {FILE_RE.test(playing) ? (
-                <video
-                  key={playing}
-                  src={playing}
-                  poster={t.videoPoster}
-                  controls
-                  autoPlay
-                  playsInline
-                  onEnded={closeVideo}
-                  className="w-full h-full object-contain bg-black"
-                >
-                  Your browser can&apos;t play this video.
-                </video>
+                <InlineVideo src={playing} poster={t.videoPoster} onEnded={closeVideo} />
               ) : inlineEmbed ? (
                 <iframe
                   key={inlineEmbed}
@@ -156,6 +203,7 @@ export default function FeaturedTestimonial() {
               </button>
             </div>
           )}
+          {!playing && (
           <img
             src={t.videoPoster ?? (t.videoUrl ? scenic : comingSoonPoster)}
             alt=""
@@ -166,6 +214,8 @@ export default function FeaturedTestimonial() {
             decoding="async"
             className="testi-photo testi-kenburns absolute inset-0 w-full h-full object-cover object-[18%_30%] pointer-events-none"
           />
+          )}
+          {!playing && (
           <button
             ref={playRef}
             type="button"
@@ -175,6 +225,7 @@ export default function FeaturedTestimonial() {
           >
             <Play className="w-[44%] h-[44%] ml-[6%]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
           </button>
+          )}
           {notice && (
             <p
               role="status"
