@@ -9,7 +9,7 @@ import shopifyLogo from "@/assets/images/testimonials/brands/shopify.svg";
 import bookingLogo from "@/assets/images/testimonials/brands/booking.svg";
 import iheartmediaLogo from "@/assets/images/testimonials/brands/iheartmedia.svg";
 import { Users, Layers, Star, ThumbsUp, Globe2 } from "lucide-react";
-import type { Testimonial, TrustStat, TrustedBrand } from "@/types/testimonial";
+import type { RatingPlatform, Testimonial, TrustStat, TrustedBrand } from "@/types/testimonial";
 
 /**
  * The hero/featured testimonial, shown large above the carousel.
@@ -207,6 +207,12 @@ export const trustStats: TrustStat[] = [
   { icon: Globe2, value: 0, staticText: "Global", label: "Remote Work" },
 ];
 
+/** Review-platform ratings shown beside the avatar stack. Add `url` to make a card link to the profile. */
+export const ratingPlatforms: RatingPlatform[] = [
+  { id: "google", name: "Google", rating: 4.8, outOf: 5, reviews: "+1200 reviews", starColor: "#FBBC04" },
+  { id: "g2", name: "G2", rating: 4.7, outOf: 5, reviews: "+80 reviews", starColor: "#FF492C" },
+];
+
 /**
  * "Trusted by People & Brands" — its own dedicated logo list, separate from
  * the testimonials above. Pehle yeh list testimonials se auto-generate hoti
@@ -232,6 +238,7 @@ export const trustedBrands: TrustedBrand[] = [
     color: "#1d6feb",
     wide: true,
     showName: true,
+    keepColor: true,
   },
   {
     name: "Jagiroad College",

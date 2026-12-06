@@ -61,9 +61,9 @@ function WideBrandItem({ brand }: { brand: Brand }) {
             loading="lazy"
             decoding="async"
             draggable={false}
-            className={`w-auto max-w-none mix-blend-multiply [filter:grayscale(1)_brightness(0.8)] ${
-              brand.showName ? "h-[clamp(1.3rem,5.6vw,1.7rem)]" : "h-[clamp(1rem,4.6vw,1.4rem)]"
-            }`}
+            className={`w-auto max-w-none ${
+              brand.keepColor ? "" : "mix-blend-multiply [filter:grayscale(1)_brightness(0.8)]"
+            } ${brand.showName ? "h-[clamp(1.3rem,5.6vw,1.7rem)]" : "h-[clamp(1rem,4.6vw,1.4rem)]"}`}
             onError={() => setFailed(true)}
           />
           {brand.showName && <span className={wordmark}>{name}</span>}

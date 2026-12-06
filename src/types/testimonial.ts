@@ -41,6 +41,20 @@ export type TrustStat = {
   staticText?: string;
 };
 
+/** A review-platform rating card (Google, G2…) shown in the stats panel. */
+export type RatingPlatform = {
+  id: "google" | "g2";
+  name: string;
+  /** e.g. 4.8 */
+  rating: number;
+  outOf: number;
+  /** e.g. "+1200 reviews" */
+  reviews: string;
+  starColor: string;
+  /** Optional link to the public profile (card becomes clickable when set). */
+  url?: string;
+};
+
 /** A single entry in the "Trusted by People & Brands" strip — a real client's logo. */
 export type TrustedBrand = {
   name: string;
@@ -54,6 +68,8 @@ export type TrustedBrand = {
   textOnly?: boolean;
   /** Logo is just a mark/emblem (no name in it): show the name in grey beside it. */
   showName?: boolean;
+  /** Detailed multi-colour logo: keep its real colours instead of the grey treatment. */
+  keepColor?: boolean;
 };
 
 /** Visual weight of a carousel slide relative to the selected one. */

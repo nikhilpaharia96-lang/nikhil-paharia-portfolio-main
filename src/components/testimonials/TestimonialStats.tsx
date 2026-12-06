@@ -1,28 +1,20 @@
-import { useEffect, useRef, useState } from "react";
-import { animate, motion, useInView, useReducedMotion } from "framer-motion";
-import { Users, Clapperboard, Star, Heart } from "lucide-react";
-import { allTestimonials, trustStats } from "@/constants/testimonials";
+import { motion, useReducedMotion } from "framer-motion";
+import { Star } from "lucide-react";
+import { allTestimonials, ratingPlatforms, trustStats } from "@/constants/testimonials";
+import g2Logo from "@/assets/images/testimonials/g2-logo.png";
 import AvatarImage from "./AvatarImage";
 import { ease } from "@/animations/videoShowcase.motion";
 
-// Icons follow the design (people, clapperboard, star, heart). Numbers and labels
-// come from the existing trustStats data — nothing invented.
-const icons = [Users, Clapperboard, Star, Heart];
-
-/** Counts up from 0 every time it scrolls into view (final value for reduced motion). */
-function CountUp({ value, suffix = "", reduce }: { value: number; suffix?: string; reduce: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: false, margin: "-40px" });
-  const [n, setN] = useState(reduce ? value : 0);
-
-  useEffect(() => {
-    if (reduce) return;
-    if (!inView) { setN(0); return; }
-    const controls = animate(0, value, { duration: 1.5, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setN(Math.round(v)) });
-    return () => controls.stop();
-  }, [inView, reduce, value]);
-
-  return <span ref={ref}>{n}{suffix}</span>;
+/** Official multi-colour Google "G". */
+function GoogleG({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
 }
 
 /** Overlapping client faces + dark "+N" bubble (social-proof stack). */
@@ -65,42 +57,64 @@ export default function TestimonialStats() {
   return (
     <div>
       <AvatarStack reduce={reduce} />
-      <StatsGrid reduce={reduce} />
+      <RatingsGrid reduce={reduce} />
     </div>
   );
 }
 
-function StatsGrid({ reduce }: { reduce: boolean }) {
+/** Google + G2 rating cards (logo, 5 stars, score, review count). */
+function RatingsGrid({ reduce }: { reduce: boolean }) {
   return (
-    <motion.dl
+    <motion.ul
+      aria-label="Ratings on review platforms"
       initial="hidden"
       whileInView="show"
       viewport={{ once: false, amount: 0.3 }}
-      variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: reduce ? 0.01 : 0.8, ease, staggerChildren: 0.1, delayChildren: 0.15 } } }}
-      className="grid grid-cols-4 lg:grid-cols-2 gap-x-0 sm:gap-x-4 gap-y-3.5 rounded-[clamp(1rem,4.5vw,1.25rem)] bg-white/55 backdrop-blur-md border border-white/70 px-[clamp(0.3rem,2.2vw,1.25rem)] py-[clamp(0.65rem,3vw,1rem)]"
+      variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: reduce ? 0.01 : 0.8, ease, staggerChildren: 0.12, delayChildren: 0.15 } } }}
+      className="grid grid-cols-2 gap-[clamp(0.4rem,2vw,1rem)] rounded-[clamp(1rem,4.5vw,1.25rem)] bg-white/55 backdrop-blur-md border border-white/70 p-[clamp(0.5rem,2.4vw,1rem)]"
     >
-      {trustStats.slice(0, 4).map(({ value, suffix, label, staticText }, i) => {
-        const Icon = icons[i] ?? Star;
+      {ratingPlatforms.map((p) => {
+        const body = (
+          <>
+            <span className="relative shrink-0 grid place-items-center w-[clamp(2rem,9.5vw,3rem)] h-[clamp(2rem,9.5vw,3rem)] rounded-full bg-white shadow-[0_6px_16px_-8px_rgba(15,45,90,0.45)]">
+              {p.id === "google" ? (
+                <GoogleG className="w-[58%] h-[58%]" />
+              ) : (
+                <img src={g2Logo} alt="" width={116} height={116} loading="lazy" decoding="async" className="w-[64%] h-[64%] object-contain" />
+              )}
+            </span>
+            <span className="min-w-0 leading-none">
+              <span className="flex gap-[1px]" aria-hidden="true">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="w-[clamp(0.7rem,3.3vw,1.1rem)] h-[clamp(0.7rem,3.3vw,1.1rem)]" fill={p.starColor} stroke="none" />
+                ))}
+              </span>
+              <span className="mt-1.5 block text-[clamp(0.62rem,2.8vw,0.9rem)] leading-tight text-slate-500">
+                <span className="font-extrabold text-[#0b1530] text-[clamp(0.8rem,3.6vw,1.2rem)]">{p.rating}</span>/{p.outOf}
+                <span className="hidden sm:inline"> · </span>
+                <span className="block sm:inline whitespace-nowrap">{p.reviews}</span>
+              </span>
+            </span>
+          </>
+        );
+        const cls = "group flex items-center gap-[clamp(0.4rem,2vw,0.75rem)] min-w-0";
         return (
-          <motion.div
-            key={label}
+          <motion.li
+            key={p.id}
             variants={{ hidden: { opacity: 0, y: reduce ? 0 : 14 }, show: { opacity: 1, y: 0, transition: { duration: reduce ? 0.01 : 0.6, ease } } }}
-            className="group flex flex-col items-center text-center gap-1 px-0.5 min-w-0 border-slate-300/60 max-sm:[&:not(:first-child)]:border-l sm:flex-row sm:text-left sm:gap-[clamp(0.4rem,2vw,0.65rem)] sm:px-0"
+            aria-label={`${p.name}: rated ${p.rating} out of ${p.outOf}, ${p.reviews}`}
+            className="min-w-0"
           >
-            <Icon
-              className="w-[clamp(1.15rem,5.8vw,1.9rem)] h-[clamp(1.15rem,5.8vw,1.9rem)] shrink-0 text-[#0866FF] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-            <div className="min-w-0 leading-none">
-              <dd className="order-first whitespace-nowrap font-sans font-extrabold tracking-tight text-[#0b1530] text-[clamp(0.9rem,4.2vw,1.5rem)]">
-                {staticText ?? <CountUp value={value} suffix={suffix ?? ""} reduce={reduce} />}
-              </dd>
-              <dt className="mt-1 sm:mt-1.5 text-[clamp(0.58rem,2.55vw,0.75rem)] leading-tight text-slate-500 text-balance">{label}</dt>
-            </div>
-          </motion.div>
+            {p.url ? (
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className={`${cls} focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 rounded-xl`}>
+                {body}
+              </a>
+            ) : (
+              <div className={cls}>{body}</div>
+            )}
+          </motion.li>
         );
       })}
-    </motion.dl>
+    </motion.ul>
   );
 }
