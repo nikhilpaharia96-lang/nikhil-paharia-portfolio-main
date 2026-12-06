@@ -1,43 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { SiInstagram, SiWhatsapp } from "react-icons/si";
-import { Mail, Phone } from "lucide-react";
+import { SiInstagram } from "react-icons/si";
+import { Folder, Home, MapPin, User, Video } from "lucide-react";
 import { RiArrowUpLine, RiGithubFill, RiLinkedinFill, RiYoutubeFill } from "react-icons/ri";
 import footerBg from "../assets/images/footer-bg.webp";
 import Magnetic from "@/components/ui/Magnetic";
-import FloatingParticles from "@/components/FloatingParticles";
 import { getLenis } from "@/lib/smoothScroll";
-import { PHONE_DISPLAY, PHONE_TEL, waLink } from "@/lib/contact";
-import cloudB from "../assets/images/cloud2.895414a23f99e60c66ea.webp";
 import "./footer-fx.css";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 // Same heading font as the Services section.
 const FONT_HEADING = { fontFamily: 'Futura, "Futura PT", "Jost", "Century Gothic", sans-serif', fontWeight: 700, letterSpacing: "-0.02em" } as const;
 
-const allSocials = [
-  { Icon: RiGithubFill,    href: "https://github.com/nikhilpaharia96-lang", label: "GitHub",    hoverBg: "hover:bg-slate-900"   },
-  { Icon: SiWhatsapp,      href: "https://wa.me/919395722454", label: "WhatsApp",  hoverBg: "hover:bg-[#25D366]"   },
-  { Icon: Mail,            href: "mailto:nikhilpaharia96@gmail.com", label: "Email", hoverBg: "hover:bg-primary"    },
-  { Icon: RiLinkedinFill,  href: "#", label: "LinkedIn",  hoverBg: "hover:bg-[#0A66C2]"   },
-  { Icon: SiInstagram, href: "#", label: "Instagram", hoverBg: "hover:bg-[#E1306C]"   },
-  { Icon: RiYoutubeFill,   href: "#", label: "YouTube",   hoverBg: "hover:bg-[#FF0000]"   },
+// Round white social buttons. Entries left as "#" stay visible but inert — paste the real
+// profile URL into `href` and they start opening in a new tab.
+const socials = [
+  { Icon: RiGithubFill,   href: "https://github.com/nikhilpaharia96-lang", label: "GitHub",    hoverBg: "hover:bg-slate-900" },
+  { Icon: RiLinkedinFill, href: "#", label: "LinkedIn",  hoverBg: "hover:bg-[#0A66C2]" },
+  { Icon: SiInstagram,    href: "#", label: "Instagram", hoverBg: "hover:bg-[#E1306C]" },
+  { Icon: RiYoutubeFill,  href: "#", label: "YouTube",   hoverBg: "hover:bg-[#FF0000]" },
 ];
-// Only real links are shown — fill in the "#" ones above and they appear automatically.
-const socials = allSocials.filter((x) => x.href && x.href !== "#");
 
 const navLinks = [
-  { label: "Home",     href: "#home"     },
-  { label: "About",    href: "#about"    },
-  { label: "Skills",   href: "#skills"   },
-  { label: "Projects", href: "#projects" },
-  { label: "Videos",   href: "#videos"   },
-  { label: "Services", href: "#services" },
-  { label: "Contact",  href: "#contact"  },
+  { label: "Home",     href: "#home",     Icon: Home },
+  { label: "About",    href: "#about",    Icon: User },
+  { label: "Projects", href: "#projects", Icon: Folder },
+  { label: "Videos",   href: "#videos",   Icon: Video },
 ];
-
-// cloud2 is a clean stand-alone cumulus (cloud.webp is a hard-cropped cloud bank, so it is not used here).
-const clouds = [cloudB, cloudB, cloudB];
 
 /** Characters rise in one after another. */
 function StaggerChars({ text, reduce, base = 0 }: { text: string; reduce: boolean; base?: number }) {
@@ -63,37 +52,10 @@ function StaggerChars({ text, reduce, base = 0 }: { text: string; reduce: boolea
 export default function Footer() {
   const reduce = !!useReducedMotion();
   const footerRef = useRef<HTMLElement>(null);
-  const fxRef = useRef<HTMLDivElement>(null);
-  const [mobile, setMobile] = useState(false);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const update = () => setMobile(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  // Pause every footer animation while the footer is off-screen.
-  useEffect(() => {
-    const el = footerRef.current;
-    const fx = fxRef.current;
-    if (!el || !fx) return;
-    const io = new IntersectionObserver(
-      ([e]) => { fx.dataset.paused = e.isIntersecting ? "false" : "true"; },
-      { rootMargin: "120px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // Scroll-linked layered parallax: the further forward a layer, the more it travels.
+  // Gentle parallax on the misty forest photo.
   const { scrollYProgress } = useScroll({ target: footerRef, offset: ["start end", "end start"] });
-  const k = reduce ? 0 : mobile ? 0.55 : 1;
-  const bgY   = useTransform(scrollYProgress, [0, 1], [-36 * k, 36 * k]);
-  const farY  = useTransform(scrollYProgress, [0, 1], [-18 * k, 18 * k]);
-  const midY  = useTransform(scrollYProgress, [0, 1], [-40 * k, 40 * k]);
-  const nearY = useTransform(scrollYProgress, [0, 1], [-76 * k, 76 * k]);
+  const bgY = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : -30, reduce ? 0 : 30]);
 
   const scrollToTop = () => {
     const lenis = getLenis();
@@ -102,23 +64,21 @@ export default function Footer() {
     else window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Reveal variants (a plain fade when the visitor prefers reduced motion).
-  const dist = reduce ? 0 : 34;
+  const dist = reduce ? 0 : 28;
   const rise = {
     hidden: { opacity: 0, y: dist },
     show: { opacity: 1, y: 0, transition: { duration: reduce ? 0.01 : 0.9, ease } },
   };
-  const fade = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: reduce ? 0.01 : 0.8, ease } } };
   const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } } };
   const child = {
     hidden: { opacity: 0, y: reduce ? 0 : 18 },
     show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
   };
   const view = { once: false, amount: 0.25 } as const; // replays every time the footer is scrolled into view
-  const headingWords = "Let's build the future.".split(" ");
 
   return (
-    <footer ref={footerRef} className="relative bg-blue-50 pt-6 md:pt-7 pb-44 md:pb-5 border-t border-blue-100 overflow-hidden">
+    <footer ref={footerRef} className="relative overflow-hidden bg-[#f4f8ff] pt-10 md:pt-14 pb-44 md:pb-8 border-t border-blue-100">
+      {/* Misty forest: washed out on the left behind the text, trees visible bottom-right */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <motion.div className="absolute inset-0" style={{ y: bgY }}>
           <img
@@ -126,181 +86,132 @@ export default function Footer() {
             alt=""
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover object-[center_64%] scale-[1.12]"
+            className="w-full h-full object-cover object-[78%_88%] scale-[1.12]"
           />
         </motion.div>
-        <div className="absolute inset-0 bg-white/30" />
-
-        {/* Atmosphere: light, clouds, mist, particles */}
-        <div ref={fxRef} className="ffx" data-paused="false">
-          <div className="ffx-blue" />
-          <div className="ffx-sun" />
-          {([["far", farY], ["mid", midY], ["near", nearY]] as const).map(([depth, y]) => (
-            <motion.div key={depth} className="absolute inset-0" style={{ y }}>
-              <div className={`ffx-layer ffx-layer--${depth}`}>
-                {[0, 1].map((g) => (
-                  <div key={g} className="ffx-group">
-                    {clouds.map((src, i) => (
-                      <img key={i} src={src} alt="" loading="lazy" decoding="async" className="ffx-cloud" />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-          <div className="ffx-mist ffx-mist--b" />
-          <div className="ffx-mist ffx-mist--a" />
-          {!reduce && <FloatingParticles variant="dust" count={22} />}
-        </div>
-
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#f7faff] via-[#f7faff]/80 to-[#f7faff]/10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#f7faff] via-[#f7faff]/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-white/70 to-transparent" />
       </div>
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
 
       <div className="container-tight relative z-10">
-
-        {/* Hero text */}
         <motion.div
           variants={stagger}
           initial="hidden"
           whileInView="show"
           viewport={view}
-          className="text-center mb-3 md:mb-4 max-w-2xl mx-auto"
+          className="flex flex-col items-center text-center"
         >
-          <motion.span variants={rise} className="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-300/70 bg-white/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-700">
-            <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-              {!reduce && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />}
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            </span>
-            Taking new projects
-          </motion.span>
-          <h2 className="text-[1.9rem] leading-tight md:text-3xl font-bold text-foreground mb-0 text-center" style={FONT_HEADING} aria-label="Let's build the future.">
-            <span className="inline-flex flex-wrap justify-center" aria-hidden="true">
-              {headingWords.map((w, i) => (
-                <span key={i} className="relative inline-block overflow-hidden mr-[0.24em] py-[0.1em] -my-[0.1em]">
-                  <motion.span
-                    className="inline-block"
-                    variants={{
-                      hidden: { y: reduce ? 0 : "110%", opacity: reduce ? 1 : 0 },
-                      show: { y: 0, opacity: 1, transition: { duration: 0.9, ease } },
-                    }}
-                  >
-                    {w}
-                  </motion.span>
-                </span>
-              ))}
-            </span>
-          </h2>
-          <motion.div variants={rise} className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          {/* Name */}
+          <Magnetic range={50} strength={0.2}>
             <a
-              href={waLink("Hi Nikhil, I found your portfolio and would like to discuss a project.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-bold text-white shadow-lg transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none"
+              href="#home"
+              aria-label="Nikhil Paharia"
+              style={FONT_HEADING}
+              className="flex flex-wrap items-baseline justify-center gap-x-[0.28em] text-[clamp(2.4rem,10vw,4.5rem)] leading-[1.05] hover:opacity-90 transition-opacity"
             >
-              <SiWhatsapp className="text-lg" aria-hidden="true" /> Start a project
+              <span className="text-[#0b1530]"><StaggerChars text="Nikhil" reduce={reduce} base={0.15} /></span>
+              <span className="bg-gradient-to-r from-[#1d6feb] to-[#4f9bff] bg-clip-text text-transparent"><StaggerChars text="Paharia" reduce={reduce} base={0.45} /></span>
             </a>
-            <a
-              href={`tel:${PHONE_TEL}`}
-              className="interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-slate-300 bg-white/80 px-5 text-sm font-bold text-slate-800 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none"
-            >
-              <Phone className="h-4 w-4" aria-hidden="true" /> {PHONE_DISPLAY}
-            </a>
-          </motion.div>
-        </motion.div>
+          </Magnetic>
 
-        <div className="flex flex-col md:flex-row justify-between items-center gap-3 md:gap-6 mb-3">
-
-          {/* Brand — from LEFT */}
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="show"
-            viewport={view}
-            className="text-center md:text-left"
-          >
-            <Magnetic range={50} strength={0.2}>
-              <a href="#home" aria-label="Nikhil Paharia" style={FONT_HEADING} className="text-xl block mb-0 flex items-center justify-center md:justify-start gap-2 text-foreground hover:opacity-80 transition-opacity">
-                <span><StaggerChars text="Nikhil" reduce={reduce} base={0.15} /></span>
-                <span className="text-primary"><StaggerChars text="Paharia" reduce={reduce} base={0.45} /></span>
-              </a>
-            </Magnetic>
-            <motion.p variants={rise} className="text-slate-600 text-sm">Crafting cinematic digital experiences.</motion.p>
+          {/* Script tagline + brush underline */}
+          <motion.div variants={rise} className="mt-2 md:mt-3">
+            <p className="font-script font-bold italic text-[clamp(1.35rem,5.4vw,2.1rem)] leading-tight text-[#1e2a4a]">
+              Crafting cinematic digital experiences.
+            </p>
+            <svg viewBox="0 0 400 14" className="mx-auto -mt-1 w-[88%] h-3.5" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="ft-swoosh" x1="0" x2="1">
+                  <stop offset="0" stopColor="#1d6feb" stopOpacity="0" />
+                  <stop offset="0.15" stopColor="#1d6feb" />
+                  <stop offset="1" stopColor="#4f9bff" stopOpacity="0.15" />
+                </linearGradient>
+              </defs>
+              <path d="M4 9 C 90 3, 210 11, 396 4" fill="none" stroke="url(#ft-swoosh)" strokeWidth="2.6" strokeLinecap="round" />
+            </svg>
           </motion.div>
 
-          {/* Nav + Socials — from RIGHT */}
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="show"
-            viewport={view}
-            className="flex flex-col md:flex-row items-center gap-3"
-          >
-            {/* Nav links */}
-            <div className="flex flex-wrap justify-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-widest text-slate-600">
-              {navLinks.map((link) => (
-                <motion.a
-                  key={link.label}
-                  href={link.href}
-
+          {/* Nav: icon + label, a dot underneath, thin dividers between */}
+          <nav aria-label="Footer" className="mt-8 md:mt-10 w-full max-w-2xl">
+            <ul className="flex items-start justify-center">
+              {navLinks.map(({ label, href, Icon }) => (
+                <motion.li
+                  key={label}
                   variants={child}
-                  className="interactive inline-flex min-h-[44px] items-center rounded-full border border-slate-300/70 bg-white/60 px-3 transition-colors duration-150 hover:border-primary hover:text-primary"
+                  className="flex-1 min-w-0 border-l border-slate-300/50 first:border-l-0"
                 >
-                  {link.label}
-                </motion.a>
+                  <a href={href} className="interactive group flex flex-col items-center gap-2.5 py-1 min-h-[44px] text-[#0b1530] hover:text-primary transition-colors">
+                    <span className="inline-flex items-center gap-1 text-[clamp(0.62rem,2.9vw,0.95rem)] font-semibold uppercase tracking-[0.06em]">
+                      <Icon className="w-[1.15em] h-[1.15em] shrink-0 opacity-70" strokeWidth={1.8} aria-hidden="true" />
+                      {label}
+                    </span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary transition-transform duration-200 group-hover:scale-150" aria-hidden="true" />
+                  </a>
+                </motion.li>
               ))}
-            </div>
+            </ul>
+          </nav>
 
-            {/* Social icons wrapped in Magnetic */}
-            <div className="flex gap-4">
-              {socials.map(({ Icon, href, label, hoverBg }) => (
-                <Magnetic key={label} range={45} strength={0.4} scaleHover={1.15}>
+          {/* Socials */}
+          <div className="mt-8 md:mt-10 flex items-center justify-center gap-[clamp(0.75rem,3.6vw,1.5rem)]">
+            {socials.map(({ Icon, href, label, hoverBg }) => {
+              const external = href.startsWith("http");
+              return (
+                <Magnetic key={label} range={45} strength={0.4} scaleHover={1.12}>
                   <motion.a
                     href={href}
                     aria-label={label}
-                    {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-
                     variants={child}
-                    className={`footer-social interactive w-11 h-11 md:w-10 md:h-10 rounded-full bg-white/55 flex items-center justify-center ${hoverBg} hover:text-white`}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : { onClick: (e: React.MouseEvent) => e.preventDefault() })}
+                    className={`footer-social interactive w-[clamp(3rem,13vw,4rem)] h-[clamp(3rem,13vw,4rem)] rounded-full bg-white/90 text-[#0b1530] shadow-[0_10px_26px_-12px_rgba(37,99,235,0.45)] ring-1 ring-white flex items-center justify-center ${hoverBg} hover:text-white`}
                   >
-                    <Icon className="text-lg" />
+                    <Icon className="text-[clamp(1.25rem,5.6vw,1.75rem)]" />
                   </motion.a>
                 </Magnetic>
-              ))}
-            </div>
-          </motion.div>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        {/* Divider with a small blue accent in the middle */}
+        <div className="relative mt-10 md:mt-12 h-px bg-gradient-to-r from-transparent via-blue-200 to-transparent" aria-hidden="true">
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-[3px] rounded-full bg-primary" />
         </div>
 
-        {/* Bottom bar */}
+        {/* Bottom */}
         <motion.div
-          variants={fade}
+          variants={rise}
           initial="hidden"
           whileInView="show"
           viewport={{ once: false, amount: 0.5 }}
-          className="flex flex-row justify-between items-center gap-3 md:gap-6 pt-2 md:border-t border-blue-100 max-md:mt-3 max-md:rounded-2xl max-md:border max-md:border-white/70 max-md:bg-white/60 max-md:backdrop-blur-md max-md:px-4 max-md:py-2.5"
+          className="relative mt-6 md:mt-7 flex flex-col items-center gap-2 text-center"
         >
-          <div className="text-left md:contents">
-            <p className="text-slate-700 text-xs font-medium md:pl-14">
-              © {new Date().getFullYear()} Nikhil Paharia. <span className="hidden sm:inline">All rights reserved.</span>
-            </p>
-            <p className="text-slate-700 text-xs italic mt-0.5 md:mt-0">Crafted in Assam, for the world.</p>
-          </div>
+          <p className="text-[#0b1530] text-[clamp(0.85rem,3.6vw,1.05rem)] font-semibold">
+            © {new Date().getFullYear()} Nikhil Paharia.
+          </p>
+          <p className="inline-flex items-center gap-2 text-slate-600 text-[clamp(0.72rem,3.1vw,0.95rem)]">
+            <MapPin className="w-[1.2em] h-[1.2em] shrink-0 text-slate-500" strokeWidth={1.6} aria-hidden="true" />
+            Crafted in North East India, Assam, for the world.
+          </p>
 
-          {/* Back-to-top — elastic morph button with Magnetic */}
-          <Magnetic range={60} strength={0.45} scaleHover={1.1}>
-            <motion.button
-              onClick={scrollToTop}
-              whileHover={reduce ? undefined : { y: -3, scale: 1.08 }}
-              whileTap={reduce ? undefined : { scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 380, damping: 22 }}
-              className="footer-top-btn interactive w-11 h-11 md:w-10 md:h-10 shrink-0 rounded-full bg-white/90 border border-blue-200 flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary text-slate-600 overflow-hidden"
-              aria-label="Scroll to top"
-            >
-              <span className="footer-arrow">
-                <RiArrowUpLine className="text-2xl" />
-              </span>
-            </motion.button>
-          </Magnetic>
+          {/* Back-to-top */}
+          <div className="max-md:mt-3 md:absolute md:right-0 md:bottom-0">
+            <Magnetic range={60} strength={0.45} scaleHover={1.1}>
+              <motion.button
+                onClick={scrollToTop}
+                whileHover={reduce ? undefined : { y: -3, scale: 1.08 }}
+                whileTap={reduce ? undefined : { scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 380, damping: 22 }}
+                className="footer-top-btn interactive w-11 h-11 md:w-10 md:h-10 shrink-0 rounded-full bg-white/90 border border-blue-200 flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary text-slate-600 overflow-hidden"
+                aria-label="Scroll to top"
+              >
+                <span className="footer-arrow">
+                  <RiArrowUpLine className="text-2xl" />
+                </span>
+              </motion.button>
+            </Magnetic>
+          </div>
         </motion.div>
       </div>
     </footer>
