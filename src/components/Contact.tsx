@@ -424,6 +424,16 @@ export default function Contact() {
 
   return (
     <section ref={sectionRef} id="contact" className="pt-10 pb-16 sm:pt-14 sm:pb-20 md:pt-16 md:pb-28 lg:pt-20 lg:pb-32 relative overflow-hidden bg-transparent section-wrap max-w-full">
+      {/* Mountain sky backdrop — spans the whole section and dissolves into the neighbouring sections */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,#000_22%,#000_72%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,#000_22%,#000_72%,transparent_100%)]">
+        <img src={connectBg} alt="" className="w-full h-full object-cover object-center opacity-80" loading="lazy" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/55 to-white/75" />
+        {/* tiny birds */}
+        <svg viewBox="0 0 60 30" className="absolute right-[8%] top-28 w-14 text-[#0f2a5c]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+          <path d="M4 12c4-5 8-5 11 0 3-5 7-5 11 0" />
+          <path d="M34 22c3-4 6-4 8.5 0 2.5-4 5.5-4 8.5 0" />
+        </svg>
+      </div>
       <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-blue-50/50 to-transparent -z-10" />
       <div className="absolute -left-20 top-1/4 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none z-0" />
 
@@ -472,16 +482,6 @@ export default function Contact() {
               whileInView="show"
               viewport={{ once: false, amount: 0.15 }}
             >
-              {/* Mountain sky backdrop — fades softly into the page */}
-              <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 -top-10 h-[34rem] sm:h-[36rem] -z-10 overflow-hidden rounded-[2rem] [mask-image:linear-gradient(to_bottom,#000_55%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_55%,transparent_100%)]">
-                <img src={connectBg} alt="" className="w-full h-full object-cover object-center opacity-90" loading="lazy" />
-                <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/65 to-white/85" />
-                {/* tiny birds */}
-                <svg viewBox="0 0 60 30" className="absolute right-6 top-24 w-14 text-[#0f2a5c]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                  <path d="M4 12c4-5 8-5 11 0 3-5 7-5 11 0" />
-                  <path d="M34 22c3-4 6-4 8.5 0 2.5-4 5.5-4 8.5 0" />
-                </svg>
-              </div>
 
               {/* Eyebrow — red dot pill */}
               <fm.div variants={item} className="inline-flex items-center gap-2 mb-7 px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-xl border border-white/80 shadow-[0_8px_24px_-12px_rgba(15,45,90,0.25)]">

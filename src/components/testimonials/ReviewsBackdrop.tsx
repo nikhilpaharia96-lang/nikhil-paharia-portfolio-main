@@ -76,7 +76,7 @@ export default function ReviewsBackdrop() {
   }, []);
 
   return (
-    <div className="absolute inset-0 z-0 overflow-hidden bg-[#f4f8ff]" aria-hidden="true">
+    <div className="absolute inset-0 z-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,#000_16%,#000_84%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,#000_16%,#000_84%,transparent_100%)]" aria-hidden="true">
       <div className="rb-stage">
         <div className="rb-grid">
           <Column items={columns[0]} dir="up" speed={55} />
@@ -88,7 +88,7 @@ export default function ReviewsBackdrop() {
         </div>
       </div>
       {/* Soft veil + edge fades keep text readable and give the blurred, depth-of-field look */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-transparent to-white/90" />
+      <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-white/10 to-white/60" />
       <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-white/75 via-white/0 to-transparent" />
       <div className="lg:hidden absolute inset-0 bg-white/45" />
     </div>
