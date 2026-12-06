@@ -14,7 +14,6 @@ import Projects from "@/components/Projects";
 import VideoShowcase from "@/components/video-showcase/VideoShowcase";
 import Services from "@/components/Services";
 import Testimonials from "@/components/testimonials/Testimonials";
-import ProcessFAQ from "@/components/ProcessFAQ";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import LeadFunnelPopup from "@/components/LeadFunnelPopup";
@@ -57,7 +56,6 @@ function Portfolio() {
         <VideoShowcase />
         <Services />
         <Testimonials />
-        <ProcessFAQ />
         <Contact />
       </main>
       <Footer />
