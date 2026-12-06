@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Download, Loader2, Palette, ShieldCheck, Sparkles, Gift, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, Loader2, Palette, Send, ShieldCheck, Sparkles, Gift, X } from "lucide-react";
 import { SiWhatsapp, SiReact, SiGoogleads, SiFigma, SiN8N, SiShopify, SiDavinciresolve } from "react-icons/si";
 import premiereProLogo from "@/assets/logos/premiere-pro.svg";
 import { Link } from "wouter";
@@ -217,17 +217,32 @@ export default function LeadFunnelPopup() {
         {launcher && !open && !leadSent && (
           <motion.button
             type="button" aria-label="Get a free quote"
-            initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.12 } }}
-            transition={{ duration: reduce ? 0 : 0.3 }}
+            initial={{ opacity: 0, scale: reduce ? 1 : 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.12 } }}
+            transition={{ duration: reduce ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] }}
             onClick={() => { track("funnel_launcher_click"); openFunnel("launcher"); }}
-            className="group fixed z-[80] right-4 bottom-4 sm:right-6 sm:bottom-6 inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#1266F1] to-[#2f86ff] p-1.5 pr-4 text-[13px] font-bold uppercase tracking-wider text-white shadow-[0_14px_32px_-8px_rgba(18,102,241,0.7)] hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+            className="qb group fixed z-[80] right-3 bottom-3 sm:right-6 sm:bottom-6 grid h-[84px] w-[84px] sm:h-[96px] sm:w-[96px] place-items-center rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
             style={{ marginBottom: "env(safe-area-inset-bottom)" }}
           >
-            <span className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/20 ring-2 ring-white/60">
-              <img src={avatar} alt="" width={36} height={36} className="h-full w-full object-cover" />
-              <span aria-hidden="true" className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white" />
+            {/* soft pulse rings */}
+            <span aria-hidden="true" className="qb-pulse absolute inset-0 rounded-full bg-[#1266F1]/35" />
+            <span aria-hidden="true" className="qb-pulse qb-pulse--2 absolute inset-0 rounded-full bg-[#1266F1]/25" />
+            {/* badge disc */}
+            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-br from-[#0b1f4d] via-[#1266F1] to-[#38a1ff] shadow-[0_16px_34px_-8px_rgba(18,102,241,0.75),inset_0_1px_0_rgba(255,255,255,0.35)] ring-2 ring-white/70 transition-transform duration-300 group-hover:scale-105" />
+            {/* rotating text ring */}
+            <svg aria-hidden="true" viewBox="0 0 100 100" className="qb-spin pointer-events-none absolute inset-0 h-full w-full text-white">
+              <defs><path id="qb-ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
+              <text fill="currentColor" fontSize="9.2" fontWeight="800" letterSpacing="0.6" textLength="236" lengthAdjust="spacing">
+                <textPath href="#qb-ring">FREE QUOTE ✦ IN 20 SECONDS ✦ </textPath>
+              </text>
+            </svg>
+            {/* centre: face + paper plane */}
+            <span className="relative grid h-[44px] w-[44px] sm:h-[50px] sm:w-[50px] place-items-center rounded-full bg-white shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]">
+              <img src={avatar} alt="" width={50} height={50} className="h-full w-full rounded-full object-cover" />
             </span>
-            <span className="hidden min-[400px]:inline">Free quote</span><span className="min-[400px]:hidden">Quote</span>
+            {/* paper-plane tag sits just outside the ring so it never covers the rotating text */}
+            <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-12">
+              <Send className="h-3 w-3 -ml-px mt-px" />
+            </span>
           </motion.button>
         )}
       </AnimatePresence>
