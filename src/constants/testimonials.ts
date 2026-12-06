@@ -8,6 +8,10 @@ import zoominfoLogo from "@/assets/images/testimonials/brands/zoominfo.svg";
 import shopifyLogo from "@/assets/images/testimonials/brands/shopify.svg";
 import bookingLogo from "@/assets/images/testimonials/brands/booking.svg";
 import iheartmediaLogo from "@/assets/images/testimonials/brands/iheartmedia.svg";
+import avatar1 from "@/assets/images/testimonials/avatars/client-1.webp";
+import avatar2 from "@/assets/images/testimonials/avatars/client-2.webp";
+import avatar3 from "@/assets/images/testimonials/avatars/client-3.webp";
+import avatar4 from "@/assets/images/testimonials/avatars/client-4.webp";
 import { Users, Layers, Star, ThumbsUp, Globe2 } from "lucide-react";
 import type { RatingPlatform, Testimonial, TrustStat, TrustedBrand } from "@/types/testimonial";
 
@@ -28,11 +32,8 @@ export const featuredTestimonial: Testimonial = {
   avatarFrom: "#1d6feb",
   avatarTo: "#3b82f6",
   initials: "RS",
-  avatarImg:
-    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTr7vL5Zw5rT5ojGVEJqaziZD5Jmi8l5K_BtahvYUh6Rw&s=10",
-  // Was a local imported asset (src/assets/images/testimonials/apunbazar-logo.png).
-  // Replace with your own hosted URL, e.g. after uploading to your CDN/GitHub:
-  companyLogo:
+  avatarImg: avatar1,
+    companyLogo:
     "https://raw.githubusercontent.com/nikhilpaharia96-lang/nikhil-paharia-portfolio-main/main/src/assets/images/testimonials/apunbazar-logo.png",
   flag: "🇮🇳",
   country: "India",
@@ -56,8 +57,7 @@ export const testimonials: Testimonial[] = [
     avatarFrom: "#7c3aed",
     avatarTo: "#a78bfa",
     initials: "AK",
-    avatarImg:
-      "https://prideofassam.shop/cdn/shop/files/FB_IMG_1773725885203_600x600_crop_center.jpg?v=1774086143",
+    avatarImg: avatar3,
     companyLogo:
       "https://api.dicebear.com/9.x/initials/svg?seed=JagiroadCollege&backgroundType=gradientLinear&backgroundColor=7c3aed,a78bfa&fontFamily=Arial&fontWeight=700&radius=20",
     flag: "🇮🇳",
@@ -122,7 +122,7 @@ export const testimonials: Testimonial[] = [
     avatarFrom: "#0ea5e9",
     avatarTo: "#38bdf8",
     initials: "KS",
-    avatarImg: "https://api.dicebear.com/9.x/avataaars/svg?seed=Kabir-Singh-Nexlify&backgroundColor=c5eefc,d6f2fd",
+    avatarImg: avatar4,
     companyLogo:
       "https://api.dicebear.com/9.x/initials/svg?seed=Nexlify&backgroundType=gradientLinear&backgroundColor=0ea5e9,38bdf8&fontFamily=Arial&fontWeight=700&radius=20",
     flag: "🇦🇪",
@@ -143,8 +143,7 @@ export const testimonials: Testimonial[] = [
     avatarFrom: "#e1306c",
     avatarTo: "#f472b6",
     initials: "IB",
-    avatarImg:
-      "https://api.dicebear.com/9.x/avataaars/svg?seed=Ishita-Bhattacharya-PixelCraft&backgroundColor=fbd5e4,fde2ec",
+    avatarImg: avatar2,
     companyLogo:
       "https://api.dicebear.com/9.x/initials/svg?seed=PixelCraftStudio&backgroundType=gradientLinear&backgroundColor=e1306c,f472b6&fontFamily=Arial&fontWeight=700&radius=20",
     flag: "🇬🇧",
