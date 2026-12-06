@@ -10,6 +10,7 @@ import type { Testimonial, TrustStat, TrustedBrand } from "@/types/testimonial";
  */
 export const featuredTestimonial: Testimonial = {
   id: 0,
+  videoUrl: "/Testimonials%20video/tour-jimmy-final7.b46deb74.mp4",
   name: "Rohan Sharma",
   role: "Founder",
   company: "ApunBazar",
@@ -37,6 +38,7 @@ export const featuredTestimonial: Testimonial = {
 export const testimonials: Testimonial[] = [
   {
     id: 1,
+    videoUrl: "/Testimonials%20video/step-221e32d0.f8ad0686.mp4",
     name: "Anjan Kalita",
     role: "Student Leader",
     company: "Jagiroad College",
@@ -59,6 +61,7 @@ export const testimonials: Testimonial[] = [
   },
   {
     id: 2,
+    videoUrl: "/Testimonials%20video/step-28f42d59.7b2f635f.mp4",
     name: "Priya Deka",
     role: "Co-Founder",
     company: "FitBite",
@@ -80,6 +83,7 @@ export const testimonials: Testimonial[] = [
   },
   {
     id: 3,
+    videoUrl: "/Testimonials%20video/step-c6ed1c54.b0c2409d.mp4",
     name: "Meera Bora",
     role: "Marketing Head",
     company: "Travel Assam",
