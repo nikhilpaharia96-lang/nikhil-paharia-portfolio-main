@@ -79,9 +79,13 @@ export default function Footer() {
   const view = { once: false, amount: 0.25 } as const; // replays every time the footer is scrolled into view
 
   return (
-    <footer ref={footerRef} className="relative overflow-hidden bg-[#f4f8ff] pt-10 md:pt-14 pb-10 md:pb-8">
+    <footer ref={footerRef} className="relative overflow-hidden bg-transparent pt-8 md:pt-12 pb-10 md:pb-8">
       {/* Misty forest: washed out on the left behind the text, trees visible bottom-right */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+      {/* the whole backdrop fades in from transparent at the top, so it continues the Connect section above instead of starting with a hard edge */}
+      <div
+        className="absolute inset-0 pointer-events-none [mask-image:linear-gradient(to_bottom,transparent_0,rgba(0,0,0,0.5)_clamp(4rem,14vw,7rem),#000_clamp(10rem,32vw,16rem))] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0,rgba(0,0,0,0.5)_clamp(4rem,14vw,7rem),#000_clamp(10rem,32vw,16rem))]"
+        aria-hidden="true"
+      >
         <motion.div className="absolute inset-0" style={{ y: bgY }}>
           <img
             src={footerBg}
@@ -107,7 +111,7 @@ export default function Footer() {
           className="relative mb-12 md:mb-16 min-h-[clamp(28rem,128vw,36rem)] md:min-h-[26rem]"
         >
           {/* decorative: pale circle + dot grid */}
-          <div className="pointer-events-none absolute -top-10 -right-24 md:-right-10 w-[clamp(14rem,62vw,26rem)] aspect-square rounded-full bg-gradient-to-br from-blue-200/50 to-blue-100/10" aria-hidden="true" />
+          <div className="pointer-events-none absolute top-2 -right-24 md:-right-10 w-[clamp(14rem,62vw,26rem)] aspect-square rounded-full bg-gradient-to-br from-blue-200/45 to-blue-100/5" aria-hidden="true" />
           <div
             className="pointer-events-none absolute top-6 right-[22%] md:right-[34%] w-24 h-24 opacity-60"
             style={{ backgroundImage: "radial-gradient(circle, #9db8fb 2px, transparent 2.5px)", backgroundSize: "16px 16px" }}

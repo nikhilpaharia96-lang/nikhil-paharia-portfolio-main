@@ -438,7 +438,7 @@ export default function Contact() {
           <path d="M34 22c3-4 6-4 8.5 0 2.5-4 5.5-4 8.5 0" />
         </svg>
       </div>
-      <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-blue-50/50 to-transparent -z-10" />
+      <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-blue-50/50 to-transparent -z-10 [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]" />
       <div className="absolute -left-20 top-1/4 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none z-0" />
 
       {/* Floating blurred background elements — soft blue glow, premium depth */}
@@ -452,12 +452,12 @@ export default function Contact() {
         aria-hidden="true"
         animate={rich ? { y: [0, 20, 0], x: [0, -16, 0] } : undefined}
         transition={rich ? { duration: 19, repeat: Infinity, ease: "easeInOut" } : undefined}
-        className="absolute bottom-0 right-1/3 w-72 h-72 rounded-full bg-primary/10 blur-3xl pointer-events-none z-0"
+        className="absolute bottom-16 right-1/3 w-72 h-72 rounded-full bg-primary/10 blur-3xl pointer-events-none z-0"
       />
 
       {/* Drifting clouds + mist (desktop only) */}
       {rich && (
-        <div ref={cloudsRef} className="vsx-clouds opacity-70" data-paused="false" aria-hidden="true">
+        <div ref={cloudsRef} className="vsx-clouds opacity-70" data-paused="false" aria-hidden="true" style={{ WebkitMaskImage: "linear-gradient(to bottom, #000 58%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 58%, transparent 100%)" }}>
           <fm.div className="absolute inset-0" style={{ y: cloudY }}>
             {(["a", "b"] as const).map((l) => (
               <div key={l} className={`vsx-layer vsx-layer--${l}`}>
