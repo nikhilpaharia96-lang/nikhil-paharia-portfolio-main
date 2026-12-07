@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Mrs+Saint+Delafield&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&display=swap');
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
@@ -703,6 +703,7 @@ body::before {
 
 /* Handwritten accent used by the video showcase */
 .font-script { font-family: 'Caveat', cursive; }
+.font-calligraphy { font-family: 'Mrs Saint Delafield', 'Caveat', cursive; }
 
 /* Navbar entrance — plays once; skipped for reduced-motion users */
 @keyframes nav-enter {

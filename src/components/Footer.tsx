@@ -4,6 +4,7 @@ import { SiInstagram } from "react-icons/si";
 import { Folder, Home, MapPin, User, Video } from "lucide-react";
 import { RiArrowUpLine, RiGithubFill, RiLinkedinFill, RiYoutubeFill } from "react-icons/ri";
 import footerBg from "../assets/images/footer-bg.webp";
+import heroMan from "../assets/images/footer-hero-man.webp";
 import Magnetic from "@/components/ui/Magnetic";
 import { getLenis } from "@/lib/smoothScroll";
 import "./footer-fx.css";
@@ -69,6 +70,7 @@ export default function Footer() {
     hidden: { opacity: 0, y: dist },
     show: { opacity: 1, y: 0, transition: { duration: reduce ? 0.01 : 0.9, ease } },
   };
+  const fade = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: reduce ? 0.01 : 1, ease } } };
   const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } } };
   const child = {
     hidden: { opacity: 0, y: reduce ? 0 : 18 },
@@ -77,7 +79,7 @@ export default function Footer() {
   const view = { once: false, amount: 0.25 } as const; // replays every time the footer is scrolled into view
 
   return (
-    <footer ref={footerRef} className="relative overflow-hidden bg-[#f4f8ff] pt-10 md:pt-14 pb-44 md:pb-8 border-t border-blue-100">
+    <footer ref={footerRef} className="relative overflow-hidden bg-[#f4f8ff] pt-10 md:pt-14 pb-10 md:pb-8">
       {/* Misty forest: washed out on the left behind the text, trees visible bottom-right */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <motion.div className="absolute inset-0" style={{ y: bgY }}>
@@ -95,6 +97,65 @@ export default function Footer() {
       </div>
 
       <div className="container-tight relative z-10">
+
+        {/* Intro: availability pill, headline, blurb — photo sits at the right */}
+        <motion.div
+          variants={stagger}
+          initial="hidden"
+          whileInView="show"
+          viewport={view}
+          className="relative mb-12 md:mb-16 min-h-[clamp(28rem,128vw,36rem)] md:min-h-[26rem]"
+        >
+          {/* decorative: pale circle + dot grid */}
+          <div className="pointer-events-none absolute -top-10 -right-24 md:-right-10 w-[clamp(14rem,62vw,26rem)] aspect-square rounded-full bg-gradient-to-br from-blue-200/50 to-blue-100/10" aria-hidden="true" />
+          <div
+            className="pointer-events-none absolute top-6 right-[22%] md:right-[34%] w-24 h-24 opacity-60"
+            style={{ backgroundImage: "radial-gradient(circle, #9db8fb 2px, transparent 2.5px)", backgroundSize: "16px 16px" }}
+            aria-hidden="true"
+          />
+
+          {/* photo */}
+          <motion.img
+            variants={fade}
+            src={heroMan}
+            alt="Nikhil sitting on a mountain ridge, looking over misty hills"
+            width={580}
+            height={398}
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none select-none absolute bottom-0 right-[-10%] md:right-0 w-[min(80%,34rem)] md:w-[min(48%,36rem)] h-auto [mask-image:linear-gradient(to_right,transparent_0%,#000_38%,#000_90%,transparent_100%),linear-gradient(to_bottom,transparent_0%,#000_28%,#000_88%,transparent_100%)] [mask-composite:intersect] [-webkit-mask-composite:source-in]"
+          />
+
+          <div className="relative z-10 max-w-[34rem]">
+            <motion.span variants={rise} className="inline-flex items-center gap-2.5 rounded-full bg-white/85 px-4 py-2 text-[clamp(0.72rem,3vw,0.95rem)] font-medium text-[#0b1530] shadow-[0_8px_24px_-10px_rgba(16,185,129,0.45)] ring-1 ring-emerald-100">
+              <span className="relative flex h-3 w-3 items-center justify-center" aria-hidden="true">
+                {!reduce && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
+                <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-emerald-100" />
+              </span>
+              Available for freelance opportunities globally
+            </motion.span>
+
+            <h2 style={FONT_HEADING} className="mt-[clamp(1.5rem,7vw,2.75rem)] text-[clamp(2.6rem,12.5vw,5rem)] leading-[1.08] text-[#0b1530]" aria-label="Let's build the future together.">
+              <motion.span variants={rise} className="block" aria-hidden="true">Let&rsquo;s build</motion.span>
+              <motion.span variants={rise} className="block" aria-hidden="true">
+                the <span className="bg-gradient-to-r from-[#0a8cff] to-[#6d5cf6] bg-clip-text text-transparent">future</span>
+              </motion.span>
+              <motion.span variants={rise} className="block font-calligraphy font-normal tracking-normal text-[#1e3a8a] text-[1.35em] leading-[0.9] -mt-[0.05em]" aria-hidden="true">
+                together.
+              </motion.span>
+            </h2>
+
+            <motion.div variants={rise} className="mt-[clamp(1.1rem,5vw,1.75rem)] flex items-center" aria-hidden="true">
+              <span className="h-[3px] w-12 rounded-full bg-primary" />
+              <span className="h-px w-14 bg-gradient-to-r from-blue-200 to-transparent" />
+            </motion.div>
+
+            <motion.p variants={rise} className="mt-[clamp(1.1rem,5vw,1.75rem)] max-w-[min(100%,16.5rem)] sm:max-w-[24rem] text-[clamp(0.95rem,4vw,1.2rem)] leading-[1.85] text-slate-500">
+              From full-stack web apps to cinematic video and brand design &mdash; tell me about your project and let&rsquo;s turn it into something exceptional.
+            </motion.p>
+          </div>
+        </motion.div>
+
         <motion.div
           variants={stagger}
           initial="hidden"
@@ -117,7 +178,7 @@ export default function Footer() {
 
           {/* Script tagline + brush underline */}
           <motion.div variants={rise} className="mt-2 md:mt-3">
-            <p className="font-script font-bold italic text-[clamp(1.35rem,5.4vw,2.1rem)] leading-tight text-[#1e2a4a]">
+            <p className="font-calligraphy text-[clamp(1.7rem,6.6vw,2.7rem)] leading-tight text-[#1e2a4a]">
               Crafting cinematic digital experiences.
             </p>
             <svg viewBox="0 0 400 14" className="mx-auto -mt-1 w-[88%] h-3.5" preserveAspectRatio="none" aria-hidden="true">
