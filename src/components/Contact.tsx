@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from "react";
+import sendPlane from "@/assets/images/send-plane.png";
 import { motion, AnimatePresence } from "@/lib/static-motion";
 import { motion as fm, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { toast } from "sonner";
 import {
-  Send, Mail, Phone, MapPin, Check,
+  Mail, Phone, MapPin, Check,
   AlertCircle, ChevronDown, User, PenLine, ArrowRight,
   Lock, Wallet, ListChecks,
 } from "lucide-react";
@@ -661,7 +662,7 @@ export default function Contact() {
 
 
 
-                  className={`group w-full py-4 font-bold rounded-xl flex items-center justify-center gap-3 disabled:opacity-80 mt-2 relative overflow-hidden text-white shadow-lg shadow-blue-200/60 ${sent ? "bg-green-500" : "bg-gradient-to-r from-primary to-sky-500"}`}
+                  className={`group w-full min-h-[3.5rem] py-4 font-semibold tracking-[0.01em] text-[clamp(1.05rem,4.4vw,1.25rem)] rounded-full flex items-center justify-center gap-3.5 disabled:opacity-80 mt-2 relative overflow-hidden text-white shadow-[0_14px_30px_-12px_rgba(32,56,201,0.7)] ${sent ? "bg-green-500" : "bg-gradient-to-b from-[#1b78ee] via-[#1d5fdf] to-[#2038c9]"}`}
                 >
                   {/* Shine sweep on hover */}
                   <div
@@ -697,7 +698,7 @@ export default function Contact() {
 
                         className="flex items-center gap-3"
                       >
-                        <Send className="w-5 h-5" /> Send Message
+                        <img src={sendPlane} alt="" aria-hidden="true" width={96} height={84} className="w-[1.35em] h-auto shrink-0" draggable={false} /> Send Message
                       </motion.span>
                     )}
                   </AnimatePresence>
