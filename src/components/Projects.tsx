@@ -1,5 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
+import ProjectsFolderCover from "./projects/ProjectsFolderCover";
+import { getLenis } from "@/lib/smoothScroll";
 import {
   motion,
   AnimatePresence,
@@ -14,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Star,
+  Folder,
 } from "lucide-react";
 import {
   SiReact,
@@ -904,6 +907,27 @@ function FolderStack({ projects }: { projects: Project[] }) {
 /* ── main section ─────────────────────────────────────────────── */
 export default function Projects() {
   const [activeFilter, setActiveFilter] = useState("All");
+  // Starts as a closed folder; clicking it opens the full project stack.
+  const [open, setOpen] = useState(false);
+  // Holds the section height steady while the cover/stack swap, so the page never jumps.
+  const swapRef = useRef<HTMLDivElement>(null);
+  const [lockH, setLockH] = useState(0);
+  const lockTimer = useRef<ReturnType<typeof setTimeout>>();
+  const swap = (next: boolean) => {
+    const el = swapRef.current;
+    if (el) setLockH(el.offsetHeight);
+    if (!next && el) {
+      // closing from deep inside the stack: bring the folder spot back into view first
+      const top = el.getBoundingClientRect().top + window.scrollY - 140;
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(top, { duration: 0.8 });
+      else window.scrollTo({ top, behavior: "smooth" });
+    }
+    setOpen(next);
+    clearTimeout(lockTimer.current);
+    lockTimer.current = setTimeout(() => setLockH(0), 1300);
+  };
+  useEffect(() => () => clearTimeout(lockTimer.current), []);
 
   const filtered = activeFilter === "All"
     ? PROJECTS
@@ -1007,6 +1031,33 @@ export default function Projects() {
           </Reveal>
         </div>
 
+        <div ref={swapRef} style={{ minHeight: lockH, transition: "min-height 0.6s ease" }}>
+        <AnimatePresence mode="wait">
+          {!open ? (
+            <ProjectsFolderCover
+              key="cover"
+              projects={PROJECTS.slice(0, 4).map((p) => ({ id: p.id, title: p.title, image: p.image }))}
+              total={PROJECTS.length}
+              onOpen={() => swap(true)}
+            />
+          ) : (
+            <motion.div
+              key="stack"
+              initial={{ opacity: 0, y: 80, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 130, damping: 19 } }}
+              exit={{ opacity: 0, y: 40, scale: 0.95, transition: { duration: 0.3 } }}
+            >
+              <div className="mb-6 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => swap(false)}
+                  className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-sm font-bold text-[#1d6feb] shadow-sm backdrop-blur transition hover:bg-[#1d6feb] hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+                  style={{ fontFamily: FONT_NOTE }}
+                >
+                  <Folder size={16} aria-hidden="true" /> Close folder
+                </button>
+              </div>
+
         {/* ── Filter tabs ── */}
         <Reveal fromY={22} className="hidden md:block mb-10">
         <div className="flex flex-wrap gap-1 border-b border-slate-300/70">
@@ -1050,6 +1101,10 @@ export default function Projects() {
             More projects coming soon…
           </div>
         </Reveal>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        </div>
       </div>
     </section>
   );
