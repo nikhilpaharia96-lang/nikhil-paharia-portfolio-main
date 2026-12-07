@@ -427,7 +427,7 @@ export default function Contact() {
   };
 
   return (
-    <section ref={sectionRef} id="contact" className="pt-10 pb-16 sm:pt-14 sm:pb-20 md:pt-16 md:pb-28 lg:pt-20 lg:pb-32 relative overflow-hidden bg-transparent section-wrap max-w-full">
+    <section ref={sectionRef} id="contact" className="pt-10 pb-6 sm:pt-14 sm:pb-8 md:pt-16 md:pb-10 lg:pt-20 lg:pb-12 relative overflow-hidden bg-transparent section-wrap max-w-full">
       {/* Mountain sky backdrop — spans the whole section and dissolves into the neighbouring sections */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,#000_22%,#000_72%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,#000_22%,#000_72%,transparent_100%)]">
         <img src={connectBg} alt="" className="w-full h-full object-cover object-center opacity-80" loading="lazy" />

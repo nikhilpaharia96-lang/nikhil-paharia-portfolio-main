@@ -79,7 +79,7 @@ export default function Footer() {
   const view = { once: false, amount: 0.25 } as const; // replays every time the footer is scrolled into view
 
   return (
-    <footer ref={footerRef} className="relative overflow-hidden bg-transparent pt-8 md:pt-12 pb-10 md:pb-8">
+    <footer ref={footerRef} className="relative overflow-hidden bg-transparent pt-2 md:pt-4 pb-10 md:pb-8">
       {/* Misty forest: washed out on the left behind the text, trees visible bottom-right */}
       {/* the whole backdrop fades in from transparent at the top, so it continues the Connect section above instead of starting with a hard edge */}
       <div
