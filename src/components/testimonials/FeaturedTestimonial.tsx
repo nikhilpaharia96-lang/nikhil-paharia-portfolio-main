@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { allTestimonials } from "@/constants/testimonials";
-import scenic from "@/assets/images/showcase-bg.webp";
-import comingSoonPoster from "@/assets/images/testimonial-video-coming-soon.webp";
+import cardBg from "@/assets/images/testimonials/featured-bg.webp";
+import cardPerson from "@/assets/images/testimonials/featured-person.webp";
 import AvatarImage from "./AvatarImage";
 import { parseVideoUrl } from "@/utils/videoEmbed";
 
@@ -137,7 +137,7 @@ export default function FeaturedTestimonial() {
       className="focus-visible:outline-none"
     >
       <figure className="relative overflow-hidden rounded-[clamp(1.5rem,6vw,2.25rem)] bg-gradient-to-br from-white/95 via-blue-50/80 to-sky-100/70 backdrop-blur-2xl border border-white shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_40px_80px_-36px_rgba(37,99,235,0.45)] min-[360px]:min-h-[clamp(16rem,64vw,20rem)] lg:min-h-[24rem]">
-        <div key={index} className="testi-swap relative z-10 p-[clamp(1rem,5vw,2.75rem)] min-[360px]:w-[58%] lg:w-[60%] flex flex-col min-[360px]:min-h-[inherit]">
+        <div key={index} className="testi-swap relative z-10 p-[clamp(1rem,5vw,2.75rem)] min-[360px]:w-[54%] lg:w-[52%] flex flex-col min-[360px]:min-h-[inherit]">
           <QuoteMark className="w-[clamp(2.4rem,12vw,5rem)] h-auto mb-[clamp(0.4rem,2vw,1.25rem)]" />
           <blockquote className="flex-1 font-medium text-[#0b1530] leading-[1.42] text-[clamp(0.82rem,3.6vw,1.2rem)] lg:text-[1.55rem]">
             “{t.content}”
@@ -163,10 +163,23 @@ export default function FeaturedTestimonial() {
         </div>
 
         {/* Video message panel */}
-        <div className="relative h-52 min-[360px]:absolute min-[360px]:inset-y-0 min-[360px]:right-0 min-[360px]:h-auto min-[360px]:w-[50%] lg:w-[52%]">
+        <div className="relative h-56 min-[360px]:absolute min-[360px]:inset-0 min-[360px]:h-auto">
+          {/* Mountain backdrop: fills the whole card and fades to white behind the quote */}
+          <img
+            src={t.videoPoster ?? cardBg}
+            alt=""
+            aria-hidden="true"
+            width={1600}
+            height={893}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none"
+          />
+          {/* keeps the quote readable on narrow cards, where the photo's own white fade gets cropped */}
+          <div className="hidden min-[360px]:block pointer-events-none absolute inset-y-0 left-0 w-[62%] bg-gradient-to-r from-[#f3f8ff] via-[#f3f8ff]/80 to-transparent" aria-hidden="true" />
           {playing && (
             <div
-              className="testi-swap absolute inset-0 z-20"
+              className="testi-swap absolute inset-0 min-[360px]:left-auto min-[360px]:w-[50%] lg:w-[52%] z-20"
               onKeyDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
               onTouchEnd={(e) => e.stopPropagation()}
@@ -204,27 +217,27 @@ export default function FeaturedTestimonial() {
             </div>
           )}
           {!playing && (
-          <img
-            src={t.videoPoster ?? (t.videoUrl ? scenic : comingSoonPoster)}
-            alt=""
-            aria-hidden="true"
-            width={1672}
-            height={941}
-            loading="lazy"
-            decoding="async"
-            className="testi-photo testi-kenburns absolute inset-0 w-full h-full object-cover object-[18%_30%] pointer-events-none"
-          />
-          )}
-          {!playing && (
-          <button
-            ref={playRef}
-            type="button"
-            onClick={onPlay}
-            aria-label={t.videoUrl ? `Play video message from ${t.name}` : `Video message from ${t.name} (coming soon)`}
-            className="absolute left-1/2 top-[64%] -translate-x-1/2 -translate-y-1/2 w-[clamp(2.9rem,14vw,5rem)] h-[clamp(2.9rem,14vw,5rem)] play-btn rounded-full bg-white flex items-center justify-center text-primary shadow-[0_18px_40px_-10px_rgba(15,45,90,0.55)] ring-[6px] ring-white/30 focus-visible:outline-none"
-          >
-            <Play className="w-[44%] h-[44%] ml-[6%]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-          </button>
+            <div className="testi-person pointer-events-none absolute right-[-6%] bottom-[-4%] w-[58%] aspect-[900/1205]">
+              <img
+                src={cardPerson}
+                alt=""
+                aria-hidden="true"
+                width={900}
+                height={1205}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-contain select-none [mask-image:linear-gradient(to_right,transparent_0%,#000_22%)]"
+              />
+              <button
+                ref={playRef}
+                type="button"
+                onClick={onPlay}
+                aria-label={t.videoUrl ? `Play video message from ${t.name}` : `Video message from ${t.name} (coming soon)`}
+                className="pointer-events-auto absolute left-[27%] top-[61%] -translate-x-1/2 -translate-y-1/2 w-[17%] min-w-[2.75rem] aspect-square play-btn rounded-full bg-white flex items-center justify-center text-primary shadow-[0_18px_40px_-10px_rgba(15,45,90,0.55)] ring-[6px] ring-white/30 focus-visible:outline-none"
+              >
+                <Play className="w-[44%] h-[44%] ml-[6%]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+              </button>
+            </div>
           )}
           {notice && (
             <p
