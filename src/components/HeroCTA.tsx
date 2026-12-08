@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { RiArrowRightLine, RiFolderLine, RiFolderOpenLine, RiSendPlaneLine } from "react-icons/ri";
+import { RiArrowRightLine, RiFolderLine, RiFolderOpenLine } from "react-icons/ri";
+import quotePlane from "@/assets/images/quote-plane.png";
 import "./hero-interactions.css";
 
 /**
@@ -127,7 +128,7 @@ function HireMeButton({ variant, reduced }: { variant: Variant; reduced: boolean
         }}
       >
         <span className="hero-cta__ripples" aria-hidden="true" />
-        <RiSendPlaneLine className="hero-cta__plane flex-shrink-0" aria-hidden="true" />
+        <img src={quotePlane} alt="" aria-hidden="true" width={160} height={158} draggable={false} className="hero-cta__plane flex-shrink-0 h-[1.25em] w-[1.25em] object-contain" />
         <span>{variant === "mobile" ? "Free Quote" : "Free Quote on WhatsApp"}</span>
         <RiArrowRightLine className="hero-cta__arrow flex-shrink-0" aria-hidden="true" />
       </a>
