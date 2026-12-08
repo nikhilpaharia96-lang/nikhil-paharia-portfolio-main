@@ -10,6 +10,7 @@ import { getSource } from "@/lib/attribution";
 import { sendQuickLead, PaymentError } from "@/lib/booking";
 import { lockBodyScroll } from "@/lib/scrollLock";
 import avatar from "../assets/images/funnel-avatar.webp";
+import quoteSwirl from "../assets/images/quote-swirl.svg";
 
 /**
  * Lead funnel (no personal data in analytics; the lead itself goes to /admin + email via /api/booking/inquiry).
@@ -228,6 +229,10 @@ export default function LeadFunnelPopup() {
             <span aria-hidden="true" className="qb-pulse qb-pulse--2 absolute inset-0 rounded-full bg-[#1266F1]/25" />
             {/* badge disc */}
             <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-br from-[#0b1f4d] via-[#1266F1] to-[#38a1ff] shadow-[0_16px_34px_-8px_rgba(18,102,241,0.75),inset_0_1px_0_rgba(255,255,255,0.35)] ring-2 ring-white/70 transition-transform duration-300 group-hover:scale-105" />
+            {/* ornament: slowly counter-rotating swirl behind the text ring */}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+              <img src={quoteSwirl} alt="" draggable={false} className="qb-swirl absolute left-1/2 top-1/2 h-[112%] w-[112%] max-w-none object-contain opacity-[0.22]" />
+            </span>
             {/* rotating text ring */}
             <svg aria-hidden="true" viewBox="0 0 100 100" className="qb-spin pointer-events-none absolute inset-0 h-full w-full text-white">
               <defs><path id="qb-ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
