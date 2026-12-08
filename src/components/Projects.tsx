@@ -1036,7 +1036,7 @@ export default function Projects() {
           {!open ? (
             <ProjectsFolderCover
               key="cover"
-              projects={PROJECTS.slice(0, 4).map((p) => ({ id: p.id, title: p.title, image: p.image }))}
+              projects={PROJECTS.slice(0, 5).map((p) => ({ id: p.id, title: p.title, image: p.image }))}
               total={PROJECTS.length}
               onOpen={() => swap(true)}
             />
