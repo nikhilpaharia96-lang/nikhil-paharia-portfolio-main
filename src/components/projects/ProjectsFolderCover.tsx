@@ -1,109 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import {
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-  type MotionValue,
-  type Variants,
-} from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { FolderOpen } from "lucide-react";
 
 export type CoverProject = { id: number; title: string; image: string };
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-// ── Stage geometry (design pixels, scaled to fit the container) ───────────────
-const STAGE = { w: 1000, h: 880 };
-const CARD = { w: 226, h: 276 };
-const ARC = { cx: 168, cy: 760, r: 590, phi0: -78, step: 9.4 };
-const REST = { x: 196, y: 282 }; // where the cards wait, tucked behind the folder
-const FOLDER = { x: 34, y: 230, w: 306, h: 214 };
-const GHOSTS = 4;
-const GHOST_TONES = ["#6f7480", "#9298a4", "#b8bcc6", "#d6d9e0"];
+// Positions are % of the cover; rotation fans the cards out of the folder.
+const CARDS = [
+  { left: "4%",  top: "12%", w: "29%", h: "50%", rot: -17 },
+  { left: "17%", top: "17%", w: "30%", h: "47%", rot: -8 },
+  { left: "37%", top: "7%",  w: "33%", h: "55%", rot: 0 },
+  { left: "65%", top: "5%",  w: "31%", h: "58%", rot: 13 },
+];
 
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-
-function arcPose(i: number, spread: number) {
-  const phi = ((ARC.phi0 + i * ARC.step * spread) * Math.PI) / 180;
-  return {
-    x: ARC.cx + ARC.r * Math.cos(phi),
-    y: ARC.cy + ARC.r * Math.sin(phi),
-    rot: (phi * 180) / Math.PI + 90,
-  };
-}
-
-function pose(i: number, n: number, p: number, spread: number, tilt: number) {
-  const k = 0.05; // stagger: later cards leave the folder a touch later
-  const pi = clamp((p - i * k) / (1 - (n - 1) * k));
-  const e = 1 - Math.pow(1 - pi, 3);
-  const a = arcPose(i, spread);
-  const rx = REST.x + i * 3, ry = REST.y - i * 2, rr = -2 + i * 0.8;
-  return {
-    x: rx + (a.x - rx) * e,
-    y: ry + (a.y - ry) * e,
-    rot: rr + (a.rot - rr) * e + tilt * (i / Math.max(n - 1, 1)),
-  };
-}
-
-type PoseMV = { p: MotionValue<number>; spread: MotionValue<number>; tilt: MotionValue<number> };
-
-function ArcCard({
-  i, n, project, mv, hint,
-}: { i: number; n: number; project?: CoverProject; mv: PoseMV; hint: boolean }) {
-  const x = useTransform([mv.p, mv.spread, mv.tilt] as MotionValue<number>[], ([p, s, t]: number[]) => pose(i, n, p, s, t).x);
-  const y = useTransform([mv.p, mv.spread, mv.tilt] as MotionValue<number>[], ([p, s, t]: number[]) => pose(i, n, p, s, t).y);
-  const rotate = useTransform([mv.p, mv.spread, mv.tilt] as MotionValue<number>[], ([p, s, t]: number[]) => pose(i, n, p, s, t).rot);
-
-  return (
-    <motion.div
-      style={{ x, y, rotate, width: CARD.w, height: CARD.h, marginLeft: -CARD.w / 2, marginTop: -CARD.h / 2, zIndex: 10 + i }}
-      className="absolute left-0 top-0"
-    >
-      <div className="group/card h-full w-full transition-transform duration-300 ease-out hover:-translate-y-3 hover:scale-[1.07]">
-        <div className="relative h-full w-full overflow-hidden rounded-[22px] bg-slate-200 ring-1 ring-black/5 shadow-[0_22px_40px_-18px_rgba(15,23,42,0.55)]">
-          <img src={project?.image} alt="" loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover object-top" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
-          <p className="absolute inset-x-3 bottom-3 text-[15px] font-semibold leading-tight text-white opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" style={{ fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            {project?.title}
-          </p>
-        </div>
-      </div>
-      {hint && <span className="sr-only">{project?.title}</span>}
-    </motion.div>
-  );
-}
-
-function GhostCard({ g, base, mv }: { g: number; base: number; mv: PoseMV }) {
-  const i = base + g;
-  const x = useTransform([mv.p, mv.spread] as MotionValue<number>[], ([p, s]: number[]) => {
-    const a = arcPose(i, s), e = clamp(p * 1.15 - 0.15);
-    return REST.x + (a.x - REST.x) * e;
-  });
-  const y = useTransform([mv.p, mv.spread] as MotionValue<number>[], ([p, s]: number[]) => {
-    const a = arcPose(i, s), e = clamp(p * 1.15 - 0.15);
-    return REST.y + (a.y - REST.y) * e;
-  });
-  const rotate = useTransform([mv.p, mv.spread] as MotionValue<number>[], ([p, s]: number[]) => {
-    const a = arcPose(i, s), e = clamp(p * 1.15 - 0.15);
-    return a.rot * e;
-  });
-  const opacity = useTransform(mv.p, (p) => clamp((p - 0.25) / 0.5));
-  return (
-    <motion.div
-      aria-hidden="true"
-      style={{ x, y, rotate, opacity, width: CARD.w, height: CARD.h, marginLeft: -CARD.w / 2, marginTop: -CARD.h / 2, zIndex: 9 - g, backgroundColor: GHOST_TONES[g] }}
-      className="absolute left-0 top-0 rounded-[22px] shadow-[0_16px_30px_-16px_rgba(15,23,42,0.45)]"
-    />
-  );
-}
+// Folder silhouette (tab on the left), normalised so it can clip any size.
+const FOLDER_PATH =
+  "M 0.07 0.1333 H 0.34 C 0.395 0.1333 0.4 0.25 0.455 0.25 H 0.93 Q 0.97 0.25 0.97 0.3167 V 0.8667 Q 0.97 0.9667 0.91 0.9667 H 0.09 Q 0.03 0.9667 0.03 0.8667 V 0.2 Q 0.03 0.1333 0.07 0.1333 Z";
 
 /**
- * Closed state of the Projects section — a plain folder. Hover (or scroll it into view on
- * touch screens) and the project cards slide out and fan along an arc, trailing off into
- * ghost cards. Moving the mouse widens/narrows the fan. Click/tap opens the full stack
- * (the parent swaps it in through AnimatePresence).
+ * Closed "folder" state of the Projects section: project cards peek out of a frosted
+ * folder. Clicking it opens the folder — the cards lift away and the full project
+ * stack is revealed (handled by the parent through AnimatePresence).
  */
 export default function ProjectsFolderCover({
   projects,
@@ -115,83 +32,45 @@ export default function ProjectsFolderCover({
   onOpen: () => void;
 }) {
   const reduce = !!useReducedMotion();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const stageWrapRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(rootRef, { amount: 0.45 });
+  const cards = CARDS.map((c, i) => ({ ...c, project: projects[i % Math.max(projects.length, 1)] }));
 
-  const [scale, setScale] = useState(0.9);
-  const [canHover, setCanHover] = useState(true);
-  useLayoutEffect(() => {
-    const el = stageWrapRef.current;
-    if (!el) return;
-    const fit = () => setScale(el.clientWidth / STAGE.w);
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  useEffect(() => {
-    setCanHover(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  }, []);
-
-  const n = Math.min(projects.length, 5);
-  const target = useMotionValue(reduce ? 1 : 0.07);
-  const p = useSpring(target, { stiffness: 110, damping: 17, mass: 0.9 });
-  const spreadT = useMotionValue(1);
-  const spread = useSpring(spreadT, { stiffness: 90, damping: 18 });
-  const tiltT = useMotionValue(0);
-  const tilt = useSpring(tiltT, { stiffness: 90, damping: 18 });
-  const mv: PoseMV = { p, spread, tilt };
-
-  // touch screens have no hover: fan out once the folder scrolls into view
-  useEffect(() => {
-    if (canHover || reduce) return;
-    target.set(inView ? 1 : 0.07);
-  }, [inView, canHover, reduce, target]);
-
-  const hoverOn = () => canHover && !reduce && target.set(1);
-  const hoverOff = () => {
-    if (!canHover || reduce) return;
-    target.set(0.07);
-    spreadT.set(1);
-    tiltT.set(0);
+  const cardV: Variants = {
+    hidden: { y: reduce ? 0 : -90, scale: reduce ? 1 : 1.12, opacity: 0, rotate: 0 },
+    show: (i: number) => ({
+      y: 0, scale: 1, opacity: 1, rotate: CARDS[i].rot,
+      transition: reduce ? { duration: 0.01 } : { type: "spring", stiffness: 110, damping: 15, delay: 0.12 + i * 0.07 },
+    }),
+    exit: (i: number) => ({
+      y: reduce ? 0 : -170, scale: reduce ? 1 : 1.22, opacity: 0, rotate: CARDS[i].rot * 0.25,
+      transition: { duration: reduce ? 0.01 : 0.55, ease: [0.5, 0, 0.75, 0] as const, delay: i * 0.04 },
+    }),
   };
-  const onMove = (e: React.PointerEvent) => {
-    if (!canHover || reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const mx = clamp((e.clientX - r.left) / r.width);
-    spreadT.set(0.82 + mx * 0.4); // mouse to the right → wider fan
-    tiltT.set((mx - 0.5) * 8);
-  };
-
-  // composition is centred while idle and slides left as the fan opens
-  const shiftX = useTransform(p, (v) => (1 - clamp(v)) * 310);
-
-  const wrapV: Variants = {
-    hidden: { opacity: 0, y: reduce ? 0 : 40 },
-    show: { opacity: 1, y: 0, transition: { duration: reduce ? 0.01 : 0.7, ease } },
-    exit: { opacity: 0, y: reduce ? 0 : -50, scale: reduce ? 1 : 1.04, transition: { duration: reduce ? 0.01 : 0.5, ease: [0.5, 0, 0.75, 0] as const } },
+  const panelV: Variants = {
+    hidden: { y: reduce ? 0 : 50, opacity: 0, rotateX: 0 },
+    show: { y: 0, opacity: 1, rotateX: 0, transition: { duration: reduce ? 0.01 : 0.7, ease, delay: 0.05 } },
+    exit: { y: reduce ? 0 : 80, rotateX: reduce ? 0 : -55, opacity: 0, transition: { duration: reduce ? 0.01 : 0.5, ease: [0.5, 0, 0.75, 0] as const } },
   };
 
   return (
     <motion.div
-      ref={rootRef}
-      variants={wrapV}
       initial="hidden"
       whileInView="show"
       exit="exit"
-      viewport={{ once: false, amount: 0.25 }}
-      className="mx-auto w-full max-w-[56rem] py-2 sm:py-6"
+      viewport={{ once: false, amount: 0.3 }}
+      className="mx-auto w-full max-w-[34rem] py-4 sm:py-8"
     >
+      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="np-folder-clip" clipPathUnits="objectBoundingBox">
+            <path d={FOLDER_PATH} />
+          </clipPath>
+        </defs>
+      </svg>
+
       <div
         role="button"
         tabIndex={0}
         onClick={onOpen}
-        onPointerEnter={hoverOn}
-        onPointerLeave={hoverOff}
-        onPointerMove={onMove}
-        onFocus={() => target.set(1)}
-        onBlur={hoverOff}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -199,61 +78,91 @@ export default function ProjectsFolderCover({
           }
         }}
         aria-label={`Open the projects folder (${total} projects)`}
-        className="relative block w-full cursor-pointer select-none rounded-3xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+        className="group relative block w-full aspect-[1046/885] cursor-pointer select-none rounded-3xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+        style={{ perspective: 1000 }}
       >
-        <div ref={stageWrapRef} className="relative w-full overflow-hidden" style={{ height: STAGE.h * scale }}>
-          <div className="absolute left-0 top-0 origin-top-left" style={{ width: STAGE.w, height: STAGE.h, transform: `scale(${scale})` }}>
-            <motion.div className="absolute inset-0" style={{ x: shiftX }}>
-            {/* ghost cards trailing off the arc */}
-            {Array.from({ length: GHOSTS }).map((_, g) => (
-              <GhostCard key={g} g={g} base={n} mv={mv} />
-            ))}
+        {/* soft floor shadow */}
+        <div className="absolute inset-x-[6%] bottom-[2%] h-[10%] rounded-full bg-blue-900/15 blur-2xl transition-all duration-500 group-hover:bg-blue-900/25 group-hover:blur-3xl" aria-hidden="true" />
 
-            {/* project cards */}
-            {Array.from({ length: n }).map((_, i) => (
-              <ArcCard key={i} i={i} n={n} project={projects[i]} mv={mv} hint={false} />
-            ))}
-
-            {/* folder: back panel + tab, then the front panel on top of the cards */}
-            <div className="absolute" style={{ left: FOLDER.x, top: FOLDER.y - 34, width: FOLDER.w, height: FOLDER.h, zIndex: 5 }} aria-hidden="true">
-              <div className="absolute inset-x-0 bottom-0 top-[34px] rounded-[22px] bg-[#98a2b3]" />
-              <div className="absolute left-0 top-0 h-[60px] w-[132px] rounded-t-[18px] bg-[#98a2b3]" />
-              <div className="absolute left-[100px] top-[6px] h-[40px] w-[62px] origin-bottom-left -skew-x-[28deg] rounded-t-[14px] bg-[#98a2b3]" />
-            </div>
-            <div
-              className="absolute rounded-[22px] bg-gradient-to-b from-[#d9dee7] to-[#c4cad6] shadow-[0_26px_40px_-20px_rgba(15,23,42,0.55)] ring-1 ring-white/50 transition-transform duration-500 ease-out"
-              style={{ left: FOLDER.x, top: FOLDER.y, width: FOLDER.w, height: FOLDER.h - 0, zIndex: 40 }}
-              aria-hidden="true"
+        {/* cards peeking out of the folder */}
+        {cards.map((c, i) => (
+          <motion.div
+            key={i}
+            custom={i}
+            variants={cardV}
+            className="absolute"
+            style={{ left: c.left, top: c.top, width: c.w, height: c.h, zIndex: i === 2 ? 3 : i === 1 ? 2 : 1 }}
+            aria-hidden="true"
+          >
+            <motion.div
+              animate={reduce ? undefined : { y: [0, -6, 0] }}
+              transition={{ duration: 4 + i * 0.6, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
+              className="h-full w-full"
             >
-              <div className="absolute inset-x-5 top-3 h-px bg-white/70" />
-            </div>
-
-            {/* label */}
-            <div className="absolute text-center" style={{ left: FOLDER.x, top: FOLDER.y + FOLDER.h + 26, width: FOLDER.w, zIndex: 41 }}>
-              <p className="text-[27px] font-medium text-[#141b2d]" style={{ fontFamily: "'DM Sans','Inter',sans-serif" }}>
-                projects-folio 2026
-              </p>
-              <p className="mt-1 text-[20px] text-slate-500" style={{ fontFamily: "'DM Sans','Inter',sans-serif" }}>
-                {total} projects · {canHover ? "hover to explore, click to open" : "tap to open"}
-              </p>
-            </div>
-
-            {/* cursor hint (fades once the folder is active) */}
-            <motion.svg
-              aria-hidden="true"
-              viewBox="0 0 28 34"
-              width="54"
-              height="66"
-              className="absolute drop-shadow-[0_6px_6px_rgba(15,23,42,0.35)]"
-              style={{ left: FOLDER.x + FOLDER.w - 70, top: FOLDER.y + FOLDER.h - 70, zIndex: 45, opacity: useTransform(p, (v) => clamp(1 - v * 3)) }}
-              animate={reduce ? undefined : { x: [0, 5, 0], y: [0, 5, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <path d="M3 2 L3 27 L9.5 21 L14 31 L19 28.8 L14.5 19 L23 18.4 Z" fill="#fff" stroke="#1a2238" strokeWidth="2" strokeLinejoin="round" />
-            </motion.svg>
+              <div className="h-full w-full transition-transform duration-500 ease-out group-hover:-translate-y-3 group-hover:scale-[1.03]">
+                <div className="h-full w-full overflow-hidden rounded-[clamp(0.8rem,3.2vw,1.5rem)] bg-gradient-to-b from-[#2d66e8] to-[#1e3fc4] ring-1 ring-white/40 shadow-[0_18px_34px_-14px_rgba(15,45,140,0.65)]">
+                  <img
+                    src={c.project?.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <div className="absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/10 via-transparent to-blue-900/30" />
+                </div>
+              </div>
             </motion.div>
+          </motion.div>
+        ))}
+
+        {/* frosted folder front */}
+        <motion.div
+          variants={panelV}
+          className="absolute inset-x-0 bottom-0 z-10 aspect-[1000/600]"
+          style={{ transformOrigin: "50% 100%", transformPerspective: 900 }}
+        >
+          <div className="h-full w-full drop-shadow-[0_26px_26px_rgba(29,80,200,0.28)] transition-transform duration-500 ease-out group-hover:translate-y-1">
+            <div
+              className="relative h-full w-full backdrop-blur-[14px]"
+              style={{
+                clipPath: "url(#np-folder-clip)",
+                background:
+                  "linear-gradient(180deg, rgba(36,96,232,0.96) 0%, rgba(62,118,236,0.9) 26%, rgba(150,184,248,0.78) 46%, rgba(238,244,255,0.97) 62%, #ffffff 100%)",
+              }}
+            >
+              {/* label (bottom-right) */}
+              <div className="absolute right-[8%] bottom-[11%] text-right" style={{ fontFamily: "'DM Sans','Inter',sans-serif" }}>
+                <p className="text-[clamp(0.55rem,2.2vw,0.8rem)] font-bold uppercase tracking-[0.22em] text-[#1d6feb]">Selected Work</p>
+                <p className="mt-0.5 text-[clamp(1.5rem,6.4vw,2.7rem)] leading-none text-[#0b1530]" style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}>
+                  Projects
+                </p>
+                <p className="mt-1 text-[clamp(0.62rem,2.5vw,0.9rem)] text-slate-500">{total} projects inside</p>
+              </div>
+
+              {/* open hint (bottom-left) */}
+              <div className="absolute left-[8%] bottom-[11%] flex items-center gap-[clamp(0.4rem,1.6vw,0.7rem)]">
+                <span className="relative flex h-[clamp(2.2rem,8vw,3.2rem)] w-[clamp(2.2rem,8vw,3.2rem)] items-center justify-center rounded-full bg-[#1d6feb] text-white shadow-[0_10px_22px_-8px_rgba(29,111,235,0.8)] transition-transform duration-300 group-hover:scale-110">
+                  {!reduce && <span className="absolute inset-0 rounded-full bg-[#1d6feb]/50 animate-ping" aria-hidden="true" />}
+                  <FolderOpen className="relative h-[48%] w-[48%]" strokeWidth={2} aria-hidden="true" />
+                </span>
+                <span className="text-[clamp(0.62rem,2.5vw,0.9rem)] font-semibold text-slate-500" style={{ fontFamily: "'DM Sans','Inter',sans-serif" }}>
+                  Tap to open
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
+          {/* thin light edge along the folder outline */}
+          <svg viewBox="0 0 1000 600" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+            <path
+              d="M70 80 H340 C395 80 400 150 455 150 H930 Q970 150 970 190 V520 Q970 580 910 580 H90 Q30 580 30 520 V120 Q30 80 70 80 Z"
+              fill="none"
+              stroke="rgba(255,255,255,0.75)"
+              strokeWidth="2"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        </motion.div>
       </div>
     </motion.div>
   );
