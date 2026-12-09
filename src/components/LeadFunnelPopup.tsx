@@ -221,7 +221,7 @@ export default function LeadFunnelPopup() {
             initial={{ opacity: 0, scale: reduce ? 1 : 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.12 } }}
             transition={{ duration: reduce ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] }}
             onClick={() => { track("funnel_launcher_click"); openFunnel("launcher"); }}
-            className="qb group fixed z-[80] right-3 bottom-3 sm:right-6 sm:bottom-6 grid h-[84px] w-[84px] sm:h-[96px] sm:w-[96px] place-items-center rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+            className="qb group fixed z-[80] right-3 bottom-3 sm:right-6 sm:bottom-6 grid h-[72px] w-[72px] sm:h-[84px] sm:w-[84px] place-items-center rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
             style={{ marginBottom: "env(safe-area-inset-bottom)" }}
           >
             {/* soft pulse rings */}
@@ -230,20 +230,16 @@ export default function LeadFunnelPopup() {
             {/* badge disc */}
             <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#f9f9f9] shadow-[0_16px_34px_-10px_rgba(10,12,18,0.55),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-105" />
             {/* the swirl emblem: solid black, slowly turning, sits inside the text ring around the photo */}
-            <img src={quoteSwirl} alt="" aria-hidden="true" draggable={false} className="qb-swirl pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[70%] max-w-none object-contain" />
+            <img src={quoteSwirl} alt="" aria-hidden="true" draggable={false} className="qb-swirl pointer-events-none absolute left-1/2 top-1/2 h-[74%] w-[74%] max-w-none object-contain" />
             {/* rotating text ring */}
             <svg aria-hidden="true" viewBox="0 0 100 100" className="qb-spin pointer-events-none absolute inset-0 h-full w-full text-[#15171c]">
               <defs><path id="qb-ring" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0" /></defs>
-              <text fill="currentColor" fontSize="8.2" fontWeight="800" letterSpacing="0.5" textLength="253" lengthAdjust="spacing">
+              <text fill="currentColor" fontSize="9" fontWeight="800" letterSpacing="0.4" textLength="253" lengthAdjust="spacing">
                 <textPath href="#qb-ring">FREE QUOTE ✦ IN 20 SECONDS ✦ </textPath>
               </text>
             </svg>
-            {/* centre: face + paper plane */}
-            <span className="relative grid h-[30px] w-[30px] sm:h-[34px] sm:w-[34px] place-items-center rounded-full bg-[#f9f9f9] p-[2px] shadow-[0_3px_10px_-3px_rgba(0,0,0,0.55)]">
-              <img src={avatar} alt="" width={50} height={50} className="h-full w-full rounded-full object-cover" />
-            </span>
             {/* paper-plane tag sits just outside the ring so it never covers the rotating text */}
-            <span aria-hidden="true" className="absolute -top-2 -right-2 grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-12">
+            <span aria-hidden="true" className="absolute -top-2.5 -right-2.5 grid h-5 w-5 sm:h-[22px] sm:w-[22px] place-items-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-12">
               <Send className="h-3 w-3 -ml-px mt-px" />
             </span>
           </motion.button>
