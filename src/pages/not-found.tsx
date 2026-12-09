@@ -1,8 +1,24 @@
+import { useEffect } from "react";
 import { Link } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import planeClouds from "@/assets/images/404-paper-plane.webp";
 
 export default function NotFound() {
+  // The server answers every URL with the same HTML, so tell crawlers this one is an error page:
+  // keep it out of search results and give the tab a meaningful title.
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Page not found | Nikhil Paharia";
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex, follow";
+    document.head.appendChild(meta);
+    return () => {
+      document.title = prevTitle;
+      meta.remove();
+    };
+  }, []);
+
   return (
     <main className="min-h-screen w-full flex items-center justify-center px-4 bg-[#f8fbff]">
       <div className="w-full max-w-md rounded-3xl border border-blue-100 bg-white/90 p-8 text-center shadow-[0_18px_40px_-18px_rgba(18,102,241,0.35)]">

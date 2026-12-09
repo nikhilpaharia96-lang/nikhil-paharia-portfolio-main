@@ -1,4 +1,4 @@
-import apunbazarLogo from "@/assets/images/testimonials/apunbazar-logo.png";
+import apunbazarLogo from "@/assets/images/testimonials/apunbazar-logo.webp";
 import uberLogo from "@/assets/images/testimonials/brands/uber.svg";
 import psgLogo from "@/assets/images/testimonials/brands/psg.svg";
 import supabaseLogo from "@/assets/images/testimonials/brands/supabase.svg";
@@ -33,8 +33,7 @@ export const featuredTestimonial: Testimonial = {
   avatarTo: "#3b82f6",
   initials: "RS",
   avatarImg: avatar1,
-    companyLogo:
-    "https://raw.githubusercontent.com/nikhilpaharia96-lang/nikhil-paharia-portfolio-main/main/src/assets/images/testimonials/apunbazar-logo.png",
+    companyLogo: apunbazarLogo,
   flag: "🇮🇳",
   country: "India",
   category: "Businesses",

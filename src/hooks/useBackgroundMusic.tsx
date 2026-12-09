@@ -2,9 +2,10 @@ import * as React from "react";
 
 /**
  * Background ambient music, matching the ITom Poland portfolio's model:
- *  - The <audio> element is created and preloaded as soon as the app mounts,
- *    but is never told to .play() at that point — so there is still no
- *    autoplay-with-sound on load.
+ *  - The <audio> element is created as soon as the app mounts, but nothing is
+ *    downloaded and .play() is never called at that point — so there is no
+ *    autoplay-with-sound on load, and visitors who never interact (or who
+ *    muted the music earlier) don't pay for the ~4 MB track.
  *  - Playback actually starts on the user's FIRST interaction anywhere on
  *    the page (click, touch, or keydown) — not specifically the control
  *    itself. This satisfies real browser autoplay policies (which require
@@ -67,13 +68,13 @@ export function useBackgroundMusic() {
   const [volume, setVolumeState] = React.useState(readVolume);
   const [hasStarted, setHasStarted] = React.useState(false);
 
-  // Preload the audio element as soon as the app mounts. No .play() call
-  // here — this only readies the element so the first interaction can
-  // start it instantly, without a network stall.
+  // Create the audio element as soon as the app mounts. preload="none" means the
+  // 4 MB MP3 is only fetched when the first interaction calls .play() (MP3 streams,
+  // so playback starts as soon as the first chunk arrives) instead of on every page load.
   React.useEffect(() => {
     const audio = new Audio();
     audio.loop = true;
-    audio.preload = "auto";
+    audio.preload = "none";
     audio.volume = readVolume();
     audio.muted = readMuted();
 
@@ -93,8 +94,6 @@ export function useBackgroundMusic() {
       );
     };
     audio.addEventListener("error", onError);
-
-    audio.load();
 
     audioRef.current = audio;
 

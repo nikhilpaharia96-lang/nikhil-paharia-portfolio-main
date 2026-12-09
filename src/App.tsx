@@ -13,20 +13,48 @@ import AboutBooks from "@/components/AboutBooks";
 import Projects from "@/components/Projects";
 import VideoShowcase from "@/components/video-showcase/VideoShowcase";
 import Services from "@/components/Services";
-import Testimonials from "@/components/testimonials/Testimonials";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
-import LeadFunnelPopup from "@/components/LeadFunnelPopup";
-import NotFound from "@/pages/not-found";
-import ServiceDetail from "@/pages/ServiceDetail";
-import Support from "@/pages/Support";
-import Guwahati from "@/pages/Guwahati";
 import Analytics from "@/components/Analytics";
 import { captureAttribution } from "@/lib/attribution";
 
-// Private admin dashboard — lazy so it adds nothing to the public bundle.
-const Admin = lazy(() => import("@/pages/Admin"));
+// Everything that is not needed for the first screen is loaded on demand, so the landing page
+// downloads less JavaScript before it becomes interactive.
+// Routes other than the home page:
+const Admin = lazy(() => import("@/pages/Admin")); // private dashboard — adds nothing to the public bundle
 const BookingReturn = lazy(() => import("@/pages/BookingReturn"));
+const ServiceDetail = lazy(() => import("@/pages/ServiceDetail"));
+const Support = lazy(() => import("@/pages/Support"));
+const Guwahati = lazy(() => import("@/pages/Guwahati"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+
+// Home-page sections that sit far below the first screen.
+const importTestimonials = () => import("@/components/testimonials/Testimonials");
+const importContact = () => import("@/components/Contact");
+const importFooter = () => import("@/components/Footer");
+const importLeadFunnelPopup = () => import("@/components/LeadFunnelPopup");
+const Testimonials = lazy(importTestimonials);
+const Contact = lazy(importContact);
+const Footer = lazy(importFooter);
+const LeadFunnelPopup = lazy(importLeadFunnelPopup);
+
+// Once the browser is idle, fetch those chunks in the background so that scrolling down, the
+// navbar links and the "Contact" button feel instant (the chunks are normally already cached).
+function preloadBelowTheFold() {
+  const run = () => {
+    importTestimonials();
+    importContact();
+    importFooter();
+    importLeadFunnelPopup();
+  };
+  const w = window as typeof window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
+  else window.setTimeout(run, 2000);
+}
+
+// Holds the section's place (and its #anchor) in the page while its code is still loading, so a
+// link like /#contact never lands on nothing and the page height does not jump around.
+const SectionPlaceholder = ({ id, minHeight }: { id: string; minHeight: string }) => (
+  <div id={id} aria-hidden="true" style={{ minHeight }} />
+);
 
 const queryClient = new QueryClient();
 
@@ -34,14 +62,28 @@ const queryClient = new QueryClient();
 // no loading screen, no reveal wrappers, no smooth scrolling, no custom cursor.
 function Portfolio() {
   // Arriving from a service page via "/#services" etc. — scroll to that section once it has rendered.
+  // Some sections load lazily, so keep looking for the target for a few seconds before giving up.
   useEffect(() => {
+    preloadBelowTheFold();
     const hash = window.location.hash;
     if (!hash) return;
-    const t = window.setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(hash) ?? (hash === "#skills" ? document.querySelector<HTMLElement>("#about") : null);
-      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 24, behavior: "auto" });
-    }, 120);
-    return () => window.clearTimeout(t);
+    let tries = 0;
+    let timer = 0;
+    const attempt = () => {
+      let el: HTMLElement | null = null;
+      try {
+        el = document.querySelector<HTMLElement>(hash) ?? (hash === "#skills" ? document.querySelector<HTMLElement>("#about") : null);
+      } catch {
+        return; // not a valid selector (e.g. "#a b"); nothing to scroll to
+      }
+      if (el) {
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 24, behavior: "auto" });
+      } else if (++tries < 25) {
+        timer = window.setTimeout(attempt, 120);
+      }
+    };
+    timer = window.setTimeout(attempt, 120);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
@@ -54,11 +96,19 @@ function Portfolio() {
         <Projects />
         <VideoShowcase />
         <Services />
-        <Testimonials />
-        <Contact />
+        <Suspense fallback={<SectionPlaceholder id="testimonials" minHeight="70vh" />}>
+          <Testimonials />
+        </Suspense>
+        <Suspense fallback={<SectionPlaceholder id="contact" minHeight="90vh" />}>
+          <Contact />
+        </Suspense>
       </main>
-      <Footer />
-      <LeadFunnelPopup />
+      <Suspense fallback={<div aria-hidden="true" style={{ minHeight: "50vh" }} />}>
+        <Footer />
+      </Suspense>
+      <Suspense fallback={null}>
+        <LeadFunnelPopup />
+      </Suspense>
     </>
   );
 }
@@ -73,17 +123,19 @@ function App() {
         <MusicProvider>
           <GlobalBackground />
           <div className="relative overflow-x-hidden max-w-full">
-            <Switch>
-              <Route path="/" component={Portfolio} />
-              <Route path="/services/:slug" component={ServiceDetail} />
-              <Route path="/guwahati" component={Guwahati} />
-              <Route path="/payment" component={Support} />
-              <Route path="/booking/return">{() => <Suspense fallback={null}><BookingReturn /></Suspense>}</Route>
-              <Route path="/admin">{() => <Suspense fallback={null}><Admin /></Suspense>}</Route>
-              <Route component={NotFound} />
-            </Switch>
+            <Suspense fallback={<div aria-hidden="true" style={{ minHeight: "100vh" }} />}>
+              <Switch>
+                <Route path="/" component={Portfolio} />
+                <Route path="/services/:slug" component={ServiceDetail} />
+                <Route path="/guwahati" component={Guwahati} />
+                <Route path="/payment" component={Support} />
+                <Route path="/booking/return" component={BookingReturn} />
+                <Route path="/admin" component={Admin} />
+                <Route component={NotFound} />
+              </Switch>
+            </Suspense>
           </div>
-          <Toaster theme="light" position="bottom-right" />
+          <Toaster position="bottom-right" />
           <Analytics />
         </MusicProvider>
       </TooltipProvider>

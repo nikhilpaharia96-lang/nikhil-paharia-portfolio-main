@@ -19,6 +19,21 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist"),
     emptyOutDir: true,
+    // The only chunk above this is the PDF generator (pdf-lib + embedded fonts). It is loaded on
+    // demand by the admin quotation tool / booking flow, never on the public landing page.
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        // Split the big, rarely-changing libraries out of the app bundle so browsers can cache
+        // them across deploys and download them in parallel.
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "vendor-react";
+          if (id.includes("node_modules/framer-motion/") || id.includes("node_modules/motion-")) return "vendor-motion";
+          return undefined;
+        },
+      },
+    },
   },
   server: { port, host: "0.0.0.0", allowedHosts: true },
   preview: { port, host: "0.0.0.0", allowedHosts: true },

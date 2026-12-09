@@ -52,7 +52,8 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
     const { buildQuotationPdf } = await import("@/lib/quotationPdf");
     const bytes = await buildQuotationPdf(q);
     const name = `${q.number}${q.clientName ? `-${q.clientName.trim().replace(/[^A-Za-z0-9]+/g, "-")}` : ""}.pdf`;
-    return new File([bytes], name, { type: "application/pdf" });
+    // Copy into a plain ArrayBuffer-backed array so it satisfies the strict BlobPart type.
+    return new File([new Uint8Array(bytes)], name, { type: "application/pdf" });
   };
   const guard = () => { if (problems.length) { toast.error(problems[0]); return false; } return true; };
 
