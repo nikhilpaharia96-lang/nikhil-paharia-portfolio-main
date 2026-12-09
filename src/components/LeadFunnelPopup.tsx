@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Download, Loader2, Palette, Send, ShieldCheck, Sparkles, Gift, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, Loader2, Palette, ShieldCheck, Sparkles, Gift, X } from "lucide-react";
 import { SiWhatsapp, SiReact, SiGoogleads, SiFigma, SiN8N, SiShopify, SiDavinciresolve } from "react-icons/si";
 import premiereProLogo from "@/assets/logos/premiere-pro.svg";
 import { Link } from "wouter";
@@ -238,10 +238,6 @@ export default function LeadFunnelPopup() {
                 <textPath href="#qb-ring">FREE QUOTE ✦ IN 20 SECONDS ✦ </textPath>
               </text>
             </svg>
-            {/* paper-plane tag sits just outside the ring so it never covers the rotating text */}
-            <span aria-hidden="true" className="absolute -top-2.5 -right-2.5 grid h-5 w-5 sm:h-[22px] sm:w-[22px] place-items-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-12">
-              <Send className="h-3 w-3 -ml-px mt-px" />
-            </span>
           </motion.button>
         )}
       </AnimatePresence>
