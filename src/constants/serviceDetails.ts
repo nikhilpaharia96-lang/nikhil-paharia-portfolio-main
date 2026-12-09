@@ -86,13 +86,13 @@ export const serviceDetails: Record<ServiceSlug, ServiceDetail> = {
     ...SERVICE_INFO["website-development"],
     landing: {
       headline: "A website that brings customers to your WhatsApp, not just one that looks good.",
-      subline: "Fast, mobile-friendly websites for local businesses. Starting at ₹2,999.",
+      subline: "Fast, mobile-friendly websites for local businesses. Starting at ₹4,999.",
       sampleCta: "Get a Free Website Quote",
       sampleNote: "Tell me about your business on WhatsApp and I'll send a clear quote. No commitment.",
       sampleMessage: "I'd like a free quote for a website for my business.",
     },
-    seoTitle: "Website Developer in Guwahati — Websites from ₹2,999",
-    seoDescription: "Website developer in Assam for businesses and brands: fast, mobile-friendly websites, landing pages and web apps from ₹2,999. Free quote on WhatsApp.",
+    seoTitle: "Website Developer in Guwahati — Websites from ₹4,999",
+    seoDescription: "Website developer in Assam for businesses and brands: fast, mobile-friendly websites, landing pages and web apps from ₹4,999. Free quote on WhatsApp.",
     intro: {
       what: "I design and build fast, responsive, modern websites — from a single landing page to a complete business website or custom web application — that look great on every screen.",
       why: "Your website is your 24/7 shop front. A slow or outdated site loses customers before they ever call you; a good one builds trust, ranks on Google and turns visitors into enquiries.",
@@ -129,7 +129,7 @@ export const serviceDetails: Record<ServiceSlug, ServiceDetail> = {
       { label: "Netlify", icon: SiNetlify, color: "#00C7B7" },
     ],
     suggestedTotal: 9999,
-    quickTotals: [2999, 9999, 19999, 39999],
+    quickTotals: [4999, 9999, 19999, 39999],
   },
 
   "video-editing": {

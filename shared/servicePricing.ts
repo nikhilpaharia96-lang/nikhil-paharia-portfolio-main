@@ -27,7 +27,7 @@ export interface ServicePrice {
 }
 
 export const SERVICE_PRICES: Record<ServiceSlug, ServicePrice> = {
-  "website-development": { title: "Website Development", startingPrice: 2999, unit: "" },
+  "website-development": { title: "Website Development", startingPrice: 4999, unit: "" },
   "video-editing": { title: "Video Editing", startingPrice: 499, unit: "" },
   "digital-marketing": { title: "Digital Marketing", startingPrice: 1999, unit: "/month" },
   "automation-ai-solutions": { title: "Automation & AI Solutions", startingPrice: 4999, unit: "" },

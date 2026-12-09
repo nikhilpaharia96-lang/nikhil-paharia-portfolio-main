@@ -554,7 +554,7 @@ export default function Hero() {
             >
               <div className="w-[3px] rounded-full bg-primary flex-shrink-0 self-stretch" />
               <p style={{ fontSize: 'clamp(0.72rem, 2.8vw, 0.85rem)', lineHeight: 1.35 }} className="text-slate-800">
-                Websites that bring customers to your WhatsApp, not just look good. Starting at ₹2,999.
+                Websites that bring customers to your WhatsApp, not just look good. Starting at ₹4,999.
               </p>
             </motion.div>
 
@@ -937,7 +937,7 @@ export default function Hero() {
             >
               <div className="w-[3px] rounded-full bg-primary flex-shrink-0 self-stretch" />
               <p className="text-slate-600 leading-relaxed text-base">
-                Websites that bring customers to your WhatsApp, not just look good. Website, video and ads in one place, starting at ₹2,999.
+                Websites that bring customers to your WhatsApp, not just look good. Website, video and ads in one place, starting at ₹4,999.
               </p>
             </motion.div>
 

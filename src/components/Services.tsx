@@ -32,7 +32,7 @@ export const services = [
       { label: "React", icon: SiReact, color: "#61DAFB" },
       { label: "Node.js", icon: SiNodedotjs, color: "#339933" },
     ],
-    price: "₹2,999",
+    price: "₹4,999",
     image: websiteImage,
   },
   {
