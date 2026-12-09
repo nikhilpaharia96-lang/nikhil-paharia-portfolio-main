@@ -10,7 +10,7 @@ import { getSource } from "@/lib/attribution";
 import { sendQuickLead, PaymentError } from "@/lib/booking";
 import { lockBodyScroll } from "@/lib/scrollLock";
 import avatar from "../assets/images/funnel-avatar.webp";
-import quoteSwirl from "../assets/images/quote-swirl.svg";
+import quoteSwirl from "../assets/images/quote-swirl-dark.svg";
 
 /**
  * Lead funnel (no personal data in analytics; the lead itself goes to /admin + email via /api/booking/inquiry).
@@ -225,27 +225,25 @@ export default function LeadFunnelPopup() {
             style={{ marginBottom: "env(safe-area-inset-bottom)" }}
           >
             {/* soft pulse rings */}
-            <span aria-hidden="true" className="qb-pulse absolute inset-0 rounded-full bg-[#1266F1]/35" />
-            <span aria-hidden="true" className="qb-pulse qb-pulse--2 absolute inset-0 rounded-full bg-[#1266F1]/25" />
+            <span aria-hidden="true" className="qb-pulse absolute inset-0 rounded-full bg-slate-900/20" />
+            <span aria-hidden="true" className="qb-pulse qb-pulse--2 absolute inset-0 rounded-full bg-slate-900/15" />
             {/* badge disc */}
-            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-br from-[#0b1f4d] via-[#1266F1] to-[#38a1ff] shadow-[0_16px_34px_-8px_rgba(18,102,241,0.75),inset_0_1px_0_rgba(255,255,255,0.35)] ring-2 ring-white/70 transition-transform duration-300 group-hover:scale-105" />
-            {/* ornament: slowly counter-rotating swirl behind the text ring */}
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
-              <img src={quoteSwirl} alt="" draggable={false} className="qb-swirl absolute left-1/2 top-1/2 h-[112%] w-[112%] max-w-none object-contain opacity-[0.22]" />
-            </span>
+            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#f9f9f9] shadow-[0_16px_34px_-10px_rgba(10,12,18,0.55),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-105" />
+            {/* the swirl emblem: solid black, slowly turning, sits inside the text ring around the photo */}
+            <img src={quoteSwirl} alt="" aria-hidden="true" draggable={false} className="qb-swirl pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[70%] max-w-none object-contain" />
             {/* rotating text ring */}
-            <svg aria-hidden="true" viewBox="0 0 100 100" className="qb-spin pointer-events-none absolute inset-0 h-full w-full text-white">
-              <defs><path id="qb-ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
-              <text fill="currentColor" fontSize="9.2" fontWeight="800" letterSpacing="0.6" textLength="236" lengthAdjust="spacing">
+            <svg aria-hidden="true" viewBox="0 0 100 100" className="qb-spin pointer-events-none absolute inset-0 h-full w-full text-[#15171c]">
+              <defs><path id="qb-ring" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0" /></defs>
+              <text fill="currentColor" fontSize="8.2" fontWeight="800" letterSpacing="0.5" textLength="253" lengthAdjust="spacing">
                 <textPath href="#qb-ring">FREE QUOTE ✦ IN 20 SECONDS ✦ </textPath>
               </text>
             </svg>
             {/* centre: face + paper plane */}
-            <span className="relative grid h-[44px] w-[44px] sm:h-[50px] sm:w-[50px] place-items-center rounded-full bg-white shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]">
+            <span className="relative grid h-[30px] w-[30px] sm:h-[34px] sm:w-[34px] place-items-center rounded-full bg-[#f9f9f9] p-[2px] shadow-[0_3px_10px_-3px_rgba(0,0,0,0.55)]">
               <img src={avatar} alt="" width={50} height={50} className="h-full w-full rounded-full object-cover" />
             </span>
             {/* paper-plane tag sits just outside the ring so it never covers the rotating text */}
-            <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-12">
+            <span aria-hidden="true" className="absolute -top-2 -right-2 grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-12">
               <Send className="h-3 w-3 -ml-px mt-px" />
             </span>
           </motion.button>
