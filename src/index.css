@@ -704,6 +704,7 @@ body::before {
 .font-calligraphy { font-family: 'Mrs Saint Delafield', 'Caveat', cursive; }
 
 /* Navbar entrance — plays once; skipped for reduced-motion users */
+@keyframes nav-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nav-enter {
   from { opacity: 0; transform: translateY(-14px); }
   to { opacity: 1; transform: translateY(0); }

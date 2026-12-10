@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { X, ArrowUpRight } from "lucide-react";
+import { X, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import brandMark from "../assets/logos/np-mark.webp";
 import { lockBodyScroll } from "@/lib/scrollLock";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -150,17 +150,27 @@ export default function Navbar() {
     <header
       ref={headerRef}
       onFocusCapture={() => setHidden(false)}
-      className={`fixed inset-x-0 top-0 z-[200] pointer-events-none transition-transform duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-        hidden ? "-translate-y-full" : "translate-y-0"
+      className={`fixed inset-x-0 top-0 z-[200] pointer-events-none px-2 sm:px-4 transition-transform duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        hidden ? "-translate-y-[130%]" : "translate-y-0"
       }`}
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+      style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 8px)" }}
     >
+      {/* dims the page behind the open mobile menu; tap it to close */}
+      {menuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+          className="xl:hidden pointer-events-auto fixed inset-0 -z-10 bg-slate-900/25 backdrop-blur-[3px] animate-[nav-fade_0.25s_ease-out_both] motion-reduce:animate-none"
+        />
+      )}
       <nav
         aria-label="Primary"
-        className={`nav-enter relative pointer-events-auto w-full flex items-center justify-between gap-3 xl:gap-5 border-b px-4 sm:px-6 lg:px-8 h-[62px] sm:h-[68px] transition-[background-color,box-shadow,border-color] duration-300 motion-reduce:transition-none ${
+        className={`nav-enter relative pointer-events-auto mx-auto w-full max-w-[1440px] flex items-center justify-between gap-3 xl:gap-5 rounded-2xl border px-3 sm:px-5 lg:px-6 transition-[background-color,box-shadow,border-color,height] duration-300 motion-reduce:transition-none ${
+          isScrolled ? "h-[56px] sm:h-[62px]" : "h-[62px] sm:h-[70px]"
+        } ${
           isScrolled
-            ? "bg-white/[0.82] border-white/80 backdrop-blur-[20px] backdrop-saturate-150 shadow-[0_12px_36px_-14px_rgba(30,100,200,0.35)]"
-            : "bg-white/[0.55] border-white/60 backdrop-blur-[14px] backdrop-saturate-150 shadow-[0_6px_24px_-12px_rgba(30,100,200,0.18)]"
+            ? "bg-white/[0.86] border-white/90 backdrop-blur-[20px] backdrop-saturate-150 shadow-[0_16px_40px_-14px_rgba(30,100,200,0.4)]"
+            : "bg-white/[0.6] border-white/70 backdrop-blur-[14px] backdrop-saturate-150 shadow-[0_10px_30px_-14px_rgba(30,100,200,0.25)]"
         }`}
       >
         {/* Brand */}
@@ -255,7 +265,7 @@ export default function Navbar() {
           <a
             href="#contact"
             onClick={connect}
-            className={`hidden sm:inline-flex group items-center gap-2 rounded-lg bg-[#1266F1] px-5 min-h-[48px] text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(18,102,241,0.6)] transition duration-150 hover:bg-[#0F58D6] hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${focusRing}`}
+            className={`hidden sm:inline-flex group items-center gap-2 rounded-xl bg-[#1266F1] px-5 min-h-[46px] text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(18,102,241,0.6)] transition duration-150 hover:bg-[#0F58D6] hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${focusRing}`}
           >
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#ff6a1a]" />
             Hire Me
@@ -286,12 +296,13 @@ export default function Navbar() {
         </div>
 
         {/* Reading-progress line = the reel's timeline bar */}
-        <span
-          ref={progressRef}
-          aria-hidden="true"
-          className="absolute left-0 bottom-[-1px] h-[3px] w-full origin-left pointer-events-none"
-          style={{ transform: "scaleX(0)", background: "linear-gradient(90deg,#1266F1,#ff6a1a)" }}
-        />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-0 h-[3px] overflow-hidden rounded-full">
+          <span
+            ref={progressRef}
+            className="block h-full w-full origin-left"
+            style={{ transform: "scaleX(0)", background: "linear-gradient(90deg,#1266F1,#ff6a1a)" }}
+          />
+        </span>
       </nav>
 
       {/* Mobile / tablet menu — each section listed as a clip with its start time */}
@@ -299,7 +310,7 @@ export default function Navbar() {
         id="mobile-menu"
         aria-hidden={!menuOpen}
         {...(!menuOpen ? { inert: "" } : {})}
-        className={`xl:hidden pointer-events-auto w-full border-b border-white/85 bg-white/[0.9] backdrop-blur-[20px] backdrop-saturate-150 shadow-[0_24px_56px_-16px_rgba(30,100,200,0.4)] overflow-hidden origin-top ${
+        className={`xl:hidden pointer-events-auto mx-auto mt-2 w-full max-w-[1440px] rounded-2xl border border-white/85 bg-white/[0.92] backdrop-blur-[20px] backdrop-saturate-150 shadow-[0_24px_56px_-16px_rgba(30,100,200,0.45)] overflow-hidden origin-top ${
           menuOpen
             ? "opacity-100 translate-y-0 visible transition duration-[250ms] ease-out"
             : "opacity-0 -translate-y-2 invisible pointer-events-none transition duration-[120ms] ease-in"
@@ -309,11 +320,15 @@ export default function Navbar() {
           <span>Reel</span>
           <span data-timecode className="tabular-nums">00:00:00</span>
         </div>
-        <ul className="p-3 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-1 max-h-[calc(100dvh-9.5rem)] overflow-y-auto">
+        <ul className="p-3 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-1 max-h-[calc(100dvh-14rem)] overflow-y-auto">
           {menuLinks.map((link, i) => {
             const isActive = activeSection === link.href.substring(1);
             return (
-              <li key={link.name}>
+              <li
+                key={link.name}
+                className={`transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
+                style={{ transitionDelay: menuOpen ? `${70 + i * 35}ms` : "0ms" }}
+              >
                 <a
                   href={link.href}
                   onClick={(e) => {
@@ -337,11 +352,27 @@ export default function Navbar() {
             );
           })}
         </ul>
-        <div className="px-3 pb-3 sm:hidden">
+        <div className="px-3 pb-3 flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <a
+              href="https://wa.me/919395722454?text=Hi%20Nikhil%2C%20I%27d%20like%20to%20talk%20about%20a%20project."
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 text-[14px] font-bold text-emerald-700 transition-colors hover:bg-emerald-100 ${focusRing}`}
+            >
+              <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp
+            </a>
+            <a
+              href="mailto:nikhilpaharia96@gmail.com"
+              className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50 text-[14px] font-bold text-[#1266F1] transition-colors hover:bg-blue-100 ${focusRing}`}
+            >
+              <Mail className="w-4 h-4" aria-hidden="true" /> Email
+            </a>
+          </div>
           <a
             href="#contact"
             onClick={connect}
-            className={`group inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#1266F1] px-5 py-3.5 text-[15px] font-bold text-white ${focusRing}`}
+            className={`group sm:hidden inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#1266F1] px-5 py-3.5 text-[15px] font-bold text-white ${focusRing}`}
           >
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#ff6a1a]" />
             Hire Me
