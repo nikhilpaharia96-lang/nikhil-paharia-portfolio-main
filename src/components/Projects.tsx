@@ -1,3 +1,4 @@
+import SkyBackdrop from "@/components/SkyBackdrop";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import ProjectsFolderCover from "./projects/ProjectsFolderCover";
@@ -373,110 +374,6 @@ function SquigglyArrow({ className = "" }: { className?: string }) {
       />
       <path d="M78 16l8 6-9 4" stroke="#1d6feb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </svg>
-  );
-}
-
-/** Small blueprint corner bracket — a common technical-drawing motif, drawn fresh (not traced from any reference). */
-function CornerBracket({ className = "", flip = false }: { className?: string; flip?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 28 28" width="22" height="22"
-      className={`pointer-events-none absolute text-[#C9DCFF] ${className}`}
-      style={{ transform: flip ? "scaleX(-1)" : undefined }}
-      aria-hidden="true"
-    >
-      <path d="M2 14V2h12" stroke="currentColor" strokeWidth="1.5" fill="none" />
-    </svg>
-  );
-}
-
-/** Top-left blueprint title block — name, small construction lines, alignment mark. */
-function BlueprintTitleBlock() {
-  return (
-    <div className="pointer-events-none absolute top-6 left-6 select-none" aria-hidden="true">
-      <div className="font-mono text-[11px] tracking-widest text-[#7fa6e8] opacity-40 leading-tight border-b border-[#C9DCFF]/60 pb-1 mb-1">
-        NIKHIL PAHARIA
-        <br />
-        PORTFOLIO
-      </div>
-      <svg width="26" height="26" viewBox="0 0 26 26" className="text-[#C9DCFF] opacity-60 mt-2">
-        <circle cx="13" cy="13" r="6" stroke="currentColor" strokeWidth="1" fill="none" />
-        <path d="M13 2v6M13 18v6M2 13h6M18 13h6" stroke="currentColor" strokeWidth="1" />
-      </svg>
-    </div>
-  );
-}
-
-/** Top-right blueprint annotation — small technical note block with hatch marks. */
-function BlueprintFocusNote() {
-  return (
-    <div className="pointer-events-none absolute top-6 right-6 text-right select-none" aria-hidden="true">
-      <div className="font-mono text-[10px] tracking-widest text-[#7fa6e8] opacity-40 leading-relaxed">
-        FOCUS
-        <br />PROBLEM
-        <br />SOLUTION
-        <br />IMPACT
-      </div>
-      <svg width="60" height="16" viewBox="0 0 60 16" className="ml-auto mt-2 opacity-40">
-        {[...Array(8)].map((_, i) => (
-          <line key={i} x1={i * 8} y1="0" x2={i * 8 - 6} y2="16" stroke="#C9DCFF" strokeWidth="1" />
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-/** Faint drafting circles + crosses on the right edge — pure geometry, no illustration. */
-function DraftingGeometry() {
-  return (
-    <svg
-      className="pointer-events-none absolute top-1/4 -right-16 opacity-[0.18] hidden lg:block"
-      width="360" height="360" viewBox="0 0 360 360" aria-hidden="true"
-    >
-      <circle cx="180" cy="180" r="140" stroke="#B9CFFA" strokeWidth="1" fill="none" />
-      <circle cx="180" cy="180" r="90" stroke="#B9CFFA" strokeWidth="1" fill="none" />
-      <line x1="0" y1="180" x2="360" y2="180" stroke="#B9CFFA" strokeWidth="1" />
-      <line x1="180" y1="0" x2="180" y2="360" stroke="#B9CFFA" strokeWidth="1" />
-      <path d="M170 30l10-10 10 10M170 330l10 10 10-10" stroke="#B9CFFA" strokeWidth="1" fill="none" />
-    </svg>
-  );
-}
-
-/** Huge faded page number + handwritten section tag, bottom-left. */
-function BlueprintPageMark() {
-  return (
-    <div className="pointer-events-none absolute bottom-0 left-0 select-none hidden md:block" aria-hidden="true">
-      <span
-        className="block leading-none text-[#B9CFFA] opacity-[0.05] font-black"
-        style={{ fontSize: "min(22vw, 320px)" }}
-      >
-        03
-      </span>
-      <span
-        className="absolute bottom-10 left-6 text-2xl text-[#5b86d6] opacity-50 -rotate-3"
-        style={{ fontFamily: FONT_TITLE }}
-      >
-        Projects
-        <svg viewBox="0 0 100 10" className="w-full -mt-1" preserveAspectRatio="none">
-          <path d="M2 5c30-4 60-4 96 1" stroke="#8fb3ec" strokeWidth="1.5" fill="none" />
-        </svg>
-      </span>
-    </div>
-  );
-}
-
-/** Small handwritten closing note, bottom-right, with a tiny arrow. */
-function BlueprintClosingNote() {
-  return (
-    <div className="pointer-events-none absolute bottom-16 right-10 text-right hidden lg:block select-none" aria-hidden="true">
-      <p className="font-mono text-[11px] tracking-widest text-[#7fa6e8] opacity-40 leading-relaxed">
-        BUILDING
-        <br />DIGITAL
-        <br />EXPERIENCES
-        <br />THAT MATTER.
-      </p>
-      <SquigglyArrow className="ml-auto mt-1 opacity-40 -scale-x-100" />
-    </div>
   );
 }
 
@@ -937,34 +834,8 @@ export default function Projects() {
     <section
       id="projects"
       className="relative pt-10 sm:pt-14 md:pt-16 pb-12 md:pb-32 overflow-hidden"
-      style={{
-        backgroundImage: `
-          linear-gradient(rgba(201,220,255,0.16) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(201,220,255,0.16) 1px, transparent 1px),
-          radial-gradient(circle at 1px 1px, rgba(15,23,42,0.035) 1px, transparent 0),
-          linear-gradient(135deg, #FCFCFB 0%, #F8FAFF 100%)
-        `,
-        backgroundSize: "40px 40px, 40px 40px, 6px 6px, 100% 100%",
-      }}
     >
-      {/* soft blue fade at the corners, per spec — no blur blobs, just a gentle vignette */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(circle at 100% 0%, rgba(191,214,255,0.35), transparent 45%), radial-gradient(circle at 0% 100%, rgba(191,214,255,0.25), transparent 45%)" }}
-      />
-
-      {/* technical-drawing corner brackets */}
-      <CornerBracket className="top-6 left-6" />
-      <CornerBracket className="top-6 right-6" flip />
-      <CornerBracket className="bottom-6 left-6 rotate-180" flip />
-      <CornerBracket className="bottom-6 right-6 rotate-180" />
-
-      {/* blueprint annotations — kept faint, tucked into the empty margins */}
-      <BlueprintTitleBlock />
-      <BlueprintFocusNote />
-      <DraftingGeometry />
-      <BlueprintPageMark />
-      <BlueprintClosingNote />
+      <SkyBackdrop />
 
       <div className="relative max-w-5xl mx-auto px-6 sm:px-8">
         {/* ── Header ── */}

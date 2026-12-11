@@ -1,0 +1,11 @@
+/* Shared sky background (About / Projects / Videos). Same gradient + clouds as the About shelf. */
+.sky-bd {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, #b9dcf8 0%, #8cc4f0 55%, #cde8fb 100%);
+}
+.sky-bd__cloud { position: absolute; will-change: transform; animation: sky-drift 70s linear infinite alternate; }
+.sky-bd__cloud--1 { top: 2%; left: -8%; width: min(46vw, 560px); opacity: .75; }
+.sky-bd__cloud--2 { bottom: -4%; right: -6%; width: min(60vw, 760px); opacity: .9; animation-duration: 90s; animation-direction: alternate-reverse; }
+.sky-bd__cloud--3 { bottom: 6%; left: -10%; width: min(50vw, 600px); opacity: .85; animation-duration: 80s; }
+@keyframes sky-drift { from { transform: translateX(-3%); } to { transform: translateX(4%); } }
+@media (prefers-reduced-motion: reduce) { .sky-bd__cloud { animation: none; } }

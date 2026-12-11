@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Project } from "@/types/video";
 import { featuredVideo, reelProjects } from "@/constants/videoShowcase";
-import BackgroundGlow from "./BackgroundGlow";
+import SkyBackdrop from "@/components/SkyBackdrop";
 import ShowcaseIntro from "./ShowcaseIntro";
 import FeaturedVideoCard from "./FeaturedVideoCard";
 import ProjectCarousel from "./ProjectCarousel";
@@ -53,7 +53,7 @@ export default function VideoShowcase() {
       className="relative overflow-hidden section-wrap max-w-full pt-20 sm:pt-28 md:pt-36 lg:pt-40 pb-8 sm:pb-10"
       aria-label="Cinematic Reels — My Cinematic Work"
     >
-      <BackgroundGlow />
+      <SkyBackdrop />
 
       <div className="container-tight relative z-10 max-w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
