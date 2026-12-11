@@ -12,6 +12,8 @@
  * Never pass personal data (names, emails, phone numbers, payment details) to any helper here.
  */
 
+import { intelTap } from "@/lib/intel/tap";
+
 const DEFAULT_PROJECT_ID = "z98h3pxnvk";
 const DEFAULT_ALLOWED_HOSTS = "nikhilpaharia.online";
 const CONSENT_KEY = "np-analytics-consent";
@@ -177,6 +179,8 @@ export function setTag(key: string, value: string | string[]): void {
 
 /** Event + tags in one call: tags describe *what/where*, the event is what you count. */
 export function track(event: string, tags: Record<string, string | undefined> = {}): void {
+  // Feeds the consent-gated first-party tracker (src/lib/intel). A no-op until the visitor has opted in there.
+  intelTap(event, tags);
   for (const [k, v] of Object.entries(tags)) {
     if (v) setTag(k, v.slice(0, 100));
   }

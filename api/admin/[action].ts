@@ -9,6 +9,7 @@ import { getStore, StoreNotConfiguredError } from "../_lib/bookingStore.js";
 import { getClientIp } from "../_lib/rateLimit.js";
 import { verifyDigestRequest } from "../_lib/n8nHook.js";
 import { durableStoreConfigured, incrWindow, readVisits, VISIT_RETENTION_DAYS } from "../_lib/visitStore.js";
+import { handleIntelAdmin } from "../_lib/intelAdmin.js";
 
 // ONE function for every admin action (keeps the project under Vercel Hobby's 12-function limit):
 //   POST login · POST logout · GET session · GET bookings · POST update · POST record-payment
@@ -73,6 +74,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const days = Math.min(Math.max(Number(req.query.days) || 7, 1), VISIT_RETENTION_DAYS);
       return res.status(200).json({ storage: true, retentionDays: VISIT_RETENTION_DAYS, days, visits: await readVisits(Date.now() - days * 86_400_000) });
     }
+
+    // Visitor intelligence (observed / voluntary / estimates). Below the auth gate above, independent of the booking store.
+    if (action.startsWith("intel-")) return handleIntelAdmin(req, res, action);
 
     const store = getStore();
 
