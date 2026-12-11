@@ -185,22 +185,7 @@
     </script>
 
     <meta name="theme-color" content="#f8fbff" />
-    <meta name="color-scheme" content="light dark" />
-    <!-- Apply the saved theme (light by default) before first paint so there is no light flash in night mode -->
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem("np-theme");
-          var dark = t === "dark"; /* first visit = light; dark only if the visitor chose it */
-          if (dark) {
-            document.documentElement.classList.add("dark");
-            document.documentElement.style.colorScheme = "dark";
-            var m = document.querySelector('meta[name="theme-color"]');
-            if (m) m.setAttribute("content", "#050b18");
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />

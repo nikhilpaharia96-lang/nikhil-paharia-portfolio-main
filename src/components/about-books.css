@@ -1,4 +1,4 @@
-/* About — "Book shelf". Own class names (ab-*) so dark-theme.css substring rules never recolor them. */
+/* About — "Book shelf". Own class names (ab-*). */
 .ab-section {
   --bw: clamp(180px, 24vw, 290px);
   --bh: calc(var(--bw) * 1.4);
@@ -6,12 +6,10 @@
   background: linear-gradient(180deg, #b9dcf8 0%, #8cc4f0 55%, #cde8fb 100%);
   color: #0b1530;
 }
-html.dark .ab-section { background: linear-gradient(180deg, #0c1a3a 0%, #14306a 60%, #1d4a8f 100%); color: #e8eeff; }
 .ab-cloud { position: absolute; pointer-events: none; opacity: .9; will-change: transform; animation: ab-drift 70s linear infinite alternate; }
 .ab-cloud--1 { top: 2%; left: -8%; width: min(46vw, 560px); opacity: .75; }
 .ab-cloud--2 { bottom: -4%; right: -6%; width: min(60vw, 760px); animation-duration: 90s; animation-direction: alternate-reverse; }
 .ab-cloud--3 { bottom: 6%; left: -10%; width: min(50vw, 600px); animation-duration: 80s; opacity: .85; }
-html.dark .ab-cloud { opacity: .18; }
 @keyframes ab-drift { from { transform: translateX(-3%); } to { transform: translateX(4%); } }
 
 .ab-mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
@@ -67,7 +65,6 @@ html.dark .ab-cloud { opacity: .18; }
 .ab-viewer { position: fixed; inset: 0; z-index: 210; overflow-y: auto; overscroll-behavior: contain; color: #0b1530;
   background: radial-gradient(90% 50% at 50% 100%, #fff 0, rgba(255,255,255,0) 70%), linear-gradient(180deg, #cfe5f8, #a9d3f2 55%, #d8ecfb);
   animation: ab-fade 200ms ease-out both; }
-html.dark .ab-viewer { color: #e8eeff; background: linear-gradient(180deg, #0c1a3a, #14306a 60%, #1d4a8f); }
 .ab-viewer.is-closing { animation: ab-fade-out 130ms ease-in both; }
 @keyframes ab-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ab-fade-out { to { opacity: 0; } }

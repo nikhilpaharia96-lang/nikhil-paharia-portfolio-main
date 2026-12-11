@@ -172,14 +172,14 @@ function FloatSelect({ id, name, label, options, required, error, value, onValue
   const hasIcon = !!Icon;
 
   const sharedClass = `
-    w-full appearance-none bg-white/70 dark:bg-white/10 border rounded-xl pt-6 pb-3 ${hasIcon ? "pl-11" : "pl-4"} pr-11
-    text-foreground dark:text-white
+    w-full appearance-none bg-white/70 border rounded-xl pt-6 pb-3 ${hasIcon ? "pl-11" : "pl-4"} pr-11
+    text-foreground
     focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25   peer cursor-pointer
     ${error
-      ? "border-red-400 dark:border-red-400/70 shadow-[0_0_0_3px_rgba(239,68,68,0.12)]"
+      ? "border-red-400 shadow-[0_0_0_3px_rgba(239,68,68,0.12)]"
       : focused
       ? "border-primary shadow-[0_0_0_3px_rgba(29,111,235,0.13)]"
-      : "border-slate-200 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/25"
+      : "border-slate-200 hover:border-slate-300"
     }
   `;
 
@@ -222,7 +222,7 @@ function FloatSelect({ id, name, label, options, required, error, value, onValue
       >
         <option value="" disabled hidden></option>
         {options.map((opt) => (
-          <option key={opt} value={opt} className="text-foreground bg-white dark:bg-slate-800">
+          <option key={opt} value={opt} className="text-foreground bg-white">
             {opt}
           </option>
         ))}

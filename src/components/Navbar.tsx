@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { X, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import brandMark from "../assets/logos/np-mark.webp";
 import { lockBodyScroll } from "@/lib/scrollLock";
-import ThemeToggle from "@/components/ThemeToggle";
 
 const navLinks = [
   { name: "Home", href: "#home" },
@@ -261,7 +260,6 @@ export default function Navbar() {
           >
             00:00:00
           </span>
-          <ThemeToggle className="nav-icon-btn bg-white/60 border-blue-100 text-[#172033] hover:bg-blue-50" />
           <a
             href="#contact"
             onClick={connect}

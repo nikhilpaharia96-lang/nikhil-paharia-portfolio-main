@@ -5,31 +5,10 @@ import { Toaster as Sonner } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
 
-/**
- * The site switches themes by toggling a `dark` class on <html> (see src/lib/theme.ts), not through
- * next-themes, so follow that class: toasts are light on the light theme and dark in night mode.
- */
-function useSiteTheme(): "light" | "dark" {
-  const read = () =>
-    typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light"
-  const [theme, setTheme] = React.useState<"light" | "dark">(read)
-
-  React.useEffect(() => {
-    const observer = new MutationObserver(() => setTheme(read()))
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
-    setTheme(read())
-    return () => observer.disconnect()
-  }, [])
-
-  return theme
-}
-
 const Toaster = ({ ...props }: ToasterProps) => {
-  const theme = useSiteTheme()
-
   return (
     <Sonner
-      theme={theme}
+      theme="light"
       className="toaster group"
       toastOptions={{
         classNames: {

@@ -1,5 +1,4 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { useTheme } from "@/lib/theme";
 
 const HeroScene3D = lazy(() => import("./HeroScene3D"));
 
@@ -9,11 +8,7 @@ const HeroScene3D = lazy(() => import("./HeroScene3D"));
  * until the browser is idle after first paint so it can never slow down the initial load.
  */
 export default function HeroScene3DLoader({ tone, zClass = "z-0" }: { tone?: "blue" | "gold"; zClass?: string } = {}) {
-  const { theme } = useTheme();
   const [ready, setReady] = useState(false);
-  // The daytime hero uses the blue scene; night mode renders its own gold one from HeroDark.
-  const effectiveTone = tone ?? "blue";
-  const hiddenByTheme = !tone && theme === "dark";
 
   useEffect(() => {
     const nav = navigator as Navigator & { deviceMemory?: number; hardwareConcurrency?: number };
@@ -28,11 +23,11 @@ export default function HeroScene3DLoader({ tone, zClass = "z-0" }: { tone?: "bl
     return () => (w.cancelIdleCallback && w.requestIdleCallback ? w.cancelIdleCallback(id) : window.clearTimeout(id));
   }, []);
 
-  if (!ready || hiddenByTheme) return null;
+  if (!ready) return null;
   return (
     <div className={`absolute inset-0 ${zClass} hidden lg:block pointer-events-none`} aria-hidden="true">
       <Suspense fallback={null}>
-        <HeroScene3D tone={effectiveTone} />
+        <HeroScene3D tone={tone ?? "blue"} />
       </Suspense>
     </div>
   );
