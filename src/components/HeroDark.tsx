@@ -5,7 +5,9 @@ import { useTheme } from "@/lib/theme";
 import PortraitFX from "@/components/PortraitFX";
 import HeroCTAs from "@/components/HeroCTA";
 import { StatCounter } from "@/components/HeroStats";
-import HeroScene3DLoader from "@/components/HeroScene3DLoader";
+import HeroServiceObjects from "@/components/HeroServiceObjects";
+import studioBg from "../assets/images/hero-objects/bg-studio.webp";
+import grain from "../assets/images/hero-objects/texture-grain.webp";
 import desktopPortrait from "../assets/images/portrait-desktop.webp";
 import "./hero-dark.css";
 
@@ -56,14 +58,20 @@ export default function HeroDark({ stats }: { stats: HeroDarkStat[] }) {
   if (theme !== "dark") return null;
 
   return (
-    <div ref={rootRef} className="hero-dark" aria-label="Introduction">
+    <div
+      ref={rootRef}
+      className="hero-dark"
+      aria-label="Introduction"
+      style={{ "--hd-bg": `url(${studioBg})`, "--hd-grain": `url(${grain})` } as React.CSSProperties}
+    >
       {/* studio backdrop: charcoal + window light shafts + vignette */}
       <div className="hd-backdrop" aria-hidden="true" />
       <div className="hd-shafts" aria-hidden="true" />
       <div className="hd-vignette" aria-hidden="true" />
+      <div className="hd-grain" aria-hidden="true" />
 
-      {/* floating 3D shapes (gold) — lazy, only on capable devices */}
-      <HeroScene3DLoader tone="gold" zClass="z-[1]" />
+      {/* one floating 3D object per service, around the portrait */}
+      <HeroServiceObjects />
 
       {/* thin rounded frame */}
       <div className="hd-frame" aria-hidden="true" />
