@@ -18,6 +18,7 @@ import PortraitFX from "@/components/PortraitFX";
 
 // ── Desktop-only Hero assets ──────────────────────────────────────────────
 import HeroScene3DLoader from "./HeroScene3DLoader";
+import HeroDark from "./HeroDark";
 import desktopPortrait from "../assets/images/portrait-desktop.webp";
 import brushStroke from "../assets/images/blue-brush-stroke.webp";
 import botamLeft from "../assets/images/botam-left.webp";
@@ -1080,6 +1081,9 @@ export default function Hero() {
         <span className="text-xs text-slate-500 tracking-widest uppercase font-mono">Scroll</span>
         <RiArrowDownLine className="text-primary text-xl" />
       </div>
+
+      {/* Night mode: editorial gold/charcoal hero for wide screens (renders nothing in the light theme) */}
+      <HeroDark stats={desktopStats} />
     </section>
   );
 }

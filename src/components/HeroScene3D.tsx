@@ -33,7 +33,7 @@ import {
  * on capable desktop screens without "reduce motion". Rendering pauses when the hero is off-screen
  * or the tab is hidden, the pixel ratio is capped, and every GPU resource is released on unmount.
  */
-export default function HeroScene3D() {
+export default function HeroScene3D({ tone = "blue" }: { tone?: "blue" | "gold" }) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,14 +60,17 @@ export default function HeroScene3D() {
     const key = new DirectionalLight(0xffffff, 2.2);
     key.position.set(4, 6, 8);
     scene.add(key);
-    const rim = new PointLight(0x4f8cff, 40, 40);
+    const rim = new PointLight(tone === "gold" ? 0xffd9a0 : 0x4f8cff, 40, 40);
     rim.position.set(-6, -3, 4);
     scene.add(rim);
 
-    const blue = new MeshStandardMaterial({ color: 0x1d6feb, metalness: 0.35, roughness: 0.22, transparent: true, opacity: 0.92 });
-    const sky = new MeshStandardMaterial({ color: 0x7fb4ff, metalness: 0.2, roughness: 0.15, transparent: true, opacity: 0.8 });
-    const pearl = new MeshStandardMaterial({ color: 0xf2f7ff, metalness: 0.1, roughness: 0.25, transparent: true, opacity: 0.9 });
-    const wire = new LineBasicMaterial({ color: 0x1d6feb, transparent: true, opacity: 0.55 });
+    const C = tone === "gold"
+      ? { a: 0xc9a45c, b: 0xe8d3a0, c: 0x3b3b3e }
+      : { a: 0x1d6feb, b: 0x7fb4ff, c: 0xf2f7ff };
+    const blue = new MeshStandardMaterial({ color: C.a, metalness: 0.35, roughness: 0.22, transparent: true, opacity: 0.92 });
+    const sky = new MeshStandardMaterial({ color: C.b, metalness: 0.2, roughness: 0.15, transparent: true, opacity: 0.8 });
+    const pearl = new MeshStandardMaterial({ color: C.c, metalness: 0.1, roughness: 0.25, transparent: true, opacity: 0.9 });
+    const wire = new LineBasicMaterial({ color: C.a, transparent: true, opacity: 0.55 });
 
     type Item = { mesh: Object3D; base: Vector3; spin: Vector3; depth: number; phase: number };
     const items: Item[] = [];
@@ -94,11 +97,11 @@ export default function HeroScene3D() {
     };
 
     // The left ~45% of the hero holds the headline, so every shape sits right of centre or along the top edge.
-    add(new IcosahedronGeometry(1, 0), blue, [-1.2, 3.3, -2], 0.95, true);
-    add(new TorusGeometry(1, 0.34, 20, 48), sky, [5.8, -3.4, 0], 0.8);
+    add(new IcosahedronGeometry(1, 0), blue, tone === "gold" ? [-2.2, 2.4, -3] : [-1.2, 3.3, -2], tone === "gold" ? 0.8 : 0.95, true);
+    add(new TorusGeometry(1, 0.34, 20, 48), sky, tone === "gold" ? [-4.7, -1.9, -2] : [5.8, -3.4, 0], tone === "gold" ? 0.7 : 0.8);
     add(new OctahedronGeometry(1, 0), pearl, [1.2, -3.9, -3], 0.7, true);
-    add(new TorusKnotGeometry(0.8, 0.26, 90, 14), blue, [7.8, -0.4, -6], 0.5);
-    add(new BoxGeometry(1, 1, 1), sky, [6.6, 3.6, -2], 0.8, true);
+    if (tone !== "gold") add(new TorusKnotGeometry(0.8, 0.26, 90, 14), blue, [7.8, -0.4, -6], 0.5);
+    add(new BoxGeometry(1, 1, 1), sky, tone === "gold" ? [6.0, -0.6, -4.5] : [6.6, 3.6, -2], 0.8, true);
     add(new SphereGeometry(1, 28, 20), pearl, [3.6, 4.1, -4], 0.5);
 
     const size = () => {
@@ -160,7 +163,7 @@ export default function HeroScene3D() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [tone]);
 
   return <div ref={mountRef} aria-hidden="true" className="absolute inset-0 w-full h-full" />;
 }
