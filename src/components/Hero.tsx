@@ -17,6 +17,7 @@ import FloatingLeaves from "@/components/FloatingLeaves";
 import PortraitFX from "@/components/PortraitFX";
 
 // ── Desktop-only Hero assets ──────────────────────────────────────────────
+import HeroScene3DLoader from "./HeroScene3DLoader";
 import desktopPortrait from "../assets/images/portrait-desktop.webp";
 import brushStroke from "../assets/images/blue-brush-stroke.webp";
 import botamLeft from "../assets/images/botam-left.webp";
@@ -196,6 +197,9 @@ export default function Hero() {
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-200/15 rounded-full blur-[120px]" style={{ }} />
         <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-sky-200/20 rounded-full blur-[100px]" style={{ }} />
       </div>
+
+      {/* 3D depth layer — lazy-loaded, desktop only (see HeroScene3DLoader) */}
+      <HeroScene3DLoader />
 
       {/* Particles — small blue dots drifting slowly */}
       <FloatingParticles />

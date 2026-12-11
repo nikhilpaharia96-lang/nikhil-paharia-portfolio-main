@@ -13,6 +13,7 @@ import "./portrait-fx.css";
  *  C. Spotlight        – blue glow that follows the cursor when it is near the portrait (mouse only).
  *  D. Edge glow        – thin blue rim light following the silhouette; brightens near the cursor.
  *  E. Scroll motion    – portrait scales down (uniformly) while a blue dusk halo fades in around it.
+ *  F. 3D tilt          – the whole portrait turns slightly in perspective towards the cursor (mouse only).
  *
  * Cost: a few CSS animations + one rAF-throttled pointermove handler (writes 3 CSS variables).
  * `prefers-reduced-motion` disables all motion, spotlight and the reveal.
@@ -73,6 +74,9 @@ export default function PortraitFX({ src, alt, shadow, className = "" }: Portrai
       root.style.setProperty("--mx", `${(px - r.left).toFixed(1)}px`);
       root.style.setProperty("--my", `${(py - r.top).toFixed(1)}px`);
       root.style.setProperty("--prox", prox.toFixed(3));
+      // F. 3D tilt: cursor position across the whole window → a few degrees of rotation
+      root.style.setProperty("--ry", `${((px / window.innerWidth - 0.5) * 2 * 9).toFixed(2)}deg`);
+      root.style.setProperty("--rx", `${(-(py / window.innerHeight - 0.5) * 2 * 6).toFixed(2)}deg`);
     };
     const onMove = (e: PointerEvent) => {
       if (!visible) return;
@@ -80,7 +84,11 @@ export default function PortraitFX({ src, alt, shadow, className = "" }: Portrai
       py = e.clientY;
       if (!frame) frame = requestAnimationFrame(apply);
     };
-    const onLeave = () => root.style.setProperty("--prox", "0");
+    const onLeave = () => {
+      root.style.setProperty("--prox", "0");
+      root.style.setProperty("--rx", "0deg");
+      root.style.setProperty("--ry", "0deg");
+    };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
@@ -113,6 +121,8 @@ export default function PortraitFX({ src, alt, shadow, className = "" }: Portrai
         className="portrait-fx__scale"
         style={reduced ? undefined : { scale, y: lift, transformOrigin: "50% 95%" }}
       >
+        {/* F. 3D tilt towards the cursor */}
+        <div className="portrait-fx__tilt">
         {/* B. floating */}
         <div className="portrait-fx__float">
           {/* A. reveal */}
@@ -134,6 +144,7 @@ export default function PortraitFX({ src, alt, shadow, className = "" }: Portrai
               style={imgStyle}
             />
           </div>
+        </div>
         </div>
       </motion.div>
     </div>

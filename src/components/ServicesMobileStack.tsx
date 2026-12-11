@@ -66,6 +66,8 @@ function FanDeckCard({ service, index, total }: { service: ServiceItem; index: n
   const scale = useTransform(scrollYProgress, [0, 1], [1, rm ? 1 : 0.94]);
   const brightness = useTransform(scrollYProgress, [0, 1], [1, rm ? 1 : 0.88]);
   const filter = useTransform(brightness, (b) => `brightness(${b})`);
+  // 3D depth: the card tips slightly backwards while the next one slides over it
+  const tipBack = useTransform(scrollYProgress, [0, 1], [0, rm ? 0 : 7]);
   const isLast = index === total - 1;
   const [, navigate] = useLocation();
   // Whole card opens the service brief; links/buttons inside keep their own behaviour,
@@ -90,7 +92,7 @@ function FanDeckCard({ service, index, total }: { service: ServiceItem; index: n
         onViewportEnter={() => !rm && playCardPop()}
         transition={{ duration: rm ? 0.2 : 0.65, ease: [0.16, 1, 0.3, 1] }}
         whileHover={{ rotate: 0, scale: 1.02 }}
-        style={{ scale, filter, transformOrigin: "top center" }}
+        style={{ scale, filter, rotateX: tipBack, transformPerspective: 1000, transformOrigin: "top center" }}
         onClick={openBrief}
         className={`interactive relative rounded-2xl sm:rounded-3xl border-2 border-black/10 overflow-hidden mb-5
                     shadow-[0_28px_55px_-18px_rgba(15,23,42,0.4)] cursor-pointer

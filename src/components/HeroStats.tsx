@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { motion, useInView, useReducedMotion } from "framer-motion";
+import { Tilt3D } from "@/components/ui/Tilt3D";
 import "./hero-interactions.css";
 
 /**
@@ -119,7 +120,9 @@ export function DesktopStats({ stats }: { stats: HeroStat[] }) {
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.5, delay: i * 0.09, ease: EASE_OUT }}
         >
-          <DesktopCard stat={stat} />
+          <Tilt3D max={12} lift={18} className="rounded-2xl">
+            <DesktopCard stat={stat} />
+          </Tilt3D>
         </motion.div>
       ))}
     </div>

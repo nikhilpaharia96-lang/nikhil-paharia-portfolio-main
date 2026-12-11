@@ -108,3 +108,15 @@
   .portrait-fx__reveal[data-phase] { animation: none; opacity: 1; -webkit-mask-image: none; mask-image: none; }
   .portrait-fx__spot { display: none; }
 }
+
+
+/* F. 3D tilt towards the cursor — --rx / --ry are set from PortraitFX.tsx (mouse only; 0deg otherwise) */
+.portrait-fx__tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-origin: 50% 80%;
+  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.24, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-fx__tilt { transform: none; transition: none; }
+}
