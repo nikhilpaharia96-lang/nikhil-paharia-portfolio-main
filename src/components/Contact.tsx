@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { track } from "@/lib/analytics";
 import sendPlane from "@/assets/images/send-plane.png";
 import { motion, AnimatePresence } from "@/lib/static-motion";
 import { motion as fm, useReducedMotion, useScroll, useTransform } from "framer-motion";
@@ -410,6 +411,7 @@ export default function Contact() {
       }
 
       setSent(true);
+      track("contact_form_submitted"); // analytics: the event only — no field values
       toast.success("Message sent successfully!", {
         description: "I'll get back to you as soon as possible.",
       });

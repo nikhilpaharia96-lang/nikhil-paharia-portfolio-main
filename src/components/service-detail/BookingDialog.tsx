@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, Loade
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { payBookingToken, sendInquiry, PaymentError, type BookingReceipt } from "@/lib/booking";
 import { getSource } from "@/lib/attribution";
+import { track } from "@/lib/analytics";
 import { getServiceDetail } from "@/constants/serviceDetails";
 import {
   SERVICE_PRICES, SERVICE_SLUGS, computeQuote, normalizeSplit, formatINR, MAX_PROJECT_TOTAL_INR, type ServiceSlug,
@@ -62,6 +63,8 @@ export default function BookingDialog({ open, onOpenChange, slug, initialTotal }
   }, [open]);
 
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [step]);
+  // Analytics: only the service slug is reported — never any form value.
+  useEffect(() => { if (open) track("booking_opened", { service: slug }); }, [open, slug]);
 
   const svc = form.service as ServiceSlug;
   const needsWebsiteType = WEBSITE_TYPE_SERVICES.includes(form.service);
@@ -111,6 +114,7 @@ export default function BookingDialog({ open, onOpenChange, slug, initialTotal }
     if (!validateStep(2)) { toast.error("Please fix the highlighted details."); return; }
     setStep("paying");
     setError("");
+    track("booking_payment_started", { service: form.service });
     try {
       const r = await payBookingToken(input, { leadId: leadId.current, onLead: (id) => (leadId.current = id), honeypot: honeypot.current?.value });
       setReceipt(r);
@@ -141,6 +145,7 @@ export default function BookingDialog({ open, onOpenChange, slug, initialTotal }
       const r = await sendInquiry(input, { leadId: leadId.current, onLead: (id) => (leadId.current = id), honeypot: honeypot.current?.value });
       setEnquiryRef(r.ref);
       setStep("enquiry");
+      track("booking_enquiry_sent", { service: form.service });
     } catch (err) {
       if (err instanceof PaymentError && err.fieldErrors) {
         const fe = Object.fromEntries(Object.entries(err.fieldErrors).filter(([, v]) => v)) as Record<string, string>;

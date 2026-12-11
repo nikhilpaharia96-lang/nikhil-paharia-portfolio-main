@@ -1,14 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
-import {
-  consentRequired,
-  getStoredConsent,
-  initAnalytics,
-  isAnalyticsEnabled,
-  setConsent,
-  track,
-} from "@/lib/analytics";
+import { initAnalytics, track, trackingEligible } from "@/lib/analytics";
 import { notifyVisit } from "@/lib/visitNotify";
+import { initIntel } from "@/lib/intel";
+import ConsentBanner from "@/components/ConsentBanner";
 
 /* ── Click classification ─────────────────────────────────────────────────────
  * One delegated listener (capture + passive) instead of per-component handlers:
@@ -92,15 +87,14 @@ const DEPTHS = [25, 50, 75, 100] as const;
 
 export default function Analytics() {
   const [path] = useLocation();
-  const [showConsent, setShowConsent] = useState(false);
   const firedDepths = useRef<Set<number>>(new Set());
 
   // One-time setup: Clarity loader, click delegation, consent banner visibility.
   useEffect(() => {
     initAnalytics();
     notifyVisit(); // no-op unless allowed (and, in consent-required regions, accepted)
-    if (!isAnalyticsEnabled()) return;
-    setShowConsent(consentRequired() && getStoredConsent() === null);
+    initIntel();   // first-party visitor intelligence: inert until the visitor opts in (see ConsentBanner)
+    if (!trackingEligible()) return;
     document.addEventListener("click", handleClick, { capture: true, passive: true });
     return () => document.removeEventListener("click", handleClick, true);
   }, []);
@@ -114,7 +108,7 @@ export default function Analytics() {
 
   // Scroll depth: rAF-throttled passive listener, each milestone fires once per page view.
   useEffect(() => {
-    if (!isAnalyticsEnabled() || path.startsWith("/admin")) return;
+    if (!trackingEligible() || path.startsWith("/admin")) return;
     let raf = 0;
     const measure = () => {
       raf = 0;
@@ -142,7 +136,7 @@ export default function Analytics() {
 
   // Section views on the home page: fires once per section per visit, no layout work on scroll.
   useEffect(() => {
-    if (!isAnalyticsEnabled() || path !== "/" || !("IntersectionObserver" in window)) return;
+    if (!trackingEligible() || (path !== "/" && !path.startsWith("/services/")) || !("IntersectionObserver" in window)) return;
     const seen = new Set<string>();
     const io = new IntersectionObserver(
       (entries) => {
@@ -166,41 +160,5 @@ export default function Analytics() {
     };
   }, [path]);
 
-  if (!showConsent) return null;
-
-  const choose = (state: "granted" | "denied") => {
-    setConsent(state);
-    setShowConsent(false);
-    if (state === "granted") notifyVisit();
-  };
-
-  return (
-    <div
-      role="dialog"
-      aria-label="Analytics consent"
-      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-[300] border border-white/80 bg-white/95 p-4 text-slate-700 shadow-[0_10px_36px_rgba(30,100,200,0.18)] backdrop-blur"
-    >
-      <p className="text-xs leading-relaxed">
-        This site uses Microsoft Clarity to understand how visitors use it (anonymised session recordings and heatmaps)
-        and sends the site owner a simple anonymous visit notice (page, device type, approximate location). Nothing is collected unless
-        you accept. Form fields and payment details are never recorded.
-      </p>
-      <div className="mt-3 flex gap-2">
-        <button
-          type="button"
-          onClick={() => choose("granted")}
-          className="bg-[#1266F1] px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#0F58D6] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
-        >
-          Accept
-        </button>
-        <button
-          type="button"
-          onClick={() => choose("denied")}
-          className="border border-slate-300 px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
-        >
-          Decline
-        </button>
-      </div>
-    </div>
-  );
+  return <ConsentBanner />;
 }

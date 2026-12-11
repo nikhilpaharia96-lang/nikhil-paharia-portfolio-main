@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_CLARITY_ENABLED?: string;
   /** "false" disables the anonymous visit-notification email ping (server side is also switchable). */
   readonly VITE_VISIT_NOTIFY_ENABLED?: string;
+  /** "false" switches the consent-gated first-party visitor-intelligence tracker off in the browser. */
+  readonly VITE_INTEL_ENABLED?: string;
 }
 
 declare module "*.png" {

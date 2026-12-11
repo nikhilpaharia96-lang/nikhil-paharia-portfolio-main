@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { checkRateLimit, getClientIp } from "./_lib/rateLimit.js";
 import { sendNotificationEmail } from "./_lib/sendEmail.js";
 import { claimOnce, incrWindow, logVisit, releaseClaim } from "./_lib/visitStore.js";
+import { handleIntelOp } from "./_lib/intelApi.js";
 import { buildVisitorEmail, classifySource, formatLocation, isBotUserAgent, parseUserAgent } from "./_lib/visitor.js";
 
 /**
@@ -70,6 +71,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
+
+  // Visitor-intelligence operations share this function (Hobby plan: 12-function limit). Requests WITHOUT an `op`
+  // field take the unchanged notification path below, so existing behaviour is preserved.
+  let peek: unknown = req.body;
+  if (typeof peek === "string") { try { peek = JSON.parse(peek); } catch { peek = null; } }
+  if (peek && typeof peek === "object" && typeof (peek as { op?: unknown }).op === "string") {
+    if (!originAllowed(req)) return res.status(403).json({ error: "Forbidden" });
+    return handleIntelOp(req, res, peek as Record<string, unknown>, { ownHosts: allowedHosts() });
+  }
+
   if (process.env.VISITOR_NOTIFY_ENABLED === "false") return res.status(204).end();
   if (!originAllowed(req)) return res.status(403).json({ error: "Forbidden" });
 

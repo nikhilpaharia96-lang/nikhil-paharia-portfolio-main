@@ -255,6 +255,13 @@ export default function Footer() {
           <p className="text-[#0b1530] text-[clamp(0.85rem,3.6vw,1.05rem)] font-semibold">
             © {new Date().getFullYear()} Nikhil Paharia.
           </p>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("np:privacy-choices"))}
+            className="text-[0.75rem] text-slate-500 underline underline-offset-2 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+          >
+            Privacy choices
+          </button>
           <p className="inline-flex items-center gap-2 text-slate-600 text-[clamp(0.72rem,3.1vw,0.95rem)]">
             <MapPin className="w-[1.2em] h-[1.2em] shrink-0 text-slate-500" strokeWidth={1.6} aria-hidden="true" />
             Crafted in North East India, Assam, for the world.
