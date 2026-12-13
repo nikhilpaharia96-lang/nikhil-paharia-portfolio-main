@@ -44,6 +44,94 @@ const BASE_TOP_PX = 84; // clears the fixed navbar
 const PEEK_PX = 16; // how much of the previous card peeks above the next
 const tiltPattern = [-3, 2.5, -2, 3, -2.5, 2, -3, 2.5];
 
+function CardContent({ service, color }: { service: ServiceItem; color: CardColor }) {
+  const p = palette[color];
+  return (
+    <div className="relative flex h-full flex-col p-6 sm:p-7">
+      {service.badges && service.badges.length > 0 && (
+        <div className="flex items-center gap-2.5 mb-5">
+          {service.badges.map((b) => {
+            const Icon = b.icon;
+            return (
+              <span
+                key={b.label}
+                title={b.label}
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white flex items-center justify-center shadow-sm overflow-hidden"
+              >
+                {b.logo ? (
+                  <img src={b.logo} alt={b.label} className="w-7 h-7 sm:w-8 sm:h-8 rounded-md" />
+                ) : Icon ? (
+                  <Icon className="text-2xl sm:text-3xl" style={{ color: b.color }} />
+                ) : (
+                  <span className="font-extrabold text-lg sm:text-xl tracking-tight leading-none" style={{ color: b.color }}>
+                    {b.text}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      <h3 className={`font-serif font-black text-xl sm:text-2xl uppercase tracking-tight leading-snug mb-3 ${p.text}`}>
+        {service.title}
+      </h3>
+      <p className={`text-sm sm:text-base leading-relaxed mb-6 ${p.sub}`}>
+        {service.desc}
+      </p>
+
+      {service.image && (
+        <img
+          src={service.image}
+          alt={`${service.title} illustration`}
+          width={1200}
+          height={800}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="block w-full h-auto mb-5 mt-1 select-none pointer-events-none drop-shadow-[0_14px_26px_rgba(2,6,23,0.35)]"
+        />
+      )}
+
+      {service.price && (
+        <div className={`svc-foot mt-auto pt-5 border-t ${color === "cream" ? "border-slate-900/10" : "border-white/20"}`}>
+          <span className="svc-price" data-tone={color === "cream" ? "dark" : "light"}>
+            <span className="svc-price__label">Starting From</span>
+            <span className="svc-price__amount">{service.price}</span>
+          </span>
+          <Link
+            href={`/services/${service.slug}`}
+            className="svc-book"
+            data-tone={color === "navy" ? "on-navy" : undefined}
+            aria-label={`Learn more about ${service.title}`}
+          >
+            Learn More
+            <span className="svc-book__arrow" aria-hidden="true">
+              <ArrowRight size={16} strokeWidth={2.6} />
+            </span>
+          </Link>
+        </div>
+      )}
+
+      {service.price && (
+        <a
+          href={waLink(`Hi Nikhil, I'm interested in ${service.title}. Can you share a quote?`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-bold transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 ${
+            color === "cream"
+              ? "border-[#25D366] bg-[#25D366] text-white"
+              : "border-white/40 bg-white/10 text-white hover:bg-white/20"
+          }`}
+        >
+          <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
+          Get a quote on WhatsApp
+        </a>
+      )}
+    </div>
+  );
+}
+
 /* ────────────────────────────────────────────────────────────
    One fanned card — sticks in place, tilted, then the next
    card scrolls up and lands on top of it, slightly rotated
@@ -106,88 +194,7 @@ function FanDeckCard({ service, index, total }: { service: ServiceItem; index: n
           {num}
         </span>
 
-        <div className="relative p-6 sm:p-7">
-          {service.badges && service.badges.length > 0 && (
-            <div className="flex items-center gap-2.5 mb-5">
-              {service.badges.map((b) => {
-                const Icon = b.icon;
-                return (
-                  <span
-                    key={b.label}
-                    title={b.label}
-                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white flex items-center justify-center shadow-sm overflow-hidden"
-                  >
-                    {b.logo ? (
-                      <img src={b.logo} alt={b.label} className="w-7 h-7 sm:w-8 sm:h-8 rounded-md" />
-                    ) : Icon ? (
-                      <Icon className="text-2xl sm:text-3xl" style={{ color: b.color }} />
-                    ) : (
-                      <span className="font-extrabold text-lg sm:text-xl tracking-tight leading-none" style={{ color: b.color }}>
-                        {b.text}
-                      </span>
-                    )}
-                  </span>
-                );
-              })}
-            </div>
-          )}
-
-          <h3 className={`font-serif font-black text-xl sm:text-2xl uppercase tracking-tight leading-snug mb-3 ${p.text}`}>
-            {service.title}
-          </h3>
-          <p className={`text-sm sm:text-base leading-relaxed mb-6 ${p.sub}`}>
-            {service.desc}
-          </p>
-
-          {service.image && (
-            <img
-              src={service.image}
-              alt={`${service.title} illustration`}
-              width={1200}
-              height={800}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="block w-full h-auto mb-5 mt-1 select-none pointer-events-none drop-shadow-[0_14px_26px_rgba(2,6,23,0.35)]"
-            />
-          )}
-
-          {service.price && (
-            <div className={`svc-foot pt-5 border-t ${color === "cream" ? "border-slate-900/10" : "border-white/20"}`}>
-              <span className="svc-price" data-tone={color === "cream" ? "dark" : "light"}>
-                <span className="svc-price__label">Starting From</span>
-                <span className="svc-price__amount">{service.price}</span>
-              </span>
-              <Link
-                href={`/services/${service.slug}`}
-                className="svc-book"
-                data-tone={color === "navy" ? "on-navy" : undefined}
-                aria-label={`Learn more about ${service.title}`}
-              >
-                Learn More
-                <span className="svc-book__arrow" aria-hidden="true">
-                  <ArrowRight size={16} strokeWidth={2.6} />
-                </span>
-              </Link>
-            </div>
-          )}
-
-          {service.price && (
-            <a
-              href={waLink(`Hi Nikhil, I'm interested in ${service.title}. Can you share a quote?`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-bold transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 ${
-                color === "cream"
-                  ? "border-[#25D366] bg-[#25D366] text-white"
-                  : "border-white/40 bg-white/10 text-white hover:bg-white/20"
-              }`}
-            >
-              <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
-              Get a quote on WhatsApp
-            </a>
-          )}
-        </div>
+        <CardContent service={service} color={color} />
       </motion.article>
     </div>
   );
@@ -197,12 +204,53 @@ function FanDeckCard({ service, index, total }: { service: ServiceItem; index: n
    The deck — cards fan out one on top of another as you scroll
    ──────────────────────────────────────────────────────────── */
 
+
+/* Desktop: plain 2-column grid (3 rows for 6 services) — no stacking/scroll effects. */
+function GridCard({ service, index }: { service: ServiceItem; index: number }) {
+  const rm = useReducedMotion();
+  const num = (index + 1).toString().padStart(2, "0");
+  const color = colorCycle[index % colorCycle.length];
+  const p = palette[color];
+  const [, navigate] = useLocation();
+  const openBrief = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest("a,button")) return;
+    if (window.getSelection()?.toString()) return;
+    navigate(`/services/${service.slug}`);
+  };
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: rm ? 0 : 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: rm ? 0.2 : 0.6, delay: rm ? 0 : (index % 2) * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={rm ? undefined : { y: -6 }}
+      onClick={openBrief}
+      className={`interactive relative h-full cursor-pointer overflow-hidden rounded-3xl border-2 border-black/10 shadow-[0_24px_48px_-20px_rgba(15,23,42,0.4)] ${p.bg}`}
+    >
+      <span
+        className={`pointer-events-none absolute -right-2 -top-6 select-none font-serif text-[130px] font-black leading-none ${p.text}`}
+        style={{ opacity: 0.08 }}
+      >
+        {num}
+      </span>
+      <CardContent service={service} color={color} />
+    </motion.article>
+  );
+}
+
 export default function ServicesMobileStack({ services }: { services: ServiceItem[] }) {
   return (
-    <div aria-label="Services" className="relative pt-2">
-      {services.map((service, index) => (
-        <FanDeckCard key={service.title} service={service} index={index} total={services.length} />
-      ))}
-    </div>
+    <>
+      <div aria-label="Services" className="relative pt-2 lg:hidden">
+        {services.map((service, index) => (
+          <FanDeckCard key={service.title} service={service} index={index} total={services.length} />
+        ))}
+      </div>
+      <div aria-label="Services" className="hidden grid-cols-2 gap-8 pt-2 lg:grid">
+        {services.map((service, index) => (
+          <GridCard key={service.title} service={service} index={index} />
+        ))}
+      </div>
+    </>
   );
 }

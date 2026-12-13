@@ -134,7 +134,7 @@ export default function Services() {
 
         {/* Fanned overlapping card stack — same on mobile and desktop
             (width capped on large screens so the cards don't stretch) */}
-        <div className="max-w-xl md:max-w-2xl mx-auto">
+        <div className="max-w-xl md:max-w-2xl lg:max-w-6xl mx-auto">
           <ServicesMobileStack services={services} />
         </div>
       </div>
