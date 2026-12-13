@@ -38,7 +38,7 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
           <span className="relative w-2 h-2 rounded-full bg-red-500" />
         </span>
         <span className="text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase text-slate-700">
-          Cinematography &amp; Video Editing
+          Video Editing &amp; Marketing Videos
         </span>
       </motion.div>
 
@@ -46,7 +46,7 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.14 } } }}
         className="font-sans font-extrabold tracking-tight text-[2.9rem] sm:text-6xl lg:text-[4.2rem] leading-[0.98] text-[#0a0f1e]"
       >
-        <motion.span variants={item} className="block">Visual Stories</motion.span>
+        <motion.span variants={item} className="block">Video Edits</motion.span>
         <motion.span variants={item} className="block">
           That{" "}
         <span className="relative isolate inline-block font-script font-bold italic text-primary text-[1.12em] leading-none -rotate-3 align-baseline">
@@ -58,7 +58,7 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
               transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}
             />
           )}
-          Feel Real
+          Sell
           <svg
             aria-hidden="true"
             className="absolute left-0 -bottom-2 w-full h-3 text-primary"
@@ -83,8 +83,8 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
       </motion.h2>
 
       <motion.p variants={item} className="mt-7 max-w-md text-base sm:text-[1.05rem] leading-relaxed text-slate-700">
-        I create cinematic films, travel videos, documentaries and commercial edits that capture
-        emotion, tell stories and leave a lasting impact.
+        I edit videos for clients: reels, long-form and YouTube edits, and marketing videos made to
+        hold attention and bring results. When a project needs it, I shoot the footage myself too.
       </motion.p>
 
       <motion.div variants={item} className="mt-7 hidden sm:flex flex-wrap items-center gap-3">
