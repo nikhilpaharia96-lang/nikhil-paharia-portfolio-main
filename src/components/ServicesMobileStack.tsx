@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { SiWhatsapp } from "react-icons/si";
 import { waLink } from "@/lib/contact";
 import { playCardPop } from "@/lib/sound";
+import { Tilt3D } from "@/components/ui/Tilt3D";
 import "./services-cta.css";
 
 export type ServiceBadge = {
@@ -218,23 +219,26 @@ function GridCard({ service, index }: { service: ServiceItem; index: number }) {
     navigate(`/services/${service.slug}`);
   };
   return (
-    <motion.article
-      initial={{ opacity: 0, y: rm ? 0 : 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: rm ? 0.2 : 0.6, delay: rm ? 0 : (index % 3) * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={rm ? undefined : { y: -6 }}
-      onClick={openBrief}
-      className={`interactive relative h-full cursor-pointer overflow-hidden rounded-3xl border-2 border-black/10 shadow-[0_24px_48px_-20px_rgba(15,23,42,0.4)] ${p.bg}`}
-    >
-      <span
-        className={`pointer-events-none absolute -right-2 -top-6 select-none font-serif text-[130px] font-black leading-none ${p.text}`}
-        style={{ opacity: 0.08 }}
+    <Tilt3D className="h-full" fill max={6} lift={16}>
+      <motion.article
+        initial={{ opacity: 0, y: rm ? 0 : 70, rotateX: rm ? 0 : 16, scale: rm ? 1 : 0.92, filter: rm ? "blur(0px)" : "blur(8px)" }}
+        whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: rm ? 0.2 : 0.9, delay: rm ? 0 : (index % 3) * 0.14, ease: [0.16, 1, 0.3, 1] }}
+        style={{ transformPerspective: 1100, transformOrigin: "50% 100%" }}
+        onClick={openBrief}
+        className={`interactive svc-grid-card relative h-full cursor-pointer overflow-hidden rounded-3xl border-2 border-black/10 shadow-[0_24px_48px_-20px_rgba(15,23,42,0.4)] ${p.bg}`}
+        data-float={index % 2 === 0 ? "a" : "b"}
       >
-        {num}
-      </span>
-      <CardContent service={service} color={color} />
-    </motion.article>
+        <span
+          className={`pointer-events-none absolute -right-2 -top-6 select-none font-serif text-[130px] font-black leading-none ${p.text}`}
+          style={{ opacity: 0.08 }}
+        >
+          {num}
+        </span>
+        <CardContent service={service} color={color} />
+      </motion.article>
+    </Tilt3D>
   );
 }
 

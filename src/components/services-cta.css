@@ -182,3 +182,12 @@
     transform: none;
   }
 }
+
+/* Desktop service grid: the illustrations drift gently and lean in on hover (design unchanged). */
+@keyframes svc-float-a { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-9px) rotate(-0.8deg); } }
+@keyframes svc-float-b { 0%, 100% { transform: translateY(-5px) rotate(0.6deg); } 50% { transform: translateY(6px) rotate(-0.4deg); } }
+.svc-grid-card img { transition: scale 0.5s cubic-bezier(0.22, 0.8, 0.24, 1); will-change: transform; }
+.svc-grid-card[data-float="a"] img { animation: svc-float-a 6.5s ease-in-out infinite; }
+.svc-grid-card[data-float="b"] img { animation: svc-float-b 7.5s ease-in-out infinite; }
+.svc-grid-card:hover img { scale: 1.06; }
+@media (prefers-reduced-motion: reduce) { .svc-grid-card img { animation: none !important; } }

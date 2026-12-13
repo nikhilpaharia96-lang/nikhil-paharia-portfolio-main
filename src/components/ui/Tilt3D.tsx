@@ -13,6 +13,7 @@ export function Tilt3D({
   lift = 14,
   glare = true,
   style,
+  fill = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -22,6 +23,8 @@ export function Tilt3D({
   lift?: number;
   glare?: boolean;
   style?: React.CSSProperties;
+  /** Stretch to the parent height (equal-height grid cards). */
+  fill?: boolean;
 }) {
   const reduced = useReducedMotion() ?? false;
   const [canHover, setCanHover] = React.useState(false);
@@ -66,7 +69,7 @@ export function Tilt3D({
 
   return (
     <div className={className} style={{ perspective: 900, ...style }} onPointerMove={onMove} onPointerEnter={onEnter} onPointerLeave={onLeave}>
-      <motion.div style={{ rotateX, rotateY, z, transformStyle: "preserve-3d", position: "relative" }}>
+      <motion.div style={{ rotateX, rotateY, z, transformStyle: "preserve-3d", position: "relative", height: fill ? "100%" : undefined }}>
         {children}
         {glare && (
           <motion.div
