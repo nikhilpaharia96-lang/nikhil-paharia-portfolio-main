@@ -1,3 +1,6 @@
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/700.css";
 import "@fontsource/jost/700.css";
 import "@fontsource/caveat/500.css";
 import "@fontsource/caveat/700.css";
@@ -102,6 +105,7 @@ function Reveal({
 }
 
 const FONT_HEADING = 'Futura, "Futura PT", "Jost", "Century Gothic", sans-serif';
+const FONT_BODY_SANS = 'Inter, "DM Sans", system-ui, sans-serif';
 const FONT_TITLE = "'Caveat', cursive";
 const FONT_NOTE = "'Kalam', cursive";
 
@@ -875,7 +879,7 @@ export default function Projects() {
             <Reveal fromY={26} delay={0.2} className="mt-9">
               <p
                 className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-md"
-                style={{ fontFamily: FONT_NOTE }}
+                style={{ fontFamily: FONT_BODY_SANS }}
               >
                 Every project represents a problem solved, late nights, continuous
                 learning, and real <Highlight>impact</Highlight>.
@@ -894,10 +898,10 @@ export default function Projects() {
             }}
           >
             <TapeStrip className="-top-3 left-8" rotate={-6} />
-            <p className="text-[11px] font-black uppercase tracking-widest text-blue-700 mb-2" style={{ fontFamily: FONT_NOTE }}>
+            <p className="text-[11px] font-black uppercase tracking-widest text-blue-700 mb-2" style={{ fontFamily: FONT_BODY_SANS }}>
               A quick note
             </p>
-            <p className="text-lg leading-snug text-slate-800" style={{ fontFamily: FONT_TITLE }}>
+            <p className="text-[15px] leading-snug text-slate-800" style={{ fontFamily: FONT_BODY_SANS, fontWeight: 500 }}>
               Worth a look. Every project below solved a real problem.
             </p>
             <SquigglyArrow className="absolute -bottom-8 -right-6 opacity-70" />
