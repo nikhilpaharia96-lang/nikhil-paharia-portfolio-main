@@ -4,7 +4,7 @@ import { SiWhatsapp } from "react-icons/si";
 import { Download, FilePlus2, Loader2, LogOut, Plus, Save, Trash2 } from "lucide-react";
 import { istToday } from "../../../shared/booking";
 import {
-  MAX_ITEMS, bookStorePreset, nextQuotationNumber, percentTotal, splitMilestones, sumItems, validateQuotation, type Quotation,
+  MAX_GROUPS, MAX_ITEMS, bookStorePreset, nextQuotationNumber, normalizeQuotation, percentTotal, splitMilestones, sumItems, validateQuotation, type Quotation,
 } from "../../../shared/quotation";
 import { formatINR } from "../../../shared/servicePricing";
 
@@ -19,7 +19,7 @@ const card = "rounded-3xl border border-white/60 bg-white/70 p-5 shadow-xl backd
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15";
 const small = "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-primary";
 
-const load = (): Quotation[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+const load = (): Quotation[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v.map(normalizeQuotation) : []; } catch { return []; } };
 const persist = (list: Quotation[]) => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 60))); } catch { /* storage full/blocked */ } };
 const total = (q: Quotation) => sumItems(q.items);
 
@@ -173,14 +173,23 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
 
       <section className={card}>
         <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Terms &amp; conditions</h3>
-        <p className="mb-2 text-xs text-slate-500">The "valid for {q.validDays} days" line is added automatically.</p>
-        {q.terms.map((t, i) => (
-          <div key={i} className="mb-2 grid grid-cols-[1fr_auto] gap-2">
-            <textarea className={small} rows={2} value={t} maxLength={300} onChange={(e) => setQ((x) => ({ ...x, terms: x.terms.map((v, j) => (j === i ? e.target.value : v)) }))} />
-            <button aria-label="Remove term" onClick={() => del("terms", i)} className="self-start rounded-lg p-2 text-rose-500"><Trash2 className="h-4 w-4" /></button>
+        <p className="mb-3 text-xs text-slate-500">Grouped into legal-style sections. The "valid for {q.validDays} days" line is added automatically. Have a lawyer review these once before relying on them.</p>
+        {q.termGroups.map((g, gi) => (
+          <div key={gi} className="mb-4 rounded-2xl border border-slate-200 bg-white/60 p-3">
+            <div className="mb-2 flex gap-2">
+              <input className={`${small} font-bold`} value={g.heading} maxLength={60} onChange={(e) => upd("termGroups", gi, { heading: e.target.value })} />
+              <button aria-label="Remove group" onClick={() => del("termGroups", gi)} className="rounded-lg p-2 text-rose-500"><Trash2 className="h-4 w-4" /></button>
+            </div>
+            {g.points.map((t, pi) => (
+              <div key={pi} className="mb-2 grid grid-cols-[1fr_auto] gap-2">
+                <textarea className={small} rows={2} value={t} maxLength={500} onChange={(e) => upd("termGroups", gi, { points: g.points.map((v, j) => (j === pi ? e.target.value : v)) })} />
+                <button aria-label="Remove point" onClick={() => upd("termGroups", gi, { points: g.points.filter((_, j) => j !== pi) })} className="self-start rounded-lg p-2 text-rose-500"><Trash2 className="h-4 w-4" /></button>
+              </div>
+            ))}
+            <button onClick={() => upd("termGroups", gi, { points: [...g.points, ""] })} className="inline-flex items-center gap-1 text-sm font-bold text-primary"><Plus className="h-4 w-4" />Add point</button>
           </div>
         ))}
-        <button onClick={() => add("terms", "")} className="inline-flex items-center gap-1 text-sm font-bold text-primary"><Plus className="h-4 w-4" />Add term</button>
+        {q.termGroups.length < MAX_GROUPS && <button onClick={() => add("termGroups", { heading: "", points: [""] })} className="inline-flex items-center gap-1 text-sm font-bold text-primary"><Plus className="h-4 w-4" />Add group</button>}
         <label className="mt-4 flex items-center gap-2 text-sm font-medium text-slate-700">
           <input type="checkbox" checked={q.signed} onChange={(e) => set("signed", e.target.checked)} /> Print my signature on the PDF
         </label>

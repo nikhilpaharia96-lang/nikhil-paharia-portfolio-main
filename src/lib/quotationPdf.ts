@@ -155,13 +155,20 @@ export async function buildQuotationPdf(q: Quotation, signatureUrl = "/signature
 
   // ── 5 Terms ──
   heading("5. Terms and Conditions");
-  for (const t of [`Prices are valid for ${q.validDays} days from the date of this quotation (until ${longDate(validUntil)}).`, ...q.terms.filter((t) => t.trim())]) {
-    const lines = wrap(t, reg, 9, CW - 14);
-    ensure(lines.length * 13 + 2);
-    txt("•", M + 2, y, 9, bold, BLUE);
-    lines.forEach((l) => { txt(l, M + 14, y, 9); y -= 13; });
-    y -= 1;
-  }
+  const bullet = (t: string) => {
+    const lines = wrap(t, reg, 8.8, CW - 14);
+    ensure(lines.length * 12.4 + 2);
+    txt("•", M + 2, y, 8.8, bold, BLUE);
+    lines.forEach((l) => { txt(l, M + 14, y, 8.8); y -= 12.4; });
+    y -= 1.5;
+  };
+  const groups = [{ heading: "Validity", points: [`Prices are valid for ${q.validDays} days from the date of this quotation (until ${longDate(validUntil)}).`] },
+    ...q.termGroups.map((g) => ({ heading: g.heading, points: g.points.filter((p) => p.trim()) })).filter((g) => g.points.length)];
+  groups.forEach((g, gi) => {
+    ensure(64); y -= gi === 0 ? 0 : 5;
+    txt(`5.${gi + 1}  ${g.heading}`, M, y, 9.5, bold, BLUE); y -= 14;
+    g.points.forEach(bullet);
+  });
 
   // ── 6 Acceptance ──
   heading("6. Acceptance");

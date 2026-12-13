@@ -6,6 +6,7 @@
 export interface QuotationItem { item: string; basis: string; amount: number }
 export interface QuotationMilestone { label: string; percent: number }
 export interface QuotationPhase { phase: string; duration: string }
+export interface TermGroup { heading: string; points: string[] }
 export interface QuotationModule { name: string; details: string }
 
 export interface Quotation {
@@ -25,7 +26,7 @@ export interface Quotation {
   milestones: QuotationMilestone[];
   timeline: QuotationPhase[];
   timelineNote: string;
-  terms: string[];
+  termGroups: TermGroup[];
   signed: boolean;       // print Nikhil's signature on the PDF
 }
 
@@ -38,7 +39,17 @@ export const OWNER = {
 } as const;
 
 export const MAX_ITEMS = 25;
-export const MAX_TERMS = 20;
+export const MAX_GROUPS = 12;
+export const MAX_TERMS = 50; // total points across all groups
+export const countTerms = (g: TermGroup[]) => g.reduce((n, x) => n + x.points.length, 0);
+
+/** Older saved quotations had a flat `terms: string[]`; fold it into one group so they still open. */
+export function normalizeQuotation(raw: unknown): Quotation {
+  const q = { ...(raw as Record<string, unknown>) } as unknown as Quotation & { terms?: string[] };
+  if (!Array.isArray(q.termGroups)) q.termGroups = Array.isArray(q.terms) && q.terms.length ? [{ heading: "General", points: q.terms }] : [];
+  delete q.terms;
+  return q;
+}
 
 export const sumItems = (items: QuotationItem[]) => items.reduce((s, i) => s + (Number.isFinite(i.amount) ? Math.max(0, Math.round(i.amount)) : 0), 0);
 
@@ -85,7 +96,7 @@ export function validateQuotation(q: Quotation): string[] {
   if (sumItems(q.items) <= 0) errs.push("Total must be more than ₹0.");
   if (q.milestones.length === 0) errs.push("Add at least one payment milestone.");
   else if (percentTotal(q.milestones) !== 100) errs.push(`Payment milestones add up to ${percentTotal(q.milestones)}%, not 100%.`);
-  if (q.terms.length > MAX_TERMS) errs.push(`At most ${MAX_TERMS} terms.`);
+  if (q.termGroups.length > MAX_GROUPS || countTerms(q.termGroups) > MAX_TERMS) errs.push(`At most ${MAX_GROUPS} term groups and ${MAX_TERMS} points.`);
   return errs;
 }
 
@@ -125,13 +136,49 @@ export function bookStorePreset(date: string, number: string): Quotation {
       { phase: "Final review, deployment, admin training and handover", duration: "Day 12" },
     ],
     timelineNote: "Indicative timeline of 7–12 working days from receipt of the advance and all required inputs (book list, images, branding, domain and hosting access, Razorpay account details).",
-    terms: [
-      "The project cost is fixed for the scope above. Additional features will be charged separately.",
-      "Domain, hosting and third-party subscription charges are separate and are borne by the client.",
-      "Razorpay transaction charges are separate. UPI and card support is subject to gateway approval.",
-      "15 days of free technical support after delivery. Basic admin training is included.",
-      "Final source code handover is done on receipt of the final payment.",
-      "Delays caused by late inputs, content or approvals from the client extend the timeline accordingly.",
+    termGroups: [
+      { heading: "Scope & changes", points: [
+        "The project cost is fixed for the scope in Section 1. Anything not listed there (extra pages, new features, custom integrations, data entry of the full book catalogue, copywriting, photography, logo or branding work) is out of scope and will be quoted separately.",
+        "Change requests after design approval that alter the agreed scope are charged extra and may extend the timeline.",
+        "Two rounds of minor revisions (text, colours, spacing, image swaps) are included at the design stage. Further revisions are charged at an agreed rate.",
+      ] },
+      { heading: "Client responsibilities", points: [
+        "The client provides the book list, cover images, prices, branding, domain and hosting access, and Razorpay account details and KYC in time. The client is responsible for the accuracy and legal right to use all content supplied.",
+        "Feedback and approvals are to be given within 3 working days of each request. Delays caused by late inputs or approvals extend the timeline accordingly.",
+        "Obtaining the Razorpay account, its approval and any business registrations or licences needed to sell online are the client's responsibility.",
+      ] },
+      { heading: "Payment terms", points: [
+        "Payments follow the schedule in Section 3. Work starts only after the advance is received, and final delivery and handover are done after the final payment is cleared.",
+        "Payments can be made by UPI or bank transfer; payment details are shared with the invoice.",
+        "If a milestone payment is delayed by more than 7 days, work may be paused until it is received.",
+        "Taxes, if applicable, are extra. Razorpay transaction charges, domain, hosting and third-party subscriptions are separate and are borne by the client.",
+      ] },
+      { heading: "Delivery, acceptance & support", points: [
+        "The timeline is indicative and counts from receipt of the advance and all required inputs. The client reviews the website and places test orders before launch; if no feedback is received within 5 working days of the review request, the work is treated as accepted.",
+        "15 days of free technical support after delivery cover bugs and errors in the delivered scope only. New features, content changes, and issues caused by third-party services, hosting or client edits are charged separately.",
+        "Basic admin training is included. Ongoing maintenance can be contracted separately.",
+      ] },
+      { heading: "Ownership & intellectual property", points: [
+        "On receipt of full payment, ownership of the final website and its source code passes to the client. Until then, all work remains the property of the developer.",
+        "Third-party libraries, fonts and tools remain under their own licences. The client keeps ownership of all content, images and data supplied by the client.",
+        "The developer may mention the project in his portfolio unless the client asks in writing not to.",
+      ] },
+      { heading: "Confidentiality & data", points: [
+        "Both parties keep the other's non-public business information confidential. Customer and order data collected by the store belongs to the client; the developer will not use or share it except to provide support.",
+        "The client is responsible for complying with applicable laws on customer data, privacy and consumer protection for the store.",
+      ] },
+      { heading: "Cancellation & refunds", points: [
+        "If the client cancels after work has started, the advance is non-refundable, and work completed beyond the advance is billed pro rata.",
+        "If the developer is unable to complete the project, the amount paid for work not delivered is refunded.",
+      ] },
+      { heading: "Warranty & liability", points: [
+        "The developer will deliver the work with reasonable skill and care. Sales, search ranking, ad results and payment-gateway approval cannot be guaranteed, as they depend on factors outside the developer's control.",
+        "The developer is not liable for downtime or loss caused by third-party services (Razorpay, hosting, domain, Meta, Google). Total liability under this quotation is limited to the fees paid by the client.",
+      ] },
+      { heading: "Governing law & acceptance", points: [
+        "This quotation is governed by the laws of India. The parties will first try to resolve any dispute in good faith; failing that, the courts at Guwahati, Assam will have jurisdiction.",
+        "By signing below or paying the advance, the client accepts this quotation and its terms, which together form the agreement between the parties.",
+      ] },
     ],
     signed: true,
   };

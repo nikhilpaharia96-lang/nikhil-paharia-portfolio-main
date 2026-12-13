@@ -41,3 +41,26 @@ test("validity date maths crosses month and year ends", () => {
   assert.equal(addDaysISO("2026-12-07", 15), "2026-12-22");
   assert.equal(addDaysISO("2026-12-25", 15), "2027-01-09");
 });
+
+import { countTerms, normalizeQuotation, MAX_TERMS } from "../shared/quotation.js";
+
+test("preset has the standard legal sections and stays within limits", () => {
+  const q = base();
+  const heads = q.termGroups.map((g) => g.heading.toLowerCase()).join("|");
+  for (const k of ["payment", "ownership", "confidentiality", "cancellation", "liability", "governing law"]) assert.ok(heads.includes(k), k);
+  assert.ok(countTerms(q.termGroups) <= MAX_TERMS);
+  assert.ok(q.termGroups.every((g) => g.heading && g.points.every((p) => p.trim())));
+});
+
+test("old flat-terms quotations still open (migrated to one group)", () => {
+  const old = { ...base(), termGroups: undefined, terms: ["a", "b"] };
+  const n = normalizeQuotation(old);
+  assert.deepEqual(n.termGroups, [{ heading: "General", points: ["a", "b"] }]);
+  assert.equal((n as unknown as { terms?: unknown }).terms, undefined);
+});
+
+test("too many term points is rejected", () => {
+  const q = base();
+  q.termGroups = [{ heading: "x", points: Array.from({ length: MAX_TERMS + 1 }, (_, i) => `p${i}`) }];
+  assert.match(validateQuotation(q).join(" "), /points/);
+});
