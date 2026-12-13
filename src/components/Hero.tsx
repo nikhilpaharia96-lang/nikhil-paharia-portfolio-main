@@ -18,7 +18,7 @@ import PortraitFX from "@/components/PortraitFX";
 import TypedRotator from "@/components/TypedRotator";
 
 // ── Desktop-only Hero assets ──────────────────────────────────────────────
-import HeroScene3DLoader from "./HeroScene3DLoader";
+import HeroServiceObjects from "./HeroServiceObjects";
 import desktopPortrait from "../assets/images/portrait-desktop.webp";
 import brushStroke from "../assets/images/blue-brush-stroke.webp";
 import botamLeft from "../assets/images/botam-left.webp";
@@ -199,8 +199,8 @@ export default function Hero() {
         <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-sky-200/20 rounded-full blur-[100px]" style={{ }} />
       </div>
 
-      {/* 3D depth layer — lazy-loaded, desktop only (see HeroScene3DLoader) */}
-      <HeroScene3DLoader />
+      {/* one floating 3D object per service (desktop only) */}
+      <HeroServiceObjects />
 
       {/* Particles — small blue dots drifting slowly */}
       <FloatingParticles />
