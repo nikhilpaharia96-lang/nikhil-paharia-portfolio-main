@@ -1,3 +1,7 @@
+import "@fontsource/caveat/500.css";
+import "@fontsource/caveat/700.css";
+import "@fontsource/kalam/400.css";
+import "@fontsource/kalam/700.css";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import ProjectsFolderCover from "./projects/ProjectsFolderCover";
@@ -866,7 +870,7 @@ export default function Projects() {
             </h2>
             </Reveal>
 
-            <Reveal fromY={26} delay={0.2} className="mt-3">
+            <Reveal fromY={26} delay={0.2} className="mt-9">
               <p
                 className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-md"
                 style={{ fontFamily: FONT_NOTE }}
