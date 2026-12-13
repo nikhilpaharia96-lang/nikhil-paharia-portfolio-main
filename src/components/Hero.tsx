@@ -15,6 +15,7 @@ import { DesktopStats, MobileStats } from "@/components/HeroStats";
 import SocialLinks from "@/components/SocialLinks";
 import FloatingLeaves from "@/components/FloatingLeaves";
 import PortraitFX from "@/components/PortraitFX";
+import TypedRotator from "@/components/TypedRotator";
 
 // ── Desktop-only Hero assets ──────────────────────────────────────────────
 import HeroScene3DLoader from "./HeroScene3DLoader";
@@ -558,7 +559,8 @@ export default function Hero() {
             >
               <div className="w-[3px] rounded-full bg-primary flex-shrink-0 self-stretch" />
               <p style={{ fontSize: 'clamp(0.72rem, 2.8vw, 0.85rem)', lineHeight: 1.35 }} className="text-slate-800">
-                Websites that bring customers to your WhatsApp, not just look good. Starting at ₹4,999.
+                Websites that bring customers to your WhatsApp, not just look good.{" "}
+                <TypedRotator className="mt-1 block font-semibold text-primary" />
               </p>
             </motion.div>
 
@@ -941,7 +943,8 @@ export default function Hero() {
             >
               <div className="w-[3px] rounded-full bg-primary flex-shrink-0 self-stretch" />
               <p className="text-slate-600 leading-relaxed text-base">
-                Websites that bring customers to your WhatsApp, not just look good. Website, video and ads in one place, starting at ₹4,999.
+                Websites that bring customers to your WhatsApp, not just look good.{" "}
+                <TypedRotator className="mt-1.5 block font-semibold text-primary" />
               </p>
             </motion.div>
 
