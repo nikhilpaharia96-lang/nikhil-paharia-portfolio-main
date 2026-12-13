@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { X, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion, useDragControls } from "framer-motion";
+import { X, ArrowUpRight, ChevronRight, Mail, MessageCircle } from "lucide-react";
 import brandMark from "../assets/logos/np-mark.webp";
 import { lockBodyScroll } from "@/lib/scrollLock";
 
@@ -30,6 +30,7 @@ const focusRing =
 
 export default function Navbar() {
   const reduce = useReducedMotion();
+  const dragControls = useDragControls();
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
@@ -143,7 +144,7 @@ export default function Navbar() {
       initial={reduce ? false : { y: -24, opacity: 0 }}
       animate={{ y: hidden ? "-130%" : 0, opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.45, ease: EASE }}
-      className="fixed inset-x-0 top-0 z-[200] pointer-events-none px-2 sm:px-4"
+      className="fixed inset-x-0 top-0 z-[200] pointer-events-none px-2 sm:px-4 [-webkit-tap-highlight-color:transparent]"
       style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 10px)" }}
     >
       {/* Dims the page behind the open mobile menu; tap to close */}
@@ -189,7 +190,7 @@ export default function Navbar() {
             decoding="async"
             className="h-[30px] sm:h-[36px] w-auto shrink-0 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
-          <span className="whitespace-nowrap text-[16px] sm:text-[17px] font-semibold leading-none tracking-[-0.02em] text-[#0b1530]">
+          <span className="truncate text-[15px] min-[380px]:text-[16px] sm:text-[17px] font-semibold leading-none tracking-[-0.02em] text-[#0b1530]">
             Nikhil Paharia
           </span>
         </a>
@@ -254,7 +255,7 @@ export default function Navbar() {
           <a
             href="#contact"
             onClick={connect}
-            className={`hidden sm:inline-flex group items-center gap-1.5 rounded-[13px] bg-gradient-to-b from-[#2A7BFF] to-[#1266F1] pl-4 pr-3.5 h-10 text-[13.5px] font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(10,70,190,0.9),0_8px_18px_-8px_rgba(18,102,241,0.75)] transition-[transform,filter] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none ${focusRing}`}
+            className={`hidden min-[380px]:inline-flex group items-center gap-1 sm:gap-1.5 rounded-[12px] sm:rounded-[13px] bg-gradient-to-b from-[#2A7BFF] to-[#1266F1] pl-3.5 pr-3 sm:pl-4 sm:pr-3.5 h-10 text-[13.5px] font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(10,70,190,0.9),0_8px_18px_-8px_rgba(18,102,241,0.75)] transition-[transform,filter] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none ${focusRing}`}
           >
             Hire me
             <ArrowUpRight
@@ -265,7 +266,7 @@ export default function Navbar() {
           <button
             ref={toggleRef}
             type="button"
-            className={`xl:hidden relative w-11 h-11 rounded-[13px] bg-slate-900/[0.05] text-[#0b1530] flex items-center justify-center transition-colors hover:bg-slate-900/[0.08] motion-reduce:transition-none ${focusRing}`}
+            className={`xl:hidden relative w-11 h-11 rounded-[13px] bg-slate-900/[0.05] text-[#0b1530] flex items-center justify-center transition-colors hover:bg-slate-900/[0.08] active:scale-95 motion-reduce:transition-none ${focusRing}`}
             onClick={() => setMenuOpen((o) => !o)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
@@ -317,10 +318,21 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.14 } }}
             transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}
-            style={{ transformOrigin: "top center" }}
-            className="xl:hidden pointer-events-auto mx-auto mt-2 w-full max-w-[1240px] overflow-hidden rounded-[22px] bg-white/[0.94] backdrop-blur-2xl backdrop-saturate-[1.8] shadow-[0_0_0_1px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95),0_28px_64px_-20px_rgba(18,60,160,0.45)]"
+            drag="y"
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.5, bottom: 0 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y < -50 || info.velocity.y < -450) setMenuOpen(false);
+            }}
+            style={{
+              transformOrigin: "top center",
+              maxHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - 84px)",
+            }}
+            className="xl:hidden pointer-events-auto mx-auto mt-2 w-full max-w-[1240px] flex flex-col overflow-hidden rounded-[22px] bg-white/[0.94] backdrop-blur-2xl backdrop-saturate-[1.8] shadow-[0_0_0_1px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95),0_28px_64px_-20px_rgba(18,60,160,0.45)]"
           >
-            <ul className="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-0.5 max-h-[calc(100dvh-15rem)] overflow-y-auto">
+            <ul className="p-2.5 pb-1.5 grid grid-cols-1 sm:grid-cols-2 gap-0.5 min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {menuLinks.map((link, i) => {
                 const isActive = activeSection === link.href.substring(1);
                 return (
@@ -337,30 +349,30 @@ export default function Navbar() {
                         scrollTo(link.href);
                       }}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex min-h-[50px] items-center justify-between rounded-[14px] px-4 text-[17px] font-medium tracking-[-0.02em] transition-colors motion-reduce:transition-none ${focusRing} ${
+                      className={`flex min-h-[54px] items-center justify-between rounded-[14px] px-4 text-[19px] font-medium tracking-[-0.025em] transition-[background-color,color,transform] active:scale-[0.985] active:bg-slate-900/[0.06] motion-reduce:transition-none ${focusRing} ${
                         isActive ? "bg-[#1266F1]/[0.08] text-[#1266F1]" : "text-[#0b1530] hover:bg-slate-900/[0.04]"
                       }`}
                     >
                       {link.name}
-                      {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#1266F1]" />}
+                      <ChevronRight aria-hidden="true" className={`w-[18px] h-[18px] ${isActive ? "text-[#1266F1]" : "text-slate-300"}`} />
                     </a>
                   </motion.li>
                 );
               })}
             </ul>
-            <div className="px-2.5 pb-2.5 flex flex-col gap-2">
+            <div className="px-2.5 pt-1 shrink-0 flex flex-col gap-2">
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href="https://wa.me/919395722454?text=Hi%20Nikhil%2C%20I%27d%20like%20to%20talk%20about%20a%20project."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[14px] bg-emerald-500/[0.1] text-[14px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-500/[0.16] ${focusRing}`}
+                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[14px] bg-emerald-500/[0.1] text-[14px] font-semibold text-emerald-800 transition-[background-color,transform] active:scale-[0.97] hover:bg-emerald-500/[0.16] ${focusRing}`}
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp
                 </a>
                 <a
                   href="mailto:nikhilpaharia96@gmail.com"
-                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[14px] bg-[#1266F1]/[0.08] text-[14px] font-semibold text-[#1266F1] transition-colors hover:bg-[#1266F1]/[0.14] ${focusRing}`}
+                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[14px] bg-[#1266F1]/[0.08] text-[14px] font-semibold text-[#1266F1] transition-[background-color,transform] active:scale-[0.97] hover:bg-[#1266F1]/[0.14] ${focusRing}`}
                 >
                   <Mail className="w-4 h-4" aria-hidden="true" /> Email
                 </a>
@@ -368,11 +380,19 @@ export default function Navbar() {
               <a
                 href="#contact"
                 onClick={connect}
-                className={`group sm:hidden inline-flex w-full min-h-[50px] items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#2A7BFF] to-[#1266F1] text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] ${focusRing}`}
+                className={`group min-[380px]:hidden inline-flex w-full min-h-[50px] items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#2A7BFF] to-[#1266F1] text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98] ${focusRing}`}
               >
                 Hire me
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
+            </div>
+            {/* Grab handle: drag up (or flick) to dismiss; touch-none keeps the list scroll untouched */}
+            <div
+              aria-hidden="true"
+              onPointerDown={(e) => dragControls.start(e)}
+              className="shrink-0 flex justify-center pt-2.5 pb-2 cursor-grab touch-none"
+            >
+              <span className="h-1 w-9 rounded-full bg-slate-300" />
             </div>
           </motion.div>
         )}
