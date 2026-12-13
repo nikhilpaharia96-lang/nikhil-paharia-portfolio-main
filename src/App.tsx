@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
-import { MusicProvider } from "@/lib/MusicProvider";
 
 import GlobalBackground from "@/components/GlobalBackground";
 import Navbar from "@/components/Navbar";
@@ -121,7 +120,6 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <MusicProvider>
           <GlobalBackground />
           <div className="relative overflow-x-hidden max-w-full">
             <Suspense fallback={<div aria-hidden="true" style={{ minHeight: "100vh" }} />}>
@@ -139,7 +137,6 @@ function App() {
           </div>
           <Toaster position="bottom-right" />
           <Analytics />
-        </MusicProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

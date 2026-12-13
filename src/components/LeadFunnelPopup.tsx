@@ -5,7 +5,7 @@ import { SiWhatsapp, SiReact, SiGoogleads, SiFigma, SiN8N, SiShopify, SiDavincir
 import premiereProLogo from "@/assets/logos/premiere-pro.svg";
 import { Link } from "wouter";
 import { services } from "@/components/Services";
-import { track, consentRequired, getStoredConsent } from "@/lib/analytics";
+import { track } from "@/lib/analytics";
 import { getSource } from "@/lib/attribution";
 import { sendQuickLead, PaymentError } from "@/lib/booking";
 import { lockBodyScroll } from "@/lib/scrollLock";
@@ -122,7 +122,7 @@ export default function LeadFunnelPopup() {
   useEffect(() => {
     if (autoShown.current || leadSent) return;
     let fired = false;
-    const blocked = () => openRef.current || !!document.querySelector('[role="dialog"]') || (consentRequired() && getStoredConsent() === null);
+    const blocked = () => openRef.current || !!document.querySelector('[role="dialog"]');
     const fire = (how: string) => {
       if (fired || autoShown.current) return;
       if (blocked()) { window.setTimeout(() => fire(how), 5000); return; }

@@ -34,7 +34,8 @@ export default function ConsentBanner() {
     return () => window.removeEventListener("np:privacy-choices", open);
   }, []);
 
-  const visible = state.eligible && !path.startsWith("/admin") && (state.needsDecision || reopened);
+  // No automatic pop-up on first visit: it only opens when the visitor asks for it (footer "Privacy choices").
+  const visible = state.eligible && !path.startsWith("/admin") && reopened;
   if (!visible) return null;
 
   const apply = async (c: { analytics: boolean; personalization: boolean; location: boolean }) => {
