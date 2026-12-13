@@ -1,3 +1,4 @@
+import "@fontsource/jost/700.css";
 import "@fontsource/caveat/500.css";
 import "@fontsource/caveat/700.css";
 import "@fontsource/kalam/400.css";
@@ -100,6 +101,7 @@ function Reveal({
   );
 }
 
+const FONT_HEADING = 'Futura, "Futura PT", "Jost", "Century Gothic", sans-serif';
 const FONT_TITLE = "'Caveat', cursive";
 const FONT_NOTE = "'Kalam', cursive";
 
@@ -859,7 +861,7 @@ export default function Projects() {
               />
               <span
                 className="relative inline-block text-7xl sm:text-8xl font-bold text-white px-2"
-                style={{ fontFamily: FONT_TITLE, transform: "rotate(-1.5deg)" }}
+                style={{ fontFamily: FONT_HEADING, letterSpacing: "-0.02em", transform: "rotate(-1.5deg)" }}
               >
                 Projects
                 <Paperclip className="absolute -top-5 -left-8 text-slate-300 rotate-[-25deg]" size={30} strokeWidth={1.5} />
