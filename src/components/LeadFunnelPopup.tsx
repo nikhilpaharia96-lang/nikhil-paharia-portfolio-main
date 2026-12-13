@@ -19,7 +19,8 @@ import quoteSwirl from "../assets/images/quote-swirl-dark.svg";
  *              analytics-consent banner is open. Shown once automatically.
  *   Launcher → small "Free quote" pill stays available after the popup is dismissed (until a lead is sent).
  *              Anything on the site can also open it:  window.dispatchEvent(new CustomEvent("np:open-funnel", { detail: { service: "video-editing" } }))
- *   Step 1   → "What do you need?" (service cards with starting price)
+ *   Step 1   → "What do you need?" (service cards with starting price). Tapping a card opens a WhatsApp chat
+ *              with the service + price already typed in, so the visitor's number lands in your WhatsApp as a lead.
  *   Step 2   → short form (name + WhatsApp number, email optional) · or WhatsApp now · brochure · book online
  *   Success  → reference number + "Message me on WhatsApp" (prefilled with the reference)
  * Every stage fires an anonymous funnel_* event so drop-off can be read in Clarity.
@@ -180,6 +181,13 @@ export default function LeadFunnelPopup() {
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
   };
 
+  /** Service card → WhatsApp chat with the request already written (visitor only has to press Send). */
+  const waForService = (title: string, price: string) => {
+    const src = getSource();
+    const msg = `Hi Nikhil! I saw your portfolio and I'm interested in ${title} (from ${price}). Could you share a free quote?${src ? `\n\n(via ${src})` : ""}`;
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  };
+
   const touch = (k: keyof Form) => { const e = validate(form); setErr((p) => ({ ...p, [k]: e[k as keyof Errors] })); };
   const started = useRef(false);
 
@@ -292,19 +300,21 @@ export default function LeadFunnelPopup() {
               {step === 1 ? (
                 <div className="text-center">
                   <h2 id="funnel-title" className="text-2xl font-extrabold tracking-tight text-[#0b1530]">What do you need help with?</h2>
-                  <p className="mt-2 text-sm text-slate-600">Pick one — I'll send you a free quote. Takes 20 seconds.</p>
+                  <p className="mt-2 text-sm text-slate-600">Pick one — a WhatsApp chat opens with your request ready, and I'll send your free quote there.</p>
                   <div className="mt-5 grid grid-cols-2 gap-2.5 text-left">
                     {services.map((s) => {
                       const st = styleOf(s.slug);
                       return (
-                        <button key={s.slug} type="button" onClick={() => choose({ slug: s.slug, title: s.title })}
-                          className="group flex flex-col items-start gap-2 rounded-2xl border border-blue-100 bg-white px-3 py-3 text-left shadow-[0_6px_16px_-10px_rgba(15,45,90,0.35)] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_14px_26px_-12px_rgba(18,102,241,0.45)] active:scale-[0.99] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40">
+                        <a key={s.slug} href={waForService(s.title, s.price)} target="_blank" rel="noopener noreferrer" aria-label={`${s.title}, from ${s.price} — chat on WhatsApp`}
+                          onClick={() => { track("funnel_need_selected", { service: s.slug }); track("funnel_whatsapp_click", { service: s.slug, after: "card" }); window.setTimeout(() => close("whatsapp"), 200); }}
+                          className="group relative flex flex-col items-start gap-2 rounded-2xl border border-blue-100 bg-white px-3 py-3 text-left shadow-[0_6px_16px_-10px_rgba(15,45,90,0.35)] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_14px_26px_-12px_rgba(18,102,241,0.45)] active:scale-[0.99] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40">
+                          <Wa green className="absolute right-2.5 top-2.5 h-4 w-4 opacity-90" />
                           <span className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white shadow-sm">
                             <st.Icon className="h-5 w-5 object-contain" />
                           </span>
                           <span className="block text-[13px] font-bold leading-tight text-[#0b1530]">{s.title}</span>
                           <span className="inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[10.5px] font-semibold text-primary">from {s.price}</span>
-                        </button>
+                        </a>
                       );
                     })}
                   </div>
