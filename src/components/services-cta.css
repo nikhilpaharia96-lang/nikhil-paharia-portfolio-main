@@ -191,3 +191,32 @@
 .svc-grid-card[data-float="b"] img { animation: svc-float-b 7.5s ease-in-out infinite; }
 .svc-grid-card:hover img { scale: 1.06; }
 @media (prefers-reduced-motion: reduce) { .svc-grid-card img { animation: none !important; } }
+
+/* ── Ticket stub (desktop grid): tears out below the card on hover / keyboard focus ── */
+.svc-stub {
+  position: absolute; left: 14px; right: 14px; top: calc(100% - 24px); z-index: 0;
+  padding: 36px 16px 16px; border-radius: 0 0 22px 22px;
+  border: 2px solid rgba(0, 0, 0, 0.1); border-top: 0;
+  box-shadow: 0 26px 40px -18px rgba(15, 23, 42, 0.5);
+  opacity: 0; transform: translateY(-100%); pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.22, 0.9, 0.3, 1), opacity 0.25s ease;
+}
+.svc-stub::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(0, 0, 0, 0.16); pointer-events: none; }
+.svc-stub[data-tone="dark"]::before { background: rgba(15, 23, 42, 0.07); }
+.svc-tilt:hover .svc-stub,
+.svc-tilt:focus-within .svc-stub { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.svc-stub__tear { position: absolute; left: 0; right: 0; top: 24px; height: 0; border-top: 2px dashed currentColor; opacity: 0.35; }
+.svc-stub__tear::before, .svc-stub__tear::after {
+  content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: #eaf0fa;
+}
+.svc-stub__tear::before { left: -9px; }
+.svc-stub__tear::after { right: -9px; }
+.svc-stub__row { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.svc-stub__wa {
+  display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 9999px;
+  background: #25d366; color: #fff; border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 10px 20px -8px rgba(37, 211, 102, 0.7); transition: transform 0.15s ease;
+}
+.svc-stub__wa:hover { transform: translateY(-2px) scale(1.06); }
+.svc-stub__wa:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.8); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .svc-stub { transition: opacity 0.2s ease; transform: none; } }

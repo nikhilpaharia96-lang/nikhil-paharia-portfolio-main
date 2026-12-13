@@ -45,7 +45,7 @@ const BASE_TOP_PX = 84; // clears the fixed navbar
 const PEEK_PX = 16; // how much of the previous card peeks above the next
 const tiltPattern = [-3, 2.5, -2, 3, -2.5, 2, -3, 2.5];
 
-function CardContent({ service, color }: { service: ServiceItem; color: CardColor }) {
+function CardContent({ service, color, footer = true }: { service: ServiceItem; color: CardColor; footer?: boolean }) {
   const p = palette[color];
   return (
     <div className="relative flex h-full flex-col p-6 sm:p-7">
@@ -94,7 +94,7 @@ function CardContent({ service, color }: { service: ServiceItem; color: CardColo
         />
       )}
 
-      {service.price && (
+      {footer && service.price && (
         <div className={`svc-foot mt-auto pt-5 border-t ${color === "cream" ? "border-slate-900/10" : "border-white/20"}`}>
           <span className="svc-price" data-tone={color === "cream" ? "dark" : "light"}>
             <span className="svc-price__label">Starting From</span>
@@ -114,7 +114,7 @@ function CardContent({ service, color }: { service: ServiceItem; color: CardColo
         </div>
       )}
 
-      {service.price && (
+      {footer && service.price && (
         <a
           href={waLink(`Hi Nikhil, I'm interested in ${service.title}. Can you share a quote?`)}
           target="_blank"
@@ -206,7 +206,46 @@ function FanDeckCard({ service, index, total }: { service: ServiceItem; index: n
    ──────────────────────────────────────────────────────────── */
 
 
-/* Desktop: plain 2-column grid (3 rows for 6 services) — no stacking/scroll effects. */
+/* The ticket stub that tears out below a grid card on hover: price, Learn More, WhatsApp. */
+function TicketStub({ service, color }: { service: ServiceItem; color: CardColor }) {
+  if (!service.price) return null;
+  const p = palette[color];
+  const light = color === "cream";
+  return (
+    <div className={`svc-stub ${p.bg} ${p.text}`} data-tone={light ? "dark" : "light"}>
+      <span className="svc-stub__tear" aria-hidden="true" />
+      <div className="svc-stub__row">
+        <span className="svc-price" data-tone={light ? "dark" : "light"}>
+          <span className="svc-price__label">Starting From</span>
+          <span className="svc-price__amount">{service.price}</span>
+        </span>
+        <Link
+          href={`/services/${service.slug}`}
+          className="svc-book"
+          data-tone={color === "navy" ? "on-navy" : undefined}
+          aria-label={`Learn more about ${service.title}`}
+        >
+          Learn More
+          <span className="svc-book__arrow" aria-hidden="true">
+            <ArrowRight size={16} strokeWidth={2.6} />
+          </span>
+        </Link>
+        <a
+          href={waLink(`Hi Nikhil, I'm interested in ${service.title}. Can you share a quote?`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="svc-stub__wa"
+          aria-label={`Get a quote for ${service.title} on WhatsApp`}
+          title="Get a quote on WhatsApp"
+        >
+          <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/* Desktop: plain 3-column grid (2 rows for 6 services) — no stacking/scroll effects. */
 function GridCard({ service, index }: { service: ServiceItem; index: number }) {
   const rm = useReducedMotion();
   const num = (index + 1).toString().padStart(2, "0");
@@ -219,7 +258,7 @@ function GridCard({ service, index }: { service: ServiceItem; index: number }) {
     navigate(`/services/${service.slug}`);
   };
   return (
-    <Tilt3D className="h-full" fill max={6} lift={16}>
+    <Tilt3D className="svc-tilt group relative h-full hover:z-30 focus-within:z-30" fill max={6} lift={16}>
       <motion.article
         initial={{ opacity: 0, y: rm ? 0 : 70, rotateX: rm ? 0 : 16, scale: rm ? 1 : 0.92, filter: rm ? "blur(0px)" : "blur(8px)" }}
         whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" }}
@@ -227,7 +266,7 @@ function GridCard({ service, index }: { service: ServiceItem; index: number }) {
         transition={{ duration: rm ? 0.2 : 0.9, delay: rm ? 0 : (index % 3) * 0.14, ease: [0.16, 1, 0.3, 1] }}
         style={{ transformPerspective: 1100, transformOrigin: "50% 100%" }}
         onClick={openBrief}
-        className={`interactive svc-grid-card relative h-full cursor-pointer overflow-hidden rounded-3xl border-2 border-black/10 shadow-[0_24px_48px_-20px_rgba(15,23,42,0.4)] ${p.bg}`}
+        className={`interactive svc-grid-card relative z-[1] h-full cursor-pointer overflow-hidden rounded-3xl border-2 border-black/10 shadow-[0_24px_48px_-20px_rgba(15,23,42,0.4)] ${p.bg}`}
         data-float={index % 2 === 0 ? "a" : "b"}
       >
         <span
@@ -236,8 +275,9 @@ function GridCard({ service, index }: { service: ServiceItem; index: number }) {
         >
           {num}
         </span>
-        <CardContent service={service} color={color} />
+        <CardContent service={service} color={color} footer={false} />
       </motion.article>
+      <TicketStub service={service} color={color} />
     </Tilt3D>
   );
 }
