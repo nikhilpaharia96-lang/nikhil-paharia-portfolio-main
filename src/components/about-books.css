@@ -2,7 +2,7 @@
 .ab-section {
   --bw: clamp(180px, 24vw, 290px);
   --bh: calc(var(--bw) * 1.4);
-  position: relative; overflow: hidden; padding: 5rem 0 3.5rem;
+  position: relative; overflow: hidden; padding: 2.5rem 0 2rem;
   color: #0b1530;
 }
 

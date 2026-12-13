@@ -49,7 +49,7 @@ export default function VideoShowcase() {
   return (
     <section
       id="videos"
-      className="relative overflow-hidden section-wrap max-w-full pt-20 sm:pt-28 md:pt-36 lg:pt-40 pb-8 sm:pb-10"
+      className="relative overflow-hidden section-wrap max-w-full pt-10 sm:pt-12 md:pt-14 lg:pt-16 pb-8 sm:pb-10"
       aria-label="Video editing and marketing videos — my work"
     >
       <div className="container-tight relative z-10 max-w-full">

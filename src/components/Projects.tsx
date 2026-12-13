@@ -840,7 +840,7 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="relative pt-10 sm:pt-14 md:pt-16 pb-12 md:pb-32 overflow-hidden"
+      className="relative pt-6 sm:pt-8 md:pt-10 pb-10 md:pb-16 overflow-hidden"
     >
       <div className="relative max-w-5xl mx-auto px-6 sm:px-8">
         {/* ── Header ── */}
