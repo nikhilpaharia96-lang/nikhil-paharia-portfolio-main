@@ -37,10 +37,8 @@ const groups: Group[] = [
   {
     id: "about",
     label: "About",
-    sections: ["about", "skills", "testimonials"],
+    sections: ["testimonials"],
     items: [
-      { name: "About me", desc: "Who I am and how I work", href: "#about" },
-      { name: "Skills", desc: "The tools I work with", href: "#skills" },
       { name: "Testimonials", desc: "What clients say", href: "#testimonials" },
     ],
   },

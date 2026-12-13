@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { SiInstagram } from "react-icons/si";
-import { Folder, Home, MapPin, User, Video } from "lucide-react";
+import { Folder, Home, MapPin, Video } from "lucide-react";
 import { RiArrowUpLine, RiGithubFill, RiLinkedinFill, RiYoutubeFill } from "react-icons/ri";
 import footerBg from "../assets/images/footer-bg.webp";
 import heroMan from "../assets/images/footer-hero-man.webp";
@@ -24,7 +24,6 @@ const socials = [
 
 const navLinks = [
   { label: "Home",     href: "#home",     Icon: Home },
-  { label: "About",    href: "#about",    Icon: User },
   { label: "Projects", href: "#projects", Icon: Folder },
   { label: "Videos",   href: "#videos",   Icon: Video },
 ];
