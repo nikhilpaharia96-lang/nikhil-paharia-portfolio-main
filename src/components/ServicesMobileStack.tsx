@@ -222,7 +222,7 @@ function GridCard({ service, index }: { service: ServiceItem; index: number }) {
       initial={{ opacity: 0, y: rm ? 0 : 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: rm ? 0.2 : 0.6, delay: rm ? 0 : (index % 2) * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: rm ? 0.2 : 0.6, delay: rm ? 0 : (index % 3) * 0.08, ease: [0.16, 1, 0.3, 1] }}
       whileHover={rm ? undefined : { y: -6 }}
       onClick={openBrief}
       className={`interactive relative h-full cursor-pointer overflow-hidden rounded-3xl border-2 border-black/10 shadow-[0_24px_48px_-20px_rgba(15,23,42,0.4)] ${p.bg}`}
@@ -246,7 +246,7 @@ export default function ServicesMobileStack({ services }: { services: ServiceIte
           <FanDeckCard key={service.title} service={service} index={index} total={services.length} />
         ))}
       </div>
-      <div aria-label="Services" className="hidden grid-cols-2 gap-8 pt-2 lg:grid">
+      <div aria-label="Services" className="hidden grid-cols-3 gap-6 pt-2 lg:grid">
         {services.map((service, index) => (
           <GridCard key={service.title} service={service} index={index} />
         ))}
