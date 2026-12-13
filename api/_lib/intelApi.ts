@@ -2,7 +2,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createHash, randomBytes } from "node:crypto";
 import { isVid, validateCollect, validateConsent, validateProfile } from "../../shared/intel.js";
 import { getKv, type Kv } from "./intelKv.js";
-import { collect, eraseVisitor, recordConsent, saveProfile } from "./intelStore.js";
+import { collect, dayOf, eraseVisitor, recordConsent, saveProfile } from "./intelStore.js";
+import { accessData, submitDsr, validateDsr } from "./intelOps.js";
 import { checkRateLimit, getClientIp } from "./rateLimit.js";
 import { isBotUserAgent } from "./visitor.js";
 
@@ -14,14 +15,17 @@ import { isBotUserAgent } from "./visitor.js";
  *   consent  — record / change / withdraw consent; withdrawal deletes the data it covered
  *   profile  — save the optional questionnaire (needs personalization consent)
  *   erase    — delete everything about this visitor id
+ *   access   — the visitor's OWN data, for the holder of the secret 128-bit id only (their right of access)
+ *   dsr      — a request for access / correction / deletion from someone who no longer has the browser id; queued for a human to verify
  *
- * NO operation ever returns stored visitor data: there is no public read endpoint. Reads exist only behind the admin session.
+ * The only public read is `access`, which answers solely to the secret visitor id, is rate-limited and never cached.
+ * Everything else about visitors (lists, profiles, analytics, leads) exists only behind the admin session.
  * `INTEL_ENABLED=false` switches the whole feature off.
  */
 
 const MAX_BODY_BYTES = 8192;
 const DAILY_SALT = randomBytes(16).toString("hex"); // per-instance; only used for short-lived rate-limit keys
-const LIMITS_PER_MIN: Record<string, number> = { collect: 90, consent: 10, profile: 8, erase: 5 };
+const LIMITS_PER_MIN: Record<string, number> = { collect: 90, consent: 10, profile: 8, erase: 5, access: 5, dsr: 3 };
 
 const header = (req: VercelRequest, name: string): string | undefined => {
   const v = req.headers[name];
@@ -49,7 +53,7 @@ export async function handleIntelOp(
   if (!kv) return res.status(503).json({ error: "unavailable" });
 
   const op = String(body.op);
-  if (!(op in LIMITS_PER_MIN)) return res.status(400).json({ error: "Unknown operation." });
+  if (!Object.prototype.hasOwnProperty.call(LIMITS_PER_MIN, op)) return res.status(400).json({ error: "Unknown operation." });
   if (JSON.stringify(body).length > MAX_BODY_BYTES) return res.status(413).json({ error: "Payload too large." });
 
   const ua = header(req, "user-agent");
@@ -97,6 +101,22 @@ export async function handleIntelOp(
       const r = await saveProfile(kv, body.vid, p.value, now);
       if (r.status === "consent_required") return res.status(403).json({ error: "consent_required" });
       return res.status(200).json({ ok: true, status: r.status });
+    }
+
+    if (op === "access") {
+      if (!isVid(body.vid)) return res.status(400).json({ error: "Invalid visitor id." });
+      const data = await accessData(kv, body.vid);
+      res.setHeader("Cache-Control", "no-store");
+      return data ? res.status(200).json({ ok: true, data }) : res.status(404).json({ error: "No data is stored for this browser." });
+    }
+
+    if (op === "dsr") {
+      const v = validateDsr(body);
+      if (v.ok === false) return res.status(400).json({ error: v.error });
+      const [n] = await kv.exec([["INCR", `ai:cap:dsr:${dayOf(now)}`], ["EXPIRE", `ai:cap:dsr:${dayOf(now)}`, 2 * 86_400]]);
+      if (Number(n) > 100) return res.status(503).json({ error: "unavailable" });
+      const r = await submitDsr(kv, v.value, now);
+      return r === "ok" ? res.status(200).json({ ok: true }) : res.status(503).json({ error: "unavailable" });
     }
 
     // erase — the vid is a 128-bit secret held only by that browser; knowing it is the proof of ownership.

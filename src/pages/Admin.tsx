@@ -7,6 +7,7 @@ import {
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
 } from "lucide-react";
 import VisitorsPanel from "@/components/admin/VisitorsPanel";
+import IntelPanel from "@/components/admin/IntelPanel";
 import QuotationsPanel from "@/components/admin/QuotationsPanel";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -63,7 +64,7 @@ function exportCsv(rows: Booking[]) {
 
 export default function Admin() {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"leads" | "visitors" | "quotations">("leads");
+  const [tab, setTab] = useState<"leads" | "visitors" | "intelligence" | "quotations">("leads");
   useEffect(() => {
     const prev = document.title;
     const m = document.createElement("meta");
@@ -82,7 +83,7 @@ export default function Admin() {
   return (
     <Shell wide>
       <div role="tablist" aria-label="Admin sections" className="mb-5 inline-flex rounded-full border border-white/60 bg-white/70 p-1 shadow-lg backdrop-blur-xl">
-        {(["leads", "visitors", "quotations"] as const).map((t) => (
+        {(["leads", "visitors", "intelligence", "quotations"] as const).map((t) => (
           <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)}
             className={`rounded-full px-5 py-2 text-sm font-bold capitalize transition-colors ${tab === t ? "bg-primary text-white" : "text-slate-600"}`}>
             {t}
@@ -92,6 +93,7 @@ export default function Admin() {
       {/* Leads stays mounted (just hidden) so its filters/scroll survive switching tabs. */}
       <div hidden={tab !== "leads"}><Dashboard onLogout={logout} /></div>
       {tab === "visitors" && <VisitorsPanel onLogout={logout} />}
+      {tab === "intelligence" && <IntelPanel onLogout={logout} />}
       {tab === "quotations" && <QuotationsPanel onLogout={logout} />}
     </Shell>
   );

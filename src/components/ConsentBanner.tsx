@@ -11,7 +11,7 @@ import { notifyVisit } from "@/lib/visitNotify";
  *  - The choice is mirrored to the existing Microsoft Clarity consent (granted only if analytics is accepted), so Clarity's
  *    own consent gating is unchanged and a "no" now switches Clarity off as well.
  *  - Reopened from the footer's "Privacy choices" button: untick everything and save to withdraw.
- * The full privacy centre (policy, data access / correction / deletion) arrives in Stage 7.
+ * The policy and the data access / correction / deletion tools live on /privacy.
  */
 const btn = "px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40";
 
@@ -71,7 +71,8 @@ export default function ConsentBanner() {
         <strong className="font-semibold text-slate-900">Your privacy choices.</strong> The site works without any of this. With your permission I
         use first-party analytics (pages viewed, clicks, device type, approximate country, time on site) to improve the site and see which
         services visitors explore. These are behavioural estimates, never used to contact you. No camera, microphone or GPS access; form
-        fields and payments are never recorded. Change or withdraw any time from “Privacy choices” in the footer.
+        fields and payments are never recorded. Change or withdraw any time from “Privacy choices” in the footer.{" "}
+        <a href="/privacy" className="font-semibold text-[#1266F1] underline">Read the privacy policy</a>.
       </p>
 
       {custom && (

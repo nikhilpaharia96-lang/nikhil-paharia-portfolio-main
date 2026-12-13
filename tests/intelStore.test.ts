@@ -235,7 +235,8 @@ test("voluntary profile: validated, replace semantics, separated from observed +
   const r = (await getVisitorRecord(kv, VID))!;
   assert.deepEqual({ role: (r.voluntary as any).role, budget: (r.voluntary as any).budget, name: (r.voluntary as any).name }, { role: "freelancer", budget: undefined, name: undefined });
   assert.equal("eh" in (r.voluntary as any) || "ph" in (r.voluntary as any), false);          // hashes never exposed
-  assert.equal(r.estimates, null);                                                          // nothing inferred is stored as fact
+  assert.match(r.estimates.basis, /not a confirmed fact/);                                   // estimates are labelled as guesses...
+  assert.equal(kv.keys().some((k) => /:est|estimate/.test(k)), false);                       // ...and never stored: derived on read
   assert.ok(r.observed && r.voluntary && "estimates" in r);                                  // three separate sections
   assert.equal((await saveProfile(kv, VID, {}, T0 + 2)).status, "cleared");
   assert.equal((await getVisitorRecord(kv, VID))!.voluntary, null);

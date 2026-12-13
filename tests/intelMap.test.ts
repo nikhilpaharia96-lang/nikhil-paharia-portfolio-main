@@ -21,7 +21,7 @@ test("existing site events map onto the tracked event set", () => {
   assert.equal(m("section_view", { section: "hero" }), undefined);
   assert.deepEqual(m("contact_click", { contact_method: "whatsapp" }), { n: "contact_click", k: "whatsapp" });
   assert.deepEqual(m("project_card_click", { click_label: "Brand Film: Tea Gardens!" }), { n: "project_open", k: "brand-film-tea-gardens" });
-  assert.deepEqual(m("video_card_click", { click_label: "Reel 1" }), { n: "project_open", k: "reel-1" });
+  assert.deepEqual(m("video_card_click", { click_label: "Reel 1" }), { n: "project_open", k: "video-reel-1" });
   assert.deepEqual(m("project_link_click", { click_label: "My Shop" }), { n: "project_view", k: "my-shop" });
   assert.deepEqual(m("funnel_book_click", { service: "video-editing" }), { n: "quote_click", k: "video-editing" });
   assert.deepEqual(m("funnel_book_click", { service: "<script>" }), { n: "quote_click", k: "general" });

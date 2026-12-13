@@ -4,6 +4,7 @@ import { initAnalytics, track, trackingEligible } from "@/lib/analytics";
 import { notifyVisit } from "@/lib/visitNotify";
 import { initIntel } from "@/lib/intel";
 import ConsentBanner from "@/components/ConsentBanner";
+import ProfileQuestionnaire from "@/components/ProfileQuestionnaire";
 
 /* ── Click classification ─────────────────────────────────────────────────────
  * One delegated listener (capture + passive) instead of per-component handlers:
@@ -160,5 +161,10 @@ export default function Analytics() {
     };
   }, [path]);
 
-  return <ConsentBanner />;
+  return (
+    <>
+      <ConsentBanner />
+      <ProfileQuestionnaire />
+    </>
+  );
 }

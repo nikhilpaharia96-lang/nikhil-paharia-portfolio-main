@@ -79,7 +79,7 @@ export class MemoryKv implements Kv {
       case "ZREMRANGEBYSCORE": { const z = this.get(k)?.v as Map<string, number> | undefined; let n = 0; if (z) for (const [m, s] of [...z]) if (this.inRange(s, a[1], a[2])) { z.delete(m); n++; } if (z) this.drop(k, z); return n; }
       case "ZREMRANGEBYRANK": { const z = this.get(k)?.v as Map<string, number> | undefined; if (!z) return 0; const arr = this.sorted(z); const len = arr.length; const norm = (i: number) => (i < 0 ? len + i : i); const lo = norm(Number(a[1])), hi = norm(Number(a[2])); let n = 0; arr.forEach(([m], i) => { if (i >= lo && i <= hi) { z.delete(m); n++; } }); this.drop(k, z); return n; }
       case "PFADD": { const s: Set<string> = this.ensure(k, () => new Set()); let ch = 0; for (const v of a.slice(1)) if (!s.has(String(v))) { s.add(String(v)); ch = 1; } return ch; }
-      case "PFCOUNT": return ((this.get(k)?.v as Set<string>)?.size) ?? 0;
+      case "PFCOUNT": { const u = new Set<string>(); for (const key of a) for (const m of ((this.get(String(key))?.v as Set<string>) ?? [])) u.add(m); return u.size; }
       default: throw new Error(`MemoryKv: unsupported command ${cmd}`);
     }
   }

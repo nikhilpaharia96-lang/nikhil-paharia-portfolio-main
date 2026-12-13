@@ -47,9 +47,10 @@ export function mapAnalyticsEvent(name: string, tags: Record<string, string | un
     }
     case "social_click":
       return tags.social_platform && /^[a-z]{1,20}$/.test(tags.social_platform) ? one({ n: "outbound_click", k: tags.social_platform }) : null;
-    case "project_card_click":
-    case "video_card_click":
+    case "project_card_click":   // website / app portfolio (Projects.tsx)
       return slugKey(tags.click_label) ? one({ n: "project_open", k: slugKey(tags.click_label) }) : null;
+    case "video_card_click":     // video showcase: prefixed, because a title like "Gopal Krishna Tea" exists in both lists
+      return slugKey(tags.click_label) ? one({ n: "project_open", k: `video-${slugKey(tags.click_label)}`.slice(0, 59) }) : null;
     case "project_link_click":
       return slugKey(tags.click_label) ? one({ n: "project_view", k: slugKey(tags.click_label) }) : null;
     case "funnel_launcher_click":

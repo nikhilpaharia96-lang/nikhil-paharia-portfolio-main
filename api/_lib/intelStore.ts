@@ -2,6 +2,8 @@ import { createHmac } from "node:crypto";
 import type { Cmd, Kv } from "./intelKv.js";
 import { INTEL_POLICY_VERSION, type ConsentChoice, type SafeCtx, type ValidEvent, type VoluntaryProfile } from "../../shared/intel.js";
 import { classifySource, parseUserAgent } from "./visitor.js";
+import { computeEstimates, type StoredEvent } from "../../shared/intelScoring.js";
+import { LEAD_STATUSES, scoreLead, type LeadStatus } from "../../shared/intelLeads.js";
 
 /**
  * REDIS SCHEMA (all keys prefixed `ai:`; every key has a TTL)
@@ -14,7 +16,8 @@ import { classifySource, parseUserAgent } from "./visitor.js";
  *   ai:v:{vid}:prof     HASH  VOLUNTARY role,services,build,budget,start,name,email,whatsapp,at,eh,ph                       TTL 365d
  *   ai:v:{vid}:consent  LIST  CONSENT   newest-first JSON {t,a,p,l,ver,src}, capped at 20 (proof of consent)               TTL 400d
  *   ai:v:{vid}:crm      HASH  ADMIN     lead status / notes / follow-up (written in Stage 6)                               TTL 365d
- *   (ESTIMATES — interest, intent, lead score — are never stored as facts: Stage 4 derives them on read from the event log.)
+ *   (ESTIMATES — interest, intent, lead score — are never stored as facts: they are derived on read from the event log by
+ *    shared/intelScoring.ts, so every conclusion traces back to the events and rules behind it.)
  *
  * Per session:
  *   ai:s:{sid}          HASH  vid,start,last,act(active seconds),ev,pages,land,src,utm_*,pg(current/exit page)            TTL 90d
@@ -292,6 +295,11 @@ export async function collect(kv: Kv, a: CollectArgs): Promise<CollectResult> {
     w.push(["HINCRBY", dk, "sessions", 1], ["HINCRBY", dk, returning ? "ret" : "new", 1], ["HINCRBY", dk, `src:${source}`, 1],
       ["HINCRBY", dk, `dev:${ua.device}`, 1], ["HINCRBY", dk, `land:${landing}`, 1]);
     if (a.geo.country && /^[A-Za-z]{2}$/.test(a.geo.country)) w.push(["HINCRBY", dk, `geo:${a.geo.country.toUpperCase()}`, 1]);
+    if (consent.l) {  // state / city counters only for visitors who opted in to approximate location (values come from Vercel's geo headers, not the browser)
+      const reg = cleanGeo(a.geo.region, 20), city = cleanGeo(a.geo.city, 40);
+      if (reg && a.geo.country) w.push(["HINCRBY", dk, `reg:${a.geo.country.toUpperCase()}-${reg}`, 1]);
+      if (city) w.push(["HINCRBY", dk, `city:${city}`, 1]);
+    }
     w.push(["ZREMRANGEBYSCORE", K.idx, "-inf", now - LIMITS.OBS_TTL_S * 1000], ["ZREMRANGEBYRANK", K.idx, 0, -(LIMITS.VISITOR_INDEX_MAX + 1)]);
   }
   w.push(["HSET", K.obs(vid), ...obs]);
@@ -304,12 +312,16 @@ export async function collect(kv: Kv, a: CollectArgs): Promise<CollectResult> {
     w.push(["HINCRBY", sk, "ev", fresh.length]);
     if (pageViews) w.push(["HINCRBY", sk, "pages", pageViews], ["HINCRBY", dk, "pv", pageViews]);
     const land = s.land ?? (events.find((e) => e.n === "page_view") ?? events[0]).p;
+    let converted = !!s.enq;
     for (const e of fresh) {
       w.push(["HINCRBY", dk, `ev:${e.n}`, 1]);
       if (e.n === "page_view") w.push(["HINCRBY", dk, `pg:${e.p}`, 1]);
       if (e.n === "service_view" && e.k) w.push(["HINCRBY", dk, `svc:${e.k}`, 1]);
       if ((e.n === "project_view" || e.n === "project_open") && e.k) w.push(["HINCRBY", dk, `proj:${e.k}`, 1]);
-      if (e.n === "enquiry_submit") w.push(["HINCRBY", dk, "enq", 1], ["HINCRBY", dk, `enq_land:${land}`, 1]);
+      if (e.n === "enquiry_submit") {
+        w.push(["HINCRBY", dk, "enq", 1]);
+        if (!converted) { converted = true; w.push(["HINCRBY", dk, "conv", 1], ["HINCRBY", dk, `enq_land:${land}`, 1], ["HSET", sk, "enq", 1]); } // conversion = first enquiry in a session
+      }
     }
   }
   w.push(["HSET", sk, "last", now, ...(lastPath ? ["pg", lastPath] : [])], ["HINCRBY", sk, "act", gap]);
@@ -392,8 +404,18 @@ export async function getVisitorRecord(kv: Kv, vid: string) {
     // Three deliberately separate sections — see DATA_SECTIONS in shared/intel.ts.
     observed: { ...shapeObserved(obs), sessionList: sids.map((sid, i) => shapeSession(sid, toObj(sessRows[i]))).filter((s) => s.start !== undefined), events },
     voluntary: prof.at ? { ...voluntaryRest, services: services ? services.split(",") : [], updatedAt: num(at) } : null,
-    estimates: null as null, // Stage 4 fills this in, derived from `events`; never stored as fact.
+    // Derived on every read from the event log (never stored). Behavioural estimate — see ESTIMATE_BASIS.
+    estimates: computeEstimates({
+      events: events as StoredEvent[],
+      logCap: LIMITS.EVENTS_PER_VISITOR,
+      voluntary: prof.at ? { role: prof.role, services: services ? services.split(",") : [], budget: prof.budget, start: prof.start, build: prof.build } : null,
+    }),
     crm: Object.keys(crm).length ? crm : null,
+    // Lead score: an internal sales estimate, also derived on read (see shared/intelLeads.ts).
+    lead: scoreLead({
+      events: events as StoredEvent[], sessions: num(obs.visits) ?? 0, status: (LEAD_STATUSES as readonly string[]).includes(crm.status) ? (crm.status as LeadStatus) : "none",
+      voluntary: prof.at && consent[0]?.p ? { role: prof.role, budget: prof.budget, start: prof.start, name: prof.name, email: prof.email, whatsapp: prof.whatsapp } : null,
+    }),
   };
 }
 

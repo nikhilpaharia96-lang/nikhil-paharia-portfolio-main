@@ -24,6 +24,7 @@ const BookingReturn = lazy(() => import("@/pages/BookingReturn"));
 const ServiceDetail = lazy(() => import("@/pages/ServiceDetail"));
 const Support = lazy(() => import("@/pages/Support"));
 const Guwahati = lazy(() => import("@/pages/Guwahati"));
+const Privacy = lazy(() => import("@/pages/Privacy"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 // Home-page sections that sit far below the first screen.
@@ -128,6 +129,7 @@ function App() {
                 <Route path="/" component={Portfolio} />
                 <Route path="/services/:slug" component={ServiceDetail} />
                 <Route path="/guwahati" component={Guwahati} />
+                <Route path="/privacy" component={Privacy} />
                 <Route path="/payment" component={Support} />
                 <Route path="/booking/return" component={BookingReturn} />
                 <Route path="/admin" component={Admin} />
