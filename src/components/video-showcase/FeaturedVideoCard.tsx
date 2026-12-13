@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import { Play, X, MapPin, ExternalLink } from "lucide-react";
-import bgVideo from "@/assets/videos/loading-bg-desktop.mp4";
+import bgVideo from "@/assets/videos/tea-dawn.mp4";
 import { featuredVideo, projects, reelProjects } from "@/constants/videoShowcase";
 import { parseVideoUrl } from "@/utils/videoEmbed";
 import { ease, tiltSpring } from "@/animations/videoShowcase.motion";
@@ -25,6 +25,8 @@ export default function FeaturedVideoCard() {
   const [playing, setPlaying] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -82,17 +84,24 @@ export default function FeaturedVideoCard() {
     ([x, y]) => `radial-gradient(480px circle at ${x} ${y}, rgba(29,111,235,0.25), transparent 70%)`,
   );
 
+  // The dawn loop plays on its own while the card is on screen (muted, looped), and
+  // pauses off-screen, in a hidden tab, while the real film plays, or for reduced motion.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const ambient = inView && !playing && !prefersReducedMotion;
+
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid) return;
-    if (active) {
-      vid.currentTime = 0;
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-      vid.currentTime = 0;
-    }
-  }, [active]);
+    if (ambient) vid.play().catch(() => {});
+    else vid.pause();
+  }, [ambient]);
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || playing) return;
@@ -163,10 +172,11 @@ export default function FeaturedVideoCard() {
                 muted
                 loop
                 playsInline
-                preload="none"
+                preload="metadata"
+                onCanPlay={() => setVideoReady(true)}
                 aria-hidden="true"
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 pointer-events-none ${
-                  active ? "opacity-100" : "opacity-0"
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 pointer-events-none ${
+                  videoReady && ambient ? "opacity-100" : "opacity-0"
                 }`}
               />
 
