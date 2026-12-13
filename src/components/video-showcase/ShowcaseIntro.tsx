@@ -84,7 +84,8 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
 
       <motion.p variants={item} className="mt-7 max-w-md text-base sm:text-[1.05rem] leading-relaxed text-slate-700">
         I edit videos for clients: reels, long-form and YouTube edits, and marketing videos made to
-        hold attention and bring results. When a project needs it, I shoot the footage myself too.
+        bring results. I also create cinematic films, travel videos, documentaries and commercial
+        edits, and when a project needs it, I shoot the footage myself too.
       </motion.p>
 
       <motion.div variants={item} className="mt-7 hidden sm:flex flex-wrap items-center gap-3">
