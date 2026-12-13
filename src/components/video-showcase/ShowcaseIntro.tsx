@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Play, Briefcase } from "lucide-react";
+import { Play, Briefcase, Clapperboard } from "lucide-react";
 import { showcaseStats } from "@/constants/videoShowcase";
 import { ease } from "@/animations/videoShowcase.motion";
 
@@ -25,20 +25,26 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
     >
       <motion.div
         variants={item}
-        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/70 backdrop-blur-xl border border-primary/25 shadow-[0_8px_24px_-12px_rgba(15,45,90,0.25)] mb-6"
+        className="mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full p-[1.5px] shadow-[0_14px_30px_-14px_rgba(29,111,235,0.55)]"
+        style={{ background: "linear-gradient(120deg, #1d6feb 0%, #6aa8ff 45%, #1d6feb 100%)" }}
       >
-        <span className="relative flex w-2 h-2" aria-hidden="true">
-          {!reduce && (
-            <motion.span
-              className="absolute inset-0 rounded-full bg-red-500"
-              animate={{ scale: [1, 2.6], opacity: [0.55, 0] }}
-              transition={{ duration: 1.9, repeat: Infinity, ease: "easeOut" }}
-            />
-          )}
-          <span className="relative w-2 h-2 rounded-full bg-red-500" />
-        </span>
-        <span className="text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase text-slate-700">
-          Video Editing &amp; Marketing Videos
+        <span className="inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full bg-white/95 py-1.5 pl-1.5 pr-4 backdrop-blur-xl">
+          <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#1d6feb] to-[#0b4fc2] text-white" aria-hidden="true">
+            <Clapperboard className="h-3.5 w-3.5" />
+            <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
+              {!reduce && (
+                <motion.span
+                  className="absolute inset-0 rounded-full bg-red-500"
+                  animate={{ scale: [1, 2.4], opacity: [0.6, 0] }}
+                  transition={{ duration: 1.9, repeat: Infinity, ease: "easeOut" }}
+                />
+              )}
+              <span className="relative h-2.5 w-2.5 rounded-full border border-white bg-red-500" />
+            </span>
+          </span>
+          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] text-[#0a0f1e]">Cinematography</span>
+          <span className="font-script text-base italic leading-none text-primary" aria-hidden="true">&amp;</span>
+          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] text-primary">Video Editing</span>
         </span>
       </motion.div>
 
