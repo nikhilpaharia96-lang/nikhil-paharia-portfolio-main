@@ -206,42 +206,42 @@ function FanDeckCard({ service, index, total }: { service: ServiceItem; index: n
    ──────────────────────────────────────────────────────────── */
 
 
-/* The ticket stub that tears out below a grid card on hover: price, Learn More, WhatsApp. */
-function TicketStub({ service, color }: { service: ServiceItem; color: CardColor }) {
+/* A paper receipt that prints out of a slot under a grid card on hover: price, Learn More, WhatsApp. */
+function TicketStub({ service }: { service: ServiceItem; color: CardColor }) {
   if (!service.price) return null;
-  const p = palette[color];
-  const light = color === "cream";
   return (
-    <div className={`svc-stub ${p.bg} ${p.text}`} data-tone={light ? "dark" : "light"}>
-      <span className="svc-stub__tear" aria-hidden="true" />
-      <div className="svc-stub__row">
-        <span className="svc-price" data-tone={light ? "dark" : "light"}>
-          <span className="svc-price__label">Starting From</span>
-          <span className="svc-price__amount">{service.price}</span>
-        </span>
-        <Link
-          href={`/services/${service.slug}`}
-          className="svc-book"
-          data-tone={color === "navy" ? "on-navy" : undefined}
-          aria-label={`Learn more about ${service.title}`}
-        >
-          Learn More
-          <span className="svc-book__arrow" aria-hidden="true">
-            <ArrowRight size={16} strokeWidth={2.6} />
-          </span>
-        </Link>
-        <a
-          href={waLink(`Hi Nikhil, I'm interested in ${service.title}. Can you share a quote?`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="svc-stub__wa"
-          aria-label={`Get a quote for ${service.title} on WhatsApp`}
-          title="Get a quote on WhatsApp"
-        >
-          <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
-        </a>
+    <>
+      <div className="svc-receipt">
+        <div className="svc-receipt__paper">
+          <span className="svc-receipt__label">Starting From</span>
+          <span className="svc-receipt__price">{service.price}</span>
+          <hr className="svc-receipt__rule" />
+          <div className="svc-receipt__row">
+            <Link
+              href={`/services/${service.slug}`}
+              className="svc-receipt__more"
+              aria-label={`Learn more about ${service.title}`}
+            >
+              Learn More
+              <span aria-hidden="true">
+                <ArrowRight size={16} strokeWidth={2.6} />
+              </span>
+            </Link>
+            <a
+              href={waLink(`Hi Nikhil, I'm interested in ${service.title}. Can you share a quote?`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="svc-receipt__wa"
+              aria-label={`Get a quote for ${service.title} on WhatsApp`}
+              title="Get a quote on WhatsApp"
+            >
+              <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
       </div>
-    </div>
+      <div className="svc-slot" aria-hidden="true" />
+    </>
   );
 }
 
