@@ -49,11 +49,11 @@ export default function VideoShowcase() {
   return (
     <section
       id="videos"
-      className="relative overflow-hidden section-wrap max-w-full pt-10 sm:pt-12 md:pt-14 lg:pt-16 pb-8 sm:pb-10"
+      className="relative overflow-hidden section-wrap max-w-full pt-6 sm:pt-8 md:pt-10 lg:pt-12 pb-6 sm:pb-8"
       aria-label="Video editing and marketing videos — my work"
     >
       <div className="container-tight relative z-10 max-w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-5">
             <ShowcaseIntro
               onWatchShowreel={() => {
@@ -68,7 +68,7 @@ export default function VideoShowcase() {
         </div>
 
         <motion.div
-          className="mt-10 sm:mt-12"
+          className="mt-6 sm:mt-8"
           variants={{ hidden: {}, show: {} }}
           initial="hidden"
           whileInView="show"

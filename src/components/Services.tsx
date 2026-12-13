@@ -112,7 +112,7 @@ export default function Services() {
   });
 
   return (
-    <section id="services" className="relative pt-16 pb-4 sm:pt-20 sm:pb-6 md:pt-28 md:pb-8 lg:pt-32 lg:pb-10">
+    <section id="services" className="relative pt-10 pb-4 sm:pt-12 sm:pb-6 md:pt-16 md:pb-8 lg:pt-20 lg:pb-10">
       <div className="absolute inset-0 bg-gradient-to-b from-blue-50/50 to-transparent -z-10" />
 
       <div className="container-tight relative z-10">
@@ -124,7 +124,7 @@ export default function Services() {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: false, margin: "-80px" }}
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center mb-20"
+          className="text-center mb-10 sm:mb-12 md:mb-14"
         >
           <motion.h2 style={{ scale, fontFamily: 'Futura, "Futura PT", "Jost", "Century Gothic", sans-serif', fontWeight: 700, letterSpacing: "-0.02em" }} className="section-title mb-4 inline-block">
             What I <span className="text-gradient">Offer</span>
