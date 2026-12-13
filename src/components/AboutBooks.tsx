@@ -1,3 +1,4 @@
+import SectionHeading from "@/components/SectionHeading";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
@@ -6,7 +7,6 @@ import { SiReact, SiNextdotjs, SiNodedotjs, SiMongodb, SiTailwindcss, SiTypescri
 import CountUp from "@/components/ui/CountUp";
 import { getLenis } from "@/lib/smoothScroll";
 import { PHONE_DISPLAY, PHONE_TEL, waLink } from "@/lib/contact";
-import cloud from "../assets/images/cloud2.895414a23f99e60c66ea.webp";
 import poster from "../assets/images/about-poster.webp";
 import portrait from "../assets/images/about-portrait.webp";
 import "./about-books.css";
@@ -487,12 +487,9 @@ export default function AboutBooks() {
 
   return (
     <section id="about" className="ab-section" aria-label="About — the story behind the work">
-      <img src={cloud} alt="" aria-hidden="true" loading="lazy" decoding="async" className="ab-cloud ab-cloud--1" />
-      <img src={cloud} alt="" aria-hidden="true" loading="lazy" decoding="async" className="ab-cloud ab-cloud--3" />
-      <img src={cloud} alt="" aria-hidden="true" loading="lazy" decoding="async" className="ab-cloud ab-cloud--2" />
 
       <div className="container-tight relative z-10">
-        <h2 className="sr-only">About me — the story behind the work</h2>
+        <SectionHeading lead="About" accent="Me" />
 
         <div
           ref={stageRef}

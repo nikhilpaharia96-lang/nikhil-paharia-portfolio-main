@@ -1,4 +1,4 @@
-import SkyBackdrop from "@/components/SkyBackdrop";
+import SectionHeading from "@/components/SectionHeading";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import ProjectsFolderCover from "./projects/ProjectsFolderCover";
@@ -835,72 +835,8 @@ export default function Projects() {
       id="projects"
       className="relative pt-10 sm:pt-14 md:pt-16 pb-12 md:pb-32 overflow-hidden"
     >
-      <SkyBackdrop />
-
       <div className="relative max-w-5xl mx-auto px-6 sm:px-8">
-        {/* ── Header ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-10 items-start mb-14">
-          <div>
-            <Reveal fromY={26} className="mb-5">
-              <div
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-black uppercase tracking-widest border-2"
-                style={{ borderColor: "#1d6feb", color: "#1d6feb", background: "#fff" }}
-              >
-                03 — Selected Work
-              </div>
-            </Reveal>
-
-            <Reveal fromX={100} fromY={30} delay={0.1} className="mb-4">
-            <h2 className="relative inline-block">
-              <span
-                className="absolute inset-0 -m-4 sm:-m-5 rounded-2xl"
-                style={{ background: "#0b0d12", transform: "rotate(-2deg)", boxShadow: "0 18px 38px -12px rgba(11,13,18,0.45)" }}
-              />
-              <span
-                className="relative inline-block text-7xl sm:text-8xl font-bold text-white px-2"
-                style={{ fontFamily: FONT_TITLE, transform: "rotate(-1.5deg)" }}
-              >
-                Projects
-                <Paperclip className="absolute -top-5 -left-8 text-slate-300 rotate-[-25deg]" size={30} strokeWidth={1.5} />
-                <svg viewBox="0 0 220 14" className="absolute -bottom-1 left-1 w-[85%]" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M2 8c40-8 140-8 216 2" stroke="#7fb2ff" strokeWidth="4" strokeLinecap="round" fill="none" />
-                </svg>
-              </span>
-            </h2>
-            </Reveal>
-
-            <Reveal fromY={26} delay={0.2} className="mt-3">
-              <p
-                className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-md"
-                style={{ fontFamily: FONT_NOTE }}
-              >
-                Every project represents a problem solved, late nights, continuous
-                learning, and real <Highlight>impact</Highlight>.
-              </p>
-            </Reveal>
-          </div>
-
-          {/* sticky note */}
-          <Reveal fromY={30} rotate={6} delay={0.25} className="hidden md:block justify-self-start lg:justify-self-end w-full max-w-[280px]">
-          <div
-            className="paper-note relative rounded-sm p-5"
-            style={{
-              background: "#FFF6D6",
-              boxShadow: "0 16px 34px -12px rgba(15,23,42,0.25)",
-              transform: "rotate(3deg)",
-            }}
-          >
-            <TapeStrip className="-top-3 left-8" rotate={-6} />
-            <p className="text-[11px] font-black uppercase tracking-widest text-blue-700 mb-2" style={{ fontFamily: FONT_NOTE }}>
-              A quick note
-            </p>
-            <p className="text-lg leading-snug text-slate-800" style={{ fontFamily: FONT_TITLE }}>
-              Worth a look. Every project below solved a real problem.
-            </p>
-            <SquigglyArrow className="absolute -bottom-8 -right-6 opacity-70" />
-          </div>
-          </Reveal>
-        </div>
+        <SectionHeading lead="My" accent="Projects" sub="Every project solved a real problem, with real impact for the client." />
 
         <div ref={swapRef} style={{ minHeight: lockH, transition: "min-height 0.6s ease" }}>
         <AnimatePresence mode="wait">
