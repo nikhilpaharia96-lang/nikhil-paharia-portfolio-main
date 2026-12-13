@@ -5,6 +5,7 @@ import {
   Heart,
 } from "lucide-react";
 import mistyValley from "@/assets/images/tea-garden-about.webp";
+import teaDawn from "@/assets/images/tea-dawn.webp";
 import cliffSunset from "@/assets/images/tea-sunset-person-wide.webp";
 import teaPortrait from "@/assets/images/tea-sunset-portrait.webp";
 import teaGarden from "@/assets/images/tea-garden-hero.webp";
@@ -39,7 +40,7 @@ export const featuredVideo: FeaturedVideo = {
   subtitle: "Beyond Clouds",
   category: "Travel Film",
   duration: "4:12",
-  image: mistyValley,
+  image: teaDawn,
   videoUrl: "https://youtu.be/-pc8cTYXnYs?si=hLxZ6exxzasbL1UH",
 };
 
