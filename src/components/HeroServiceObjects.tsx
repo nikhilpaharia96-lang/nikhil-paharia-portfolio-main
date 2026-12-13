@@ -30,12 +30,12 @@ interface ServiceObject {
 }
 
 const OBJECTS: ServiceObject[] = [
-  { slug: "website-development", title: "Website Development", blurb: "Fast sites that turn visitors into WhatsApp leads.", src: objWeb, x: 46, y: 15, w: 7.8, d: 0.9, tilt: -4, delay: 0, side: "left" },
-  { slug: "video-editing", title: "Video Editing", blurb: "Reels, ads and long-form edits that hold attention.", src: objVideo, x: 75, y: 10, w: 8.4, d: 1.3, tilt: 5, delay: -2.2, side: "left" },
-  { slug: "automation-ai-solutions", title: "Automation & AI", blurb: "Bots and workflows that answer and follow up for you.", src: objAi, x: 89, y: 75, w: 7.2, d: 0.7, tilt: -3, delay: -4.1, side: "left" },
-  { slug: "digital-marketing", title: "Digital Marketing", blurb: "Ads and funnels built to bring real enquiries.", src: objMarketing, x: 41, y: 70, w: 8, d: 1.5, tilt: 4, delay: -1.3, side: "right" },
-  { slug: "cinematography-video-production", title: "Cinematography", blurb: "Shoots for brands, events and product films.", src: objCamera, x: 1, y: 87, w: 7.6, d: 1.0, tilt: -5, delay: -3.4, side: "right" },
-  { slug: "e-commerce-solutions", title: "E-commerce", blurb: "Online stores with payments, ready to sell.", src: objEcommerce, x: 30, y: 83, w: 7, d: 1.1, tilt: 3, delay: -5, side: "right" },
+  { slug: "website-development", title: "Website Development", blurb: "Fast sites that turn visitors into WhatsApp leads.", src: objWeb, x: 46, y: 15, w: 9.8, d: 0.9, tilt: -4, delay: 0, side: "left" },
+  { slug: "video-editing", title: "Video Editing", blurb: "Reels, ads and long-form edits that hold attention.", src: objVideo, x: 75, y: 10, w: 10.5, d: 1.3, tilt: 5, delay: -2.2, side: "left" },
+  { slug: "automation-ai-solutions", title: "Automation & AI", blurb: "Bots and workflows that answer and follow up for you.", src: objAi, x: 90, y: 72, w: 8.0, d: 0.7, tilt: -3, delay: -4.1, side: "left" },
+  { slug: "digital-marketing", title: "Digital Marketing", blurb: "Ads and funnels built to bring real enquiries.", src: objMarketing, x: 45, y: 67, w: 9, d: 1.5, tilt: 4, delay: -1.3, side: "right" },
+  { slug: "cinematography-video-production", title: "Cinematography", blurb: "Shoots for brands, events and product films.", src: objCamera, x: 1, y: 87, w: 9.5, d: 1.0, tilt: -5, delay: -3.4, side: "right" },
+  { slug: "e-commerce-solutions", title: "E-commerce", blurb: "Online stores with payments, ready to sell.", src: objEcommerce, x: 33.5, y: 84, w: 8, d: 1.1, tilt: 3, delay: -5, side: "right" },
 ];
 
 export default function HeroServiceObjects() {
