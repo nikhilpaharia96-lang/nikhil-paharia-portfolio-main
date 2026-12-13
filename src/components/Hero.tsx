@@ -317,7 +317,7 @@ export default function Hero() {
 
       {/* ── MAIN CONTENT ── */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-6">
-        <div className="lg:hidden pt-[6.25rem] sm:pt-[6.75rem] pb-4 relative">
+        <div className="lg:hidden pt-[calc(env(safe-area-inset-top,0px)+6.25rem)] sm:pt-[calc(env(safe-area-inset-top,0px)+6.75rem)] pb-4 relative">
 
           {/* Bottom-left brush decoration — sits behind all content, tucked
               into the bottom-left corner of the mobile Hero section. */}
@@ -722,7 +722,7 @@ export default function Hero() {
             container is capped at max-w-7xl (1280px) — vw units would keep
             growing past that cap on wide monitors and overflow their box.
            ═══════════════════════════════════════════════════════════════ */}
-        <div className="hidden lg:grid grid-cols-12 gap-6 xl:gap-10 items-center min-h-screen py-16">
+        <div className="hidden lg:grid grid-cols-12 gap-6 xl:gap-10 items-center min-h-screen pt-28 pb-16">
 
           {/* Flight path — subtle dotted trail that carries the paper
               airplane's storytelling from the Assam/location line toward

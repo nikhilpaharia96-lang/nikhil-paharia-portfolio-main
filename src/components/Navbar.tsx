@@ -283,6 +283,9 @@ export default function Navbar() {
                     data-trigger={g.id}
                     aria-expanded={isOpen}
                     aria-controls={`menu-${g.id}`}
+                    onKeyDown={() => {
+                      pointerType.current = "keyboard";
+                    }}
                     onClick={() =>
                       setOpenGroup((o) => (pointerType.current === "mouse" ? g.id : o === g.id ? null : g.id))
                     }
@@ -302,14 +305,16 @@ export default function Navbar() {
 
                   <AnimatePresence>
                     {isOpen && (
+                      <div
+                        className={`absolute left-1/2 top-full pt-2.5 ${g.wide ? "-ml-[280px] w-[560px]" : "-ml-[160px] w-[320px]"}`}
+                      >
                       <motion.div
                         id={`menu-${g.id}`}
                         initial={reduce ? false : { opacity: 0, y: -6, scale: 0.985 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={reduce ? undefined : { opacity: 0, y: -4, transition: { duration: 0.1 } }}
                         transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
-                        style={{ transformOrigin: "top left" }}
-                        className={`absolute left-1/2 top-full -translate-x-1/2 pt-2.5 ${g.wide ? "w-[560px]" : "w-[320px]"}`}
+                        style={{ transformOrigin: "top center" }}
                       >
                         <div className="overflow-hidden rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.05),0_24px_48px_-16px_rgba(18,60,160,0.3)]">
                           <ul className={g.wide ? "grid grid-cols-2 gap-0.5" : "flex flex-col gap-0.5"}>
@@ -338,6 +343,7 @@ export default function Navbar() {
                           )}
                         </div>
                       </motion.div>
+                      </div>
                     )}
                   </AnimatePresence>
                 </li>
