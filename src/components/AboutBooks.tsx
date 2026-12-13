@@ -1,4 +1,3 @@
-import SectionHeading from "@/components/SectionHeading";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
@@ -489,7 +488,7 @@ export default function AboutBooks() {
     <section id="about" className="ab-section" aria-label="About — the story behind the work">
 
       <div className="container-tight relative z-10">
-        <SectionHeading lead="About" accent="Me" />
+        <h2 className="sr-only">About me — the story behind the work</h2>
 
         <div
           ref={stageRef}
