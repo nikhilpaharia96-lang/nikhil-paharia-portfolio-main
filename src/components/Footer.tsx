@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { SiInstagram } from "react-icons/si";
 import { Folder, Home, MapPin, Video } from "lucide-react";
+import FooterConsent from "@/components/FooterConsent";
 import { RiArrowUpLine, RiGithubFill, RiLinkedinFill, RiYoutubeFill } from "react-icons/ri";
 import footerBg from "../assets/images/footer-bg.webp";
 import heroMan from "../assets/images/footer-hero-man.webp";
@@ -271,6 +272,7 @@ export default function Footer() {
               Tell me what you need (optional)
             </button>
           </div>
+          <FooterConsent />
           <p className="inline-flex items-center gap-2 text-slate-600 text-[clamp(0.72rem,3.1vw,0.95rem)]">
             <MapPin className="w-[1.2em] h-[1.2em] shrink-0 text-slate-500" strokeWidth={1.6} aria-hidden="true" />
             Crafted in North East India, Assam, for the world.

@@ -1,13 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation } from "wouter";
-import { setConsent as setClarityConsent } from "@/lib/analytics";
-import { getIntelState, setIntelConsent, subscribeIntel } from "@/lib/intel";
-import { notifyVisit } from "@/lib/visitNotify";
+import { getIntelState, subscribeIntel } from "@/lib/intel";
+import { applyPrivacyChoice } from "@/lib/intel/applyChoice";
 import { isPrivatePath } from "@/lib/privatePath";
 
 /**
- * Privacy choices. Replaces the old Europe-only Clarity banner: one prompt for everyone, because the first-party
- * visitor analytics need an explicit opt-in worldwide (India's DPDP Act).
+ * Privacy choices PANEL. It never opens by itself — there is no pop-up and no bar. The first-time choice is an inline line in
+ * the footer (FooterConsent); this panel opens only when the visitor asks for the details ("Privacy choices" in the footer).
+ * First-party visitor analytics need an explicit opt-in worldwide (India's DPDP Act).
  *  - Nothing optional is pre-ticked. "Accept all" and "Reject optional" have equal prominence.
  *  - The choice is mirrored to the existing Microsoft Clarity consent (granted only if analytics is accepted), so Clarity's
  *    own consent gating is unchanged and a "no" now switches Clarity off as well.
@@ -41,10 +41,7 @@ export default function ConsentBanner() {
 
   const apply = async (c: { analytics: boolean; personalization: boolean; location: boolean }) => {
     setBusy(true);
-    const location = c.analytics && c.location;
-    setClarityConsent(c.analytics ? "granted" : "denied");
-    if (c.analytics) notifyVisit();
-    await setIntelConsent({ analytics: c.analytics, personalization: c.personalization, location, src: "banner" });
+    await applyPrivacyChoice(c);
     setBusy(false);
     setReopened(false);
     setCustom(false);
