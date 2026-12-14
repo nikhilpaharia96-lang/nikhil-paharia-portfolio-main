@@ -9,6 +9,9 @@ export interface QuotationPhase { phase: string; duration: string }
 export interface TermGroup { heading: string; points: string[] }
 export interface QuotationModule { name: string; details: string }
 
+export type TemplateId = "bookstore" | "restaurant" | "business";
+export const TEMPLATE_IDS: TemplateId[] = ["bookstore", "restaurant", "business"];
+
 export type QuotationStatus = "draft" | "sent" | "accepted" | "declined";
 export const STATUSES: QuotationStatus[] = ["draft", "sent", "accepted", "declined"];
 
@@ -34,6 +37,8 @@ export interface Quotation {
   /** Optional monthly (recurring) services, e.g. social media management. Not part of the one-time total or payment split. */
   recurring: QuotationItem[];
   status: QuotationStatus;
+  /** Which template this quotation started from; the shareable link stores only what differs from it. */
+  template: TemplateId;
 }
 
 export const OWNER = {
@@ -54,6 +59,7 @@ export function normalizeQuotation(raw: unknown): Quotation {
   const q = { ...(raw as Record<string, unknown>) } as unknown as Quotation & { terms?: string[] };
   if (!Array.isArray(q.recurring)) q.recurring = [];
   if (!STATUSES.includes(q.status)) q.status = "draft";
+  if (!TEMPLATE_IDS.includes(q.template)) q.template = "bookstore";
   if (!Array.isArray(q.termGroups)) q.termGroups = Array.isArray(q.terms) && q.terms.length ? [{ heading: "General", points: q.terms }] : [];
   delete q.terms;
   return q;
@@ -189,6 +195,6 @@ export function bookStorePreset(date: string, number: string): Quotation {
         "By signing below or paying the advance, the client accepts this quotation and its terms, which together form the agreement between the parties.",
       ] },
     ],
-    signed: true, recurring: [], status: "draft",
+    signed: true, recurring: [], status: "draft", template: "bookstore",
   };
 }

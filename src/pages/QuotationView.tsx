@@ -52,7 +52,7 @@ export default function QuotationView() {
     setBusy(true);
     try {
       const { buildQuotationPdf } = await import("@/lib/quotationPdf");
-      const bytes = await buildQuotationPdf(q);
+      const bytes = await buildQuotationPdf(q, "/signature.png", window.location.href);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" })); a.download = `${q.number}.pdf`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } finally { setBusy(false); }

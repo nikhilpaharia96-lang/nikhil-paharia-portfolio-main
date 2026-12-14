@@ -1,6 +1,6 @@
-import { bookStorePreset, type Quotation, type TermGroup } from "./quotation.js";
+import { bookStorePreset, type Quotation, type TemplateId, type TermGroup } from "./quotation.js";
 
-export type TemplateId = "bookstore" | "restaurant" | "business";
+export type { TemplateId };
 export const TEMPLATES: { id: TemplateId; label: string }[] = [
   { id: "bookstore", label: "Online book store (e-commerce)" },
   { id: "restaurant", label: "Restaurant / hotel website + marketing" },
@@ -15,7 +15,7 @@ const marketingTerms: TermGroup = { heading: "Digital marketing (monthly)", poin
 ] };
 
 export function fromTemplate(id: TemplateId, date: string, number: string): Quotation {
-  const base = bookStorePreset(date, number);
+  const base: Quotation = { ...bookStorePreset(date, number), template: id };
   if (id === "bookstore") return base;
   if (id === "restaurant") {
     return { ...base,

@@ -1,5 +1,6 @@
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import QRCode from "qrcode";
 import { INTER_REGULAR_BASE64, INTER_BOLD_BASE64 } from "../../api/_lib/pdfFonts";
 import { OWNER, addDaysISO, longDate, splitMilestones, sumItems, type Quotation } from "../../shared/quotation";
 
@@ -21,7 +22,8 @@ const WHITE = rgb(1, 1, 1);
 
 const W = 595.28, H = 841.89, M = 44, CW = W - M * 2, TOP = H - 66, BOTTOM = 48;
 
-export async function buildQuotationPdf(q: Quotation, signatureUrl = "/signature.png"): Promise<Uint8Array> {
+/** onlineUrl (optional): the client link; when given and short enough, a "scan to view online" QR code is printed top-right of page 1. */
+export async function buildQuotationPdf(q: Quotation, signatureUrl = "/signature.png", onlineUrl?: string): Promise<Uint8Array> {
   const total = sumItems(q.items);
   const pays = splitMilestones(total, q.milestones);
   const validUntil = addDaysISO(q.date, q.validDays);
@@ -104,9 +106,20 @@ export async function buildQuotationPdf(q: Quotation, signatureUrl = "/signature
 
   // ── page 1: title + details ──
   newPage();
+  const QR = 66;
+  let titleW = CW, qrFloor = Infinity;
+  if (onlineUrl && onlineUrl.length <= 1800) {
+    const m = QRCode.create(onlineUrl, { errorCorrectionLevel: "M" }).modules;
+    const cell = QR / (m.size + 4), x0 = W - M - QR, top = TOP;
+    page.drawRectangle({ x: x0, y: top - QR, width: QR, height: QR, color: WHITE, borderColor: LINE, borderWidth: 0.6 });
+    for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.get(r, c)) page.drawRectangle({ x: x0 + (c + 2) * cell, y: top - (r + 3) * cell, width: cell + 0.2, height: cell + 0.2, color: NAVY });
+    const cap = "Scan to view online";
+    page.drawText(cap, { x: x0 + (QR - reg.widthOfTextAtSize(cap, 6.5)) / 2, y: top - QR - 9, size: 6.5, font: reg, color: GREY });
+    titleW = CW - QR - 14; qrFloor = top - QR - 16;
+  }
   y -= 14; txt("Quotation", M, y - 8, 26, bold); y -= 32;
-  for (const l of wrap(q.title + (q.subtitle ? ` — ${q.subtitle}` : ""), reg, 11, CW)) { txt(l, M, y, 11, reg, BLUE); y -= 15; }
-  y -= 6;
+  for (const l of wrap(q.title + (q.subtitle ? ` — ${q.subtitle}` : ""), reg, 11, titleW)) { txt(l, M, y, 11, reg, BLUE); y -= 15; }
+  y = Math.min(y - 6, qrFloor);
 
   const client = [q.clientName, q.clientCompany].filter(Boolean).join(", ") || "Client / Business Name";
   const contact = [q.clientPhone && `+91 ${q.clientPhone}`, q.clientEmail].filter(Boolean).join("  |  ");

@@ -8,7 +8,7 @@ import {
 } from "../../../shared/quotation";
 import { formatINR } from "../../../shared/servicePricing";
 import { TEMPLATES, fromTemplate, type TemplateId } from "../../../shared/quotationTemplates";
-import { clientLink, encodeQuotation } from "../../../shared/quotationLink";
+import { clientLink, encodeQuotation, fitsInQr } from "../../../shared/quotationLink";
 
 /**
  * "Quotations" tab of the admin dashboard: build a client quotation (scope, pricing, payment split, timeline, terms),
@@ -34,6 +34,7 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
   const fresh = (h = history) => bookStorePreset(istToday(), nextQuotationNumber(istToday(), h.map((x) => x.number)));
   const [q, setQ] = useState<Quotation>(() => fresh());
   const [busy, setBusy] = useState(false);
+  const [share, setShare] = useState<{ url: string; qr: string | null } | null>(null);
   const set = <K extends keyof Quotation>(k: K, v: Quotation[K]) => setQ((x) => ({ ...x, [k]: v }));
   const upd = <T,>(k: keyof Quotation, i: number, patch: Partial<T>) => setQ((x) => ({ ...x, [k]: (x[k] as T[]).map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
   const del = (k: keyof Quotation, i: number) => setQ((x) => ({ ...x, [k]: (x[k] as unknown[]).filter((_, j) => j !== i) }));
@@ -52,7 +53,9 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
 
   const makeFile = async () => {
     const { buildQuotationPdf } = await import("@/lib/quotationPdf");
-    const bytes = await buildQuotationPdf(q);
+    let online: string | undefined;
+    try { online = clientLink(window.location.origin, await encodeQuotation(q)); } catch { online = undefined; }
+    const bytes = await buildQuotationPdf(q, "/signature.png", online);
     const name = `${q.number}${q.clientName ? `-${q.clientName.trim().replace(/[^A-Za-z0-9]+/g, "-")}` : ""}.pdf`;
     // Copy into a plain ArrayBuffer-backed array so it satisfies the strict BlobPart type.
     return new File([new Uint8Array(bytes)], name, { type: "application/pdf" });
@@ -70,15 +73,17 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
     } catch { toast.error("Couldn't build the PDF."); } finally { setBusy(false); }
   };
 
-  const copyLink = async () => {
+  const makeLink = async () => {
     if (!guard()) return;
     try {
-      const url = clientLink(window.location.origin, await encodeQuotation({ ...q, status: q.status === "draft" ? "sent" : q.status }));
-      await navigator.clipboard.writeText(url);
-      toast.success("Client link copied. Anyone with it can view this quotation.");
+      const next = q.status === "draft" ? { ...q, status: "sent" as const } : q;
+      const url = clientLink(window.location.origin, await encodeQuotation(next));
+      let qr: string | null = null;
+      if (fitsInQr(url)) { const QRCode = (await import("qrcode")).default; qr = await QRCode.toDataURL(url, { errorCorrectionLevel: "M", margin: 2, scale: 8 }); }
       if (q.status === "draft") set("status", "sent");
-      if (url.length > 6000) toast.message("The link is long; if WhatsApp shortens it badly, send the PDF instead.");
-    } catch { toast.error("Couldn't copy the link."); }
+      setShare({ url, qr });
+      try { await navigator.clipboard.writeText(url); toast.success("Link copied."); } catch { /* clipboard blocked: the link is shown below */ }
+    } catch { toast.error("Couldn't create the link."); }
   };
 
   const whatsapp = async () => {
@@ -86,7 +91,9 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
     setBusy(true);
     try {
       const file = await makeFile();
-      const text = `Hello${q.clientName ? ` ${q.clientName}` : ""}, please find the quotation ${q.number} for "${q.title}" (total ${formatINR(total(q))}). Feel free to reply here with any questions.`;
+      let shareUrl = "";
+      try { shareUrl = clientLink(window.location.origin, await encodeQuotation(q)); } catch { shareUrl = ""; }
+      const text = `Hello${q.clientName ? ` ${q.clientName}` : ""}, please find the quotation ${q.number} for "${q.title}" (total ${formatINR(total(q))}).${shareUrl ? ` View it online: ${shareUrl}` : ""} Feel free to reply here with any questions.`;
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); }
       else {
         const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
@@ -241,10 +248,24 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Download PDF
           </button>
           <button disabled={busy} onClick={whatsapp} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-60"><SiWhatsapp className="h-4 w-4" />WhatsApp</button>
-          <button onClick={copyLink} className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700"><Link2 className="h-4 w-4" />Client link</button>
+          <button onClick={makeLink} className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700"><Link2 className="h-4 w-4" />Client link</button>
           <button onClick={save} className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700"><Save className="h-4 w-4" />Save</button>
         </div>
       </div>
+
+      {share && (
+        <section className={`${card} text-center`}>
+          <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Client link &amp; QR</h3>
+          <p className="mb-3 text-sm text-slate-600">The client scans this QR (or opens the link) and sees the quotation online. No paper needed.</p>
+          {share.qr ? <img src={share.qr} alt="QR code that opens the quotation online" className="mx-auto h-56 w-56 rounded-2xl border border-slate-200 bg-white p-2" /> : <p className="mb-3 text-sm font-medium text-amber-700">This quotation is too long for a scannable QR. Send the link instead.</p>}
+          <input readOnly value={share.url} onFocus={(e) => e.currentTarget.select()} className={`${small} mt-3 text-xs`} aria-label="Client link" />
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <button onClick={() => { void navigator.clipboard?.writeText(share.url); toast.success("Link copied."); }} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700">Copy link</button>
+            {share.qr && <a href={share.qr} download={`${q.number}-qr.png`} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700">Download QR</a>}
+            <a href={`https://wa.me/${q.clientPhone ? `91${q.clientPhone}` : ""}?text=${encodeURIComponent(`Hello${q.clientName ? ` ${q.clientName}` : ""}, here is your quotation ${q.number}: ${share.url}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white">Send on WhatsApp</a>
+          </div>
+        </section>
+      )}
 
       {history.length > 0 && (
         <section className={card}>
