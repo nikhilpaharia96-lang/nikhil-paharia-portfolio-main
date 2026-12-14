@@ -46,6 +46,8 @@ export const OWNER = {
   role: "Full-Stack Web Developer",
   place: "Guwahati, Assam, India",
   whatsapp: "+91 93957 22454",
+  /** Default UPI ID printed as the scan-to-pay QR on invoices (can be changed per invoice). */
+  upi: "9395722454@nyes",
   site: "www.nikhilpaharia.online",
 } as const;
 

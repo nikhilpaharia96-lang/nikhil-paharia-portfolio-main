@@ -144,7 +144,8 @@ export function newDoc(type: DocType, date: string, existing: string[] = []): Do
   switch (type) {
     case "invoice":
       d.items = [{ item: "Advance – Online Book Store website (30%)", amount: 1800 }];
-      d.paymentDetails = "UPI ID / bank account details: ____________________";
+      d.upi = OWNER.upi;
+      d.paymentDetails = `UPI ID: ${OWNER.upi} (${OWNER.name})`;
       d.notes = "Thank you for your business."; break;
     case "receipt":
       d.towards = "Advance payment (30%) – Online Book Store website"; d.amount = 1800; d.totalProject = 6000; d.previouslyPaid = 0; break;

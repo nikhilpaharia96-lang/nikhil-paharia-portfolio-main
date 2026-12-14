@@ -70,7 +70,8 @@ test("applyQuotation copies client, money and milestone into invoice/receipt/agr
 test("invoice prints a UPI QR only for a valid UPI id and an unpaid balance", () => {
   const d = newDoc("invoice", "2026-12-08"); d.clientName = "X";
   const has = () => toSpec(d).blocks.some((b) => b.t === "qr");
-  assert.equal(has(), false);
+  assert.equal(d.upi, "9395722454@nyes"); assert.equal(has(), true); // default UPI is Nikhil's
+  d.upi = ""; assert.equal(has(), false);
   d.upi = "nikhil@okhdfc"; assert.equal(has(), true);
   d.upi = "bad id"; assert.match(validateDoc(d).join(" "), /UPI/); assert.equal(has(), false);
   d.upi = "nikhil@okhdfc"; d.paid = 1800; assert.equal(has(), false); // nothing left to pay
