@@ -139,6 +139,13 @@ export async function buildQuotationPdf(q: Quotation, signatureUrl = "/signature
   heading("2. Commercials");
   table([{ w: 150, boldCol: true }, { w: CW - 150 - 90 }, { w: 90, right: true }],
     [["Item", "Basis", "Amount"], ...q.items.map((i) => [i.item, i.basis, rs(Math.round(i.amount))]), ["Total project cost", "One-time, fixed for the scope in Section 1", rs(total)]], { totalRow: true });
+  if (q.recurring.length) {
+    const monthly = sumItems(q.recurring);
+    y -= 4; para("Monthly services (billed every month, separate from the one-time cost above)", 9, BLUE);
+    y -= 2;
+    table([{ w: 150, boldCol: true }, { w: CW - 150 - 90 }, { w: 90, right: true }],
+      [["Service", "Included", "Per month"], ...q.recurring.map((i) => [i.item, i.basis, rs(Math.round(i.amount))]), ["Monthly total", `First month: ${rs(total + monthly)} (one-time ${rs(total)} + monthly ${rs(monthly)}), then ${rs(monthly)}/month`, rs(monthly)]], { totalRow: true });
+  }
   if (q.commercialNote.trim()) { y -= 6; para(q.commercialNote, 8.5, GREY); }
 
   // ── 3 Payment schedule ──

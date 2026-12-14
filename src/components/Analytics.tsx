@@ -5,6 +5,7 @@ import { notifyVisit } from "@/lib/visitNotify";
 import { initIntel } from "@/lib/intel";
 import ConsentBanner from "@/components/ConsentBanner";
 import ProfileQuestionnaire from "@/components/ProfileQuestionnaire";
+import { isPrivatePath } from "@/lib/privatePath";
 
 /* ── Click classification ─────────────────────────────────────────────────────
  * One delegated listener (capture + passive) instead of per-component handlers:
@@ -102,14 +103,14 @@ export default function Analytics() {
 
   // Page views (SPA route changes). Clarity also records URL changes natively; this adds a named event + tag.
   useEffect(() => {
-    if (path.startsWith("/admin")) return; // keep the private dashboard out of analytics
+    if (isPrivatePath(path)) return; // keep the private dashboard out of analytics
     track("page_view", { page_path: path });
     firedDepths.current = new Set();
   }, [path]);
 
   // Scroll depth: rAF-throttled passive listener, each milestone fires once per page view.
   useEffect(() => {
-    if (!trackingEligible() || path.startsWith("/admin")) return;
+    if (!trackingEligible() || isPrivatePath(path)) return;
     let raf = 0;
     const measure = () => {
       raf = 0;

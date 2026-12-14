@@ -6,7 +6,9 @@ export type Block =
   /** cols[].w are fractions that sum to 1. The last row is drawn as a coloured total row when `total` is set. */
   | { t: "table"; cols: { w: number; right?: boolean; bold?: boolean }[]; rows: string[][]; total?: boolean }
   /** Numbered sub-sections. prefix "4." gives 4.1, 4.2 …; prefix "" gives 1., 2. … */
-  | { t: "groups"; groups: { heading: string; points: string[] }[]; prefix: string };
+  | { t: "groups"; groups: { heading: string; points: string[] }[]; prefix: string; /** draw an answer line under each point (questionnaires) */ lines?: boolean }
+  /** A QR code with a caption beside it (UPI pay-now on invoices). */
+  | { t: "qr"; value: string; caption: string };
 
 export interface DocSpec {
   kind: string;                         // small label above the title, e.g. "TAX INVOICE"

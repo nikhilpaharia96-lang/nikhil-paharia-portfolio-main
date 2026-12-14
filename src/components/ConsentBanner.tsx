@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { setConsent as setClarityConsent } from "@/lib/analytics";
 import { getIntelState, setIntelConsent, subscribeIntel } from "@/lib/intel";
 import { notifyVisit } from "@/lib/visitNotify";
+import { isPrivatePath } from "@/lib/privatePath";
 
 /**
  * Privacy choices. Replaces the old Europe-only Clarity banner: one prompt for everyone, because the first-party
@@ -35,7 +36,7 @@ export default function ConsentBanner() {
   }, []);
 
   // No automatic pop-up on first visit: it only opens when the visitor asks for it (footer "Privacy choices").
-  const visible = state.eligible && !path.startsWith("/admin") && reopened;
+  const visible = state.eligible && !isPrivatePath(path) && reopened;
   if (!visible) return null;
 
   const apply = async (c: { analytics: boolean; personalization: boolean; location: boolean }) => {

@@ -1,9 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { SiWhatsapp } from "react-icons/si";
-import { Download, FilePlus2, Loader2, LogOut, Plus, Save, Trash2 } from "lucide-react";
+import { Bell, Download, FilePlus2, Loader2, LogOut, Plus, Save, Trash2 } from "lucide-react";
 import { istToday } from "../../../shared/booking";
-import { DOC_LABEL, applyQuotation, invoiceTotals, isPolicy, newDoc, rs, splitMilestonesSafe, toSpec, validateDoc, type Doc, type DocType } from "../../../shared/documents";
+import { DOC_LABEL, applyQuotation, invoiceTotals, isPolicy, newDoc, reminderText, rs, splitMilestonesSafe, summarize, toSpec, validateDoc, type Doc, type DocLine, type DocType } from "../../../shared/documents";
 import { normalizeQuotation, type Quotation } from "../../../shared/quotation";
 
 /**
@@ -28,6 +28,39 @@ function Field({ label, children, className = "" }: { label: string; children: R
 }
 const Rm = ({ onClick, label }: { onClick: () => void; label: string }) => <button aria-label={label} onClick={onClick} className="shrink-0 rounded-lg p-2 text-rose-500"><Trash2 className="h-4 w-4" /></button>;
 const Add = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => <button onClick={onClick} className="inline-flex items-center gap-1 text-sm font-bold text-primary"><Plus className="h-4 w-4" />{children}</button>;
+
+function ItemsEditor({ items, onChange, amountLabel = "₹" }: { items: DocLine[]; onChange: (v: DocLine[]) => void; amountLabel?: string }) {
+  return (
+    <>
+      {items.map((r, i) => (
+        <div key={i} className="mb-2 grid grid-cols-[1fr_110px_auto] gap-2">
+          <input className={small} placeholder="Description" value={r.item} maxLength={140} onChange={(e) => onChange(items.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} />
+          <input className={small} inputMode="numeric" placeholder={amountLabel} value={r.amount || ""} onChange={(e) => onChange(items.map((x, j) => (j === i ? { ...x, amount: Number(e.target.value.replace(/\D/g, "")) || 0 } : x)))} />
+          <Rm label="Remove row" onClick={() => onChange(items.filter((_, j) => j !== i))} />
+        </div>
+      ))}
+      <Add onClick={() => onChange([...items, { item: "", amount: 0 }])}>Add row</Add>
+    </>
+  );
+}
+
+function Summary({ docs, quotes }: { docs: Doc[]; quotes: Quotation[] }) {
+  const s = summarize(quotes, docs);
+  const tile = (k: string, v: string, hint?: string) => <div className="rounded-2xl bg-white/70 p-3"><p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{k}</p><p className="text-lg font-black text-slate-900">{v}</p>{hint && <p className="text-[11px] text-slate-500">{hint}</p>}</div>;
+  return (
+    <section className={card}>
+      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Overview (saved in this browser)</h3>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {tile("Quotations", String(s.quotes.total), `${s.quotes.sent} sent · ${s.quotes.accepted} accepted · ${s.quotes.declined} declined`)}
+        {tile("Open value", rs(s.quotes.openValue), "sent, awaiting reply")}
+        {tile("Won value", rs(s.quotes.wonValue), "accepted quotations")}
+        {tile("Invoiced", rs(s.invoiced))}
+        {tile("Received", rs(s.received), "from saved receipts")}
+        {tile("Pending (approx.)", rs(s.pending), "invoiced minus received")}
+      </div>
+    </section>
+  );
+}
 
 export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
   const [history, setHistory] = useState<Doc[]>(loadDocs);
@@ -75,11 +108,13 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
         </div>
       </div>
 
+      <Summary docs={history} quotes={quotes} />
+
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Document type">
         {TYPES.map((t) => <button key={t} role="tab" aria-selected={T === t} onClick={() => switchType(t)} className={`rounded-full px-4 py-2 text-sm font-bold ${T === t ? "bg-primary text-white" : "border border-slate-200 bg-white text-slate-700"}`}>{DOC_LABEL[t]}</button>)}
       </div>
 
-      {!policy && quotes.length > 0 && T !== "nda" && (
+      {!policy && quotes.length > 0 && T !== "nda" && T !== "brief" && (
         <section className={card}>
           <Field label="Fill from a saved quotation">
             <select className={input} defaultValue="" onChange={(e) => { const q = quotes.find((x) => x.number === e.target.value); if (q) { setD((x) => applyQuotation(x, q)); toast.success(`Filled from ${q.number}`); } }}>
@@ -120,14 +155,7 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
       {T === "invoice" && (() => { const t = invoiceTotals(d); return (
         <section className={card}>
           <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Invoice items</h3>
-          {d.items.map((r, i) => (
-            <div key={i} className="mb-2 grid grid-cols-[1fr_110px_auto] gap-2">
-              <input className={small} placeholder="Description" value={r.item} maxLength={140} onChange={(e) => set("items", d.items.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} />
-              <input className={small} inputMode="numeric" placeholder="₹" value={r.amount || ""} onChange={(e) => set("items", d.items.map((x, j) => (j === i ? { ...x, amount: Number(e.target.value.replace(/\D/g, "")) || 0 } : x)))} />
-              <Rm label="Remove row" onClick={() => set("items", d.items.filter((_, j) => j !== i))} />
-            </div>
-          ))}
-          <Add onClick={() => set("items", [...d.items, { item: "", amount: 0 }])}>Add row</Add>
+          <ItemsEditor items={d.items} onChange={(v) => set("items", v)} />
           <div className="mt-3 grid gap-3 sm:grid-cols-4">
             <Field label="Tax %"><input className={input} inputMode="decimal" value={d.taxPercent} onChange={(e) => set("taxPercent", Math.min(100, Number(e.target.value.replace(/[^\d.]/g, "")) || 0))} /></Field>
             <Field label="Tax name"><input className={input} value={d.taxLabel} maxLength={12} onChange={(e) => set("taxLabel", e.target.value)} /></Field>
@@ -136,8 +164,42 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
           </div>
           <p className="mt-3 text-right text-sm text-slate-600">Total {rs(t.total)} · <b className="text-slate-900">Balance due {rs(t.balance)}</b></p>
           <Field label="Payment details (UPI ID / bank account)" className="mt-3"><textarea className={input} rows={2} value={d.paymentDetails} maxLength={400} onChange={(e) => set("paymentDetails", e.target.value)} /></Field>
+          <Field label="UPI ID (prints a scan-to-pay QR)" className="mt-3"><input className={input} value={d.upi} maxLength={60} placeholder="name@bank" onChange={(e) => set("upi", e.target.value.trim())} /></Field>
           <Field label="Note" className="mt-3"><input className={input} value={d.notes} maxLength={200} onChange={(e) => set("notes", e.target.value)} /></Field>
+          <button onClick={() => { if (!d.clientName && !d.clientCompany) { toast.error("Add the client's name first."); return; } window.open(`https://wa.me/${d.clientPhone ? `91${d.clientPhone}` : ""}?text=${encodeURIComponent(reminderText(d, istToday()))}`, "_blank", "noopener"); }} className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700"><Bell className="h-4 w-4" />Send payment reminder on WhatsApp</button>
         </section>); })()}
+
+      {(T === "proposal" || T === "change") && (
+        <section className={card}>
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">{T === "proposal" ? "Investment" : "Extra cost"}</h3>
+          <ItemsEditor items={d.items} onChange={(v) => set("items", v)} />
+          {T === "change" && (
+            <div className="mt-3 grid gap-3">
+              <Field label="Requested change"><textarea className={input} rows={3} value={d.notes} maxLength={800} onChange={(e) => set("notes", e.target.value)} /></Field>
+              <Field label="Timeline impact"><input className={input} value={d.deliveryTime} maxLength={60} onChange={(e) => set("deliveryTime", e.target.value)} /></Field>
+            </div>
+          )}
+        </section>
+      )}
+
+      {T === "amc" && (
+        <section className={card}>
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Maintenance plan</h3>
+          <div className="mb-3 grid gap-3 sm:grid-cols-3">
+            <Field label="Monthly fee ₹"><input className={input} inputMode="numeric" value={d.fee || ""} onChange={(e) => set("fee", Number(e.target.value.replace(/\D/g, "")) || 0)} /></Field>
+            <Field label="Months"><input className={input} inputMode="numeric" value={d.months} onChange={(e) => set("months", Number(e.target.value.replace(/\D/g, "")) || 0)} /></Field>
+            <Field label="Start date"><input className={input} type="date" value={d.startDate} onChange={(e) => set("startDate", e.target.value)} /></Field>
+          </div>
+          <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Services included</h4>
+          {d.deliverables.map((t, i) => (
+            <div key={i} className="mb-2 grid grid-cols-[1fr_auto] gap-2">
+              <input className={small} value={t} maxLength={200} onChange={(e) => set("deliverables", d.deliverables.map((x, j) => (j === i ? e.target.value : x)))} />
+              <Rm label="Remove" onClick={() => set("deliverables", d.deliverables.filter((_, j) => j !== i))} />
+            </div>
+          ))}
+          <Add onClick={() => set("deliverables", [...d.deliverables, ""])}>Add</Add>
+        </section>
+      )}
 
       {T === "receipt" && (
         <section className={card}>
@@ -208,9 +270,9 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
         </section>
       )}
 
-      {(T === "agreement" || T === "nda" || policy) && (
+      {(T === "agreement" || T === "nda" || T === "proposal" || T === "brief" || T === "amc" || policy) && (
         <section className={card}>
-          <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{policy ? "Policy sections" : "Clauses"}</h3>
+          <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{policy ? "Page sections" : T === "brief" ? "Questions (each point = one question)" : T === "proposal" ? "Proposal sections" : "Clauses"}</h3>
           <p className="mb-3 text-xs text-slate-500">Tokens like {"{{business}}"}, {"{{email}}"}, {"{{years}}"} are filled in automatically. These are standard templates — have a lawyer review them once.</p>
           {d.groups.map((g, gi) => (
             <div key={gi} className="mb-4 rounded-2xl border border-slate-200 bg-white/60 p-3">

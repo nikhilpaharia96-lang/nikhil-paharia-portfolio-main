@@ -18,6 +18,7 @@ import { captureAttribution } from "@/lib/attribution";
 // Everything that is not needed for the first screen is loaded on demand, so the landing page
 // downloads less JavaScript before it becomes interactive.
 // Routes other than the home page:
+const QuotationView = lazy(() => import("@/pages/QuotationView")); // private client quotation link (/q#…), kept out of analytics
 const Admin = lazy(() => import("@/pages/Admin")); // private dashboard — adds nothing to the public bundle
 const BookingReturn = lazy(() => import("@/pages/BookingReturn"));
 const ServiceDetail = lazy(() => import("@/pages/ServiceDetail"));
@@ -130,6 +131,7 @@ function App() {
                 <Route path="/payment" component={Support} />
                 <Route path="/booking/return" component={BookingReturn} />
                 <Route path="/admin" component={Admin} />
+                <Route path="/q" component={QuotationView} />
                 <Route component={NotFound} />
               </Switch>
             </Suspense>

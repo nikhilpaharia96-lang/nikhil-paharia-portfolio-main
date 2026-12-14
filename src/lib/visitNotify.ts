@@ -1,4 +1,5 @@
 import { consentRequired, getStoredConsent, trackingEligible, whenIdle } from "@/lib/analytics";
+import { isPrivatePath } from "./privatePath";
 
 /**
  * Sends ONE anonymous "new visitor" ping per browser session to /api/visit, which emails the site owner.
@@ -25,7 +26,7 @@ function safeStorage(kind: "local" | "session"): Storage | null {
 export function notifyVisit(): void {
   if (!trackingEligible() || import.meta.env.VITE_VISIT_NOTIFY_ENABLED === "false") return;
   if (navigator.webdriver) return;
-  if (window.location.pathname.startsWith("/admin")) return; // the private dashboard is never a "visit"
+  if (isPrivatePath(window.location.pathname)) return; // the private dashboard is never a "visit"
   if (consentRequired() && getStoredConsent() !== "granted") return;
 
   const local = safeStorage("local");

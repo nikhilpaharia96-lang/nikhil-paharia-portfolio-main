@@ -1,5 +1,6 @@
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import QRCode from "qrcode";
 import { INTER_REGULAR_BASE64, INTER_BOLD_BASE64 } from "../../api/_lib/pdfFonts";
 import { OWNER } from "../../shared/quotation";
 import type { DocSpec } from "../../shared/docSpec";
@@ -109,8 +110,20 @@ export async function buildDocPdf(spec: DocSpec, signatureUrl = "/signature.png"
       b.groups.forEach((g, gi) => {
         ensure(64); y -= gi === 0 ? 4 : 5;
         txt(`${b.prefix ? `${b.prefix}${gi + 1}` : `${gi + 1}.`}  ${g.heading}`, M, y, 9.5, bold, BLUE); y -= 14;
-        g.points.forEach((p) => bullet(p));
+        g.points.forEach((p) => {
+          bullet(p);
+          if (b.lines) { ensure(22); y -= 8; page.drawLine({ start: { x: M + 14, y }, end: { x: W - M, y }, thickness: 0.5, color: LINE }); y -= 8; }
+        });
       });
+    }
+    else if (b.t === "qr") {
+      const qr = QRCode.create(b.value, { errorCorrectionLevel: "M" }).modules;
+      const n = qr.size, box = 104, cell = box / (n + 4);
+      ensure(box + 16); y -= 4;
+      page.drawRectangle({ x: M, y: y - box, width: box, height: box, color: WHITE, borderColor: LINE, borderWidth: 0.6 });
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.get(r, c)) page.drawRectangle({ x: M + (c + 2) * cell, y: y - (r + 3) * cell, width: cell + 0.2, height: cell + 0.2, color: NAVY });
+      b.caption.split("\n").forEach((l, i) => txt(l, M + box + 14, y - 30 - i * 14, 9, i === 0 ? bold : reg, i === 0 ? NAVY : GREY));
+      y -= box + 8;
     }
   }
 

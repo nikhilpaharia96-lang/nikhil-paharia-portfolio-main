@@ -1,12 +1,14 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { SiWhatsapp } from "react-icons/si";
-import { Download, FilePlus2, Loader2, LogOut, Plus, Save, Trash2 } from "lucide-react";
+import { Download, FilePlus2, Link2, Loader2, LogOut, Plus, Save, Trash2 } from "lucide-react";
 import { istToday } from "../../../shared/booking";
 import {
-  MAX_GROUPS, MAX_ITEMS, bookStorePreset, nextQuotationNumber, normalizeQuotation, percentTotal, splitMilestones, sumItems, validateQuotation, type Quotation,
+  MAX_GROUPS, MAX_ITEMS, STATUSES, bookStorePreset, nextQuotationNumber, normalizeQuotation, percentTotal, splitMilestones, sumItems, validateQuotation, type Quotation,
 } from "../../../shared/quotation";
 import { formatINR } from "../../../shared/servicePricing";
+import { TEMPLATES, fromTemplate, type TemplateId } from "../../../shared/quotationTemplates";
+import { clientLink, encodeQuotation } from "../../../shared/quotationLink";
 
 /**
  * "Quotations" tab of the admin dashboard: build a client quotation (scope, pricing, payment split, timeline, terms),
@@ -68,6 +70,17 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
     } catch { toast.error("Couldn't build the PDF."); } finally { setBusy(false); }
   };
 
+  const copyLink = async () => {
+    if (!guard()) return;
+    try {
+      const url = clientLink(window.location.origin, await encodeQuotation({ ...q, status: q.status === "draft" ? "sent" : q.status }));
+      await navigator.clipboard.writeText(url);
+      toast.success("Client link copied. Anyone with it can view this quotation.");
+      if (q.status === "draft") set("status", "sent");
+      if (url.length > 6000) toast.message("The link is long; if WhatsApp shortens it badly, send the PDF instead.");
+    } catch { toast.error("Couldn't copy the link."); }
+  };
+
   const whatsapp = async () => {
     if (!guard()) return;
     setBusy(true);
@@ -96,6 +109,22 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
           <button onClick={onLogout} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700"><LogOut className="h-4 w-4" />Log out</button>
         </div>
       </div>
+
+      <section className={card}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Start from a template">
+            <select className={input} defaultValue="" onChange={(e) => { const id = e.target.value as TemplateId; if (!id) return; const keep = { clientName: q.clientName, clientCompany: q.clientCompany, clientPhone: q.clientPhone, clientEmail: q.clientEmail }; setQ({ ...fromTemplate(id, q.date, q.number), ...keep }); e.target.value = ""; toast.success("Template loaded — client details kept"); }}>
+              <option value="">Choose a template…</option>
+              {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Status">
+            <select className={input} value={q.status} onChange={(e) => set("status", e.target.value as Quotation["status"])}>
+              {STATUSES.map((st) => <option key={st} value={st}>{st[0].toUpperCase() + st.slice(1)}</option>)}
+            </select>
+          </Field>
+        </div>
+      </section>
 
       <section className={card}>
         <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Client &amp; project</h3>
@@ -139,6 +168,16 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
         ))}
         {q.items.length < MAX_ITEMS && <button onClick={() => add("items", { item: "", basis: "", amount: 0 })} className="inline-flex items-center gap-1 text-sm font-bold text-primary"><Plus className="h-4 w-4" />Add row</button>}
         <p className="mt-3 text-right text-lg font-black text-slate-900">Total {formatINR(total(q))}</p>
+        <h4 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-slate-500">Monthly services (optional)</h4>
+        {q.recurring.map((r, i) => (
+          <div key={i} className="mb-2 grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[200px_1fr_110px_auto]">
+            <input className={small} placeholder="Service" value={r.item} maxLength={80} onChange={(e) => upd("recurring", i, { item: e.target.value })} />
+            <input className={`${small} col-span-2 sm:col-span-1 order-last sm:order-none`} placeholder="Included" value={r.basis} maxLength={120} onChange={(e) => upd("recurring", i, { basis: e.target.value })} />
+            <input className={small} inputMode="numeric" placeholder="₹ / month" value={r.amount || ""} onChange={(e) => upd("recurring", i, { amount: Number(e.target.value.replace(/\D/g, "")) || 0 })} />
+            <button aria-label="Remove monthly row" onClick={() => del("recurring", i)} className="rounded-lg p-2 text-rose-500"><Trash2 className="h-4 w-4" /></button>
+          </div>
+        ))}
+        <button onClick={() => add("recurring", { item: "", basis: "", amount: 0 })} className="inline-flex items-center gap-1 text-sm font-bold text-primary"><Plus className="h-4 w-4" />Add monthly service</button>
         <textarea className={`${input} mt-2`} rows={2} value={q.commercialNote} maxLength={400} onChange={(e) => set("commercialNote", e.target.value)} />
       </section>
 
@@ -202,6 +241,7 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Download PDF
           </button>
           <button disabled={busy} onClick={whatsapp} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-60"><SiWhatsapp className="h-4 w-4" />WhatsApp</button>
+          <button onClick={copyLink} className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700"><Link2 className="h-4 w-4" />Client link</button>
           <button onClick={save} className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700"><Save className="h-4 w-4" />Save</button>
         </div>
       </div>
@@ -214,7 +254,7 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
               <li key={h.number} className="flex items-center justify-between gap-3 py-2.5">
                 <button className="min-w-0 text-left" onClick={() => { setQ(h); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
                   <span className="block truncate text-sm font-bold text-slate-900">{h.number} · {h.clientName || "No client name"}</span>
-                  <span className="block truncate text-xs text-slate-500">{h.title} · {formatINR(total(h))} · {h.date}</span>
+                  <span className="block truncate text-xs text-slate-500">{h.status} · {h.title} · {formatINR(total(h))} · {h.date}</span>
                 </button>
                 <button aria-label={`Delete ${h.number}`} onClick={() => remove(h.number)} className="shrink-0 rounded-lg p-2 text-rose-500"><Trash2 className="h-4 w-4" /></button>
               </li>

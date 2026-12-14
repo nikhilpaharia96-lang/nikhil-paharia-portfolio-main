@@ -14,6 +14,7 @@
  *    strings, no user-agent string, no IP address. Collection is also impossible on /admin pages.
  */
 import { INTEL_POLICY_VERSION, MAX_BATCH, normalizePath, sanitizeCtx, type EventName } from "../../../shared/intel.js";
+import { isPrivatePath } from "../privatePath";
 
 export const KEYS = { consent: "np-intel-consent", vid: "np-intel-vid", pending: "np-intel-pending", session: "np-intel-sess" } as const;
 
@@ -202,7 +203,7 @@ export function createTracker(d: Deps) {
   const onceReset = () => once.clear();
 
   function enqueue(e: { n: EventName; p: string; k?: string; v?: number }) {
-    if (e.p.startsWith("/admin")) return;
+    if (isPrivatePath(e.p)) return;
     queue.push({ id: d.randomHex(8), n: e.n, p: normalizePath(e.p), ...(e.k ? { k: e.k } : {}), ...(e.v !== undefined ? { v: e.v } : {}), tries: 0 });
     if (queue.length > TIMING.MAX_QUEUE) queue.shift();
     if (queue.length >= MAX_BATCH) void flush();
@@ -214,7 +215,7 @@ export function createTracker(d: Deps) {
   }
   function pushHeartbeat() {
     const path = d.path();
-    if (path.startsWith("/admin")) return;
+    if (isPrivatePath(path)) return;
     ensureSession(true);
     queue = queue.filter((e) => e.n !== "heartbeat"); // coalesce: at most one pending heartbeat
     queue.push({ id: d.randomHex(8), n: "heartbeat", p: normalizePath(path), tries: 0 });
@@ -228,7 +229,7 @@ export function createTracker(d: Deps) {
   function track(n: EventName, o: { p?: string; k?: string; v?: number } = {}) {
     if (!active || disabled) return;
     const raw = o.p ?? d.path();
-    if (raw.startsWith("/admin")) return;
+    if (isPrivatePath(raw)) return;
     const sig = `${n}|${normalizePath(raw)}|${o.k ?? ""}|${o.v ?? ""}`;
     const now = d.now();
     const last = recent.get(sig);

@@ -9,6 +9,9 @@ export interface QuotationPhase { phase: string; duration: string }
 export interface TermGroup { heading: string; points: string[] }
 export interface QuotationModule { name: string; details: string }
 
+export type QuotationStatus = "draft" | "sent" | "accepted" | "declined";
+export const STATUSES: QuotationStatus[] = ["draft", "sent", "accepted", "declined"];
+
 export interface Quotation {
   number: string;
   date: string;          // YYYY-MM-DD
@@ -28,6 +31,9 @@ export interface Quotation {
   timelineNote: string;
   termGroups: TermGroup[];
   signed: boolean;       // print Nikhil's signature on the PDF
+  /** Optional monthly (recurring) services, e.g. social media management. Not part of the one-time total or payment split. */
+  recurring: QuotationItem[];
+  status: QuotationStatus;
 }
 
 export const OWNER = {
@@ -46,6 +52,8 @@ export const countTerms = (g: TermGroup[]) => g.reduce((n, x) => n + x.points.le
 /** Older saved quotations had a flat `terms: string[]`; fold it into one group so they still open. */
 export function normalizeQuotation(raw: unknown): Quotation {
   const q = { ...(raw as Record<string, unknown>) } as unknown as Quotation & { terms?: string[] };
+  if (!Array.isArray(q.recurring)) q.recurring = [];
+  if (!STATUSES.includes(q.status)) q.status = "draft";
   if (!Array.isArray(q.termGroups)) q.termGroups = Array.isArray(q.terms) && q.terms.length ? [{ heading: "General", points: q.terms }] : [];
   delete q.terms;
   return q;
@@ -96,6 +104,7 @@ export function validateQuotation(q: Quotation): string[] {
   if (sumItems(q.items) <= 0) errs.push("Total must be more than ₹0.");
   if (q.milestones.length === 0) errs.push("Add at least one payment milestone.");
   else if (percentTotal(q.milestones) !== 100) errs.push(`Payment milestones add up to ${percentTotal(q.milestones)}%, not 100%.`);
+  if (q.recurring.some((r) => !r.item.trim() || !Number.isFinite(r.amount) || r.amount < 0)) errs.push("Monthly rows need a name and a valid amount.");
   if (q.termGroups.length > MAX_GROUPS || countTerms(q.termGroups) > MAX_TERMS) errs.push(`At most ${MAX_GROUPS} term groups and ${MAX_TERMS} points.`);
   return errs;
 }
@@ -180,6 +189,6 @@ export function bookStorePreset(date: string, number: string): Quotation {
         "By signing below or paying the advance, the client accepts this quotation and its terms, which together form the agreement between the parties.",
       ] },
     ],
-    signed: true,
+    signed: true, recurring: [], status: "draft",
   };
 }

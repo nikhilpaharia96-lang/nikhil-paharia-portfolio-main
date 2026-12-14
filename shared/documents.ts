@@ -5,25 +5,31 @@
 import { OWNER, addDaysISO, longDate, splitMilestones, sumItems, bookStorePreset, type QuotationMilestone, type QuotationModule, type TermGroup } from "./quotation.js";
 import type { Block, DocSpec } from "./docSpec.js";
 
-export type DocType = "invoice" | "receipt" | "agreement" | "nda" | "handover" | "privacy" | "terms" | "refund";
+export type DocType = "proposal" | "brief" | "invoice" | "receipt" | "change" | "amc" | "agreement" | "nda" | "handover" | "privacy" | "terms" | "refund" | "contact";
 export const DOC_LABEL: Record<DocType, string> = {
-  invoice: "Invoice", receipt: "Payment receipt", agreement: "Service agreement", nda: "NDA",
-  handover: "Handover certificate", privacy: "Privacy policy", terms: "Terms of service", refund: "Refund & shipping policy",
+  proposal: "Proposal", brief: "Project brief", invoice: "Invoice", receipt: "Payment receipt", change: "Change request", amc: "Maintenance (AMC)",
+  agreement: "Service agreement", nda: "NDA", handover: "Handover certificate",
+  privacy: "Privacy policy", terms: "Terms of service", refund: "Refund & shipping policy", contact: "Contact us page",
 };
-const PREFIX: Record<DocType, string> = { invoice: "INV", receipt: "RCT", agreement: "AGR", nda: "NDA", handover: "HOC", privacy: "PRV", terms: "TOS", refund: "RFD" };
-export const isPolicy = (t: DocType) => t === "privacy" || t === "terms" || t === "refund";
+const PREFIX: Record<DocType, string> = { proposal: "PRO", brief: "BRF", invoice: "INV", receipt: "RCT", change: "CHG", amc: "AMC", agreement: "AGR", nda: "NDA", handover: "HOC", privacy: "PRV", terms: "TOS", refund: "RFD", contact: "CNT" };
+/** Store pages written for the client's business (no number, no signature). */
+export const isPolicy = (t: DocType) => t === "privacy" || t === "terms" || t === "refund" || t === "contact";
 
 export interface DocLine { item: string; amount: number }
 export interface Doc {
   type: DocType; number: string; date: string; signed: boolean;
   clientName: string; clientCompany: string; clientPhone: string; clientEmail: string; clientAddress: string;
   projectTitle: string;
-  // invoice
+  // invoice / proposal / change request (items = priced rows)
   items: DocLine[]; taxPercent: number; taxLabel: string; paid: number; dueDays: number; paymentDetails: string; notes: string;
+  /** UPI ID printed as a scan-to-pay QR on invoices (optional) */
+  upi: string;
   // receipt
   amount: number; mode: string; reference: string; towards: string; totalProject: number; previouslyPaid: number;
   // agreement
   startDate: string; deliveryTime: string; scope: string; modules: QuotationModule[]; fee: number; milestones: QuotationMilestone[];
+  // amc
+  months: number;
   // nda
   purpose: string; years: number;
   // handover
@@ -69,6 +75,8 @@ export function invoiceTotals(d: Pick<Doc, "items" | "taxPercent" | "paid">) {
 }
 
 // ───────── validation ─────────
+export const UPI_RE = /^[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9]{1,}$/;
+
 export function validateDoc(d: Doc): string[] {
   const e: string[] = [];
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) e.push("Pick a valid date.");
@@ -94,6 +102,12 @@ export function validateDoc(d: Doc): string[] {
     const pct = d.milestones.reduce((s, m) => s + (Number(m.percent) || 0), 0);
     if (d.milestones.length === 0 || pct !== 100) e.push(`Payment milestones add up to ${pct}%, not 100%.`);
   }
+  if (d.type === "invoice" && d.upi && !UPI_RE.test(d.upi)) e.push("UPI ID looks invalid (example: name@bank).");
+  if ((d.type === "proposal" || d.type === "change") && (d.items.length === 0 || d.items.some((i) => !i.item.trim()))) e.push("Add at least one priced row, each with a description.");
+  if (d.type === "amc") {
+    if (!(d.fee > 0)) e.push("Monthly fee must be more than ₹0.");
+    if (!Number.isInteger(d.months) || d.months < 1 || d.months > 36) e.push("AMC period must be 1–36 months.");
+  }
   if (d.type === "nda" && (!Number.isInteger(d.years) || d.years < 1 || d.years > 10)) e.push("Confidentiality period must be 1–10 years.");
   if (d.type === "handover" && d.deliverables.length === 0) e.push("List at least one deliverable.");
   if (d.groups.length > 20 || d.groups.reduce((n, g) => n + g.points.length, 0) > 80) e.push("Too many sections / points.");
@@ -115,9 +129,10 @@ const blank = (type: DocType, date: string, number: string): Doc => ({
   type, number, date, signed: true,
   clientName: "", clientCompany: "", clientPhone: "", clientEmail: "", clientAddress: "",
   projectTitle: "Online Book Store – E-commerce Website",
-  items: [], taxPercent: 0, taxLabel: "GST", paid: 0, dueDays: 7, paymentDetails: "", notes: "",
+  items: [], taxPercent: 0, taxLabel: "GST", paid: 0, dueDays: 7, paymentDetails: "", notes: "", upi: "",
   amount: 0, mode: "UPI", reference: "", towards: "", totalProject: 0, previouslyPaid: 0,
   startDate: date, deliveryTime: "7–12 working days", scope: "", modules: [], fee: 0, milestones: [], 
+  months: 12,
   purpose: "discussing and carrying out the website development project between the parties", years: 2,
   deliveredOn: date, deliverables: [], handedOver: [], supportDays: 15,
   business: "", site: "", email: "", phone: "", address: "", groups: [],
@@ -141,6 +156,18 @@ export function newDoc(type: DocType, date: string, existing: string[] = []): Do
       d.deliverables = ["Customer website: catalogue, search, book pages, cart and checkout", "Admin dashboard: books, categories, stock and orders", "Razorpay payment integration with payment verification", "Meta Pixel and Google Analytics with Add to Cart and Purchase events"];
       d.handedOver = ["Admin login credentials", "Full source code", "Deployment on the client's domain and hosting", "Basic admin training"];
       d.notes = ""; break;
+    case "proposal":
+      d.items = [{ item: "Website design & development", amount: 4000 }, { item: "Admin dashboard & payments", amount: 2000 }];
+      d.groups = PROPOSAL_GROUPS; break;
+    case "brief": d.groups = BRIEF_GROUPS; d.signed = false; break;
+    case "change":
+      d.items = [{ item: "Additional feature: ____________________", amount: 0 }];
+      d.deliveryTime = "Adds 2 working days"; d.notes = "Describe the requested change here."; break;
+    case "amc":
+      d.fee = 1000; d.months = 12;
+      d.deliverables = ["Monthly security and software updates", "Bug fixes in the delivered website", "Monthly backup check", "Up to 2 hours of small content or price changes per month", "Priority support on WhatsApp"];
+      d.groups = AMC_GROUPS; break;
+    case "contact": d.groups = CONTACT_GROUPS; d.signed = false; break;
     case "privacy": d.groups = PRIVACY_GROUPS; break;
     case "terms": d.groups = TERMS_GROUPS; break;
     case "refund": d.groups = REFUND_GROUPS; break;
@@ -149,10 +176,11 @@ export function newDoc(type: DocType, date: string, existing: string[] = []): Do
 }
 
 /** Copies client details, project and money from a saved quotation into a document. */
-export function applyQuotation(d: Doc, q: { clientName: string; clientCompany: string; clientPhone: string; clientEmail: string; title: string; items: { amount: number }[]; milestones: QuotationMilestone[]; modules: QuotationModule[]; intro: string; termGroups: TermGroup[] }): Doc {
+export function applyQuotation(d: Doc, q: { clientName: string; clientCompany: string; clientPhone: string; clientEmail: string; title: string; items: { item?: string; amount: number }[]; milestones: QuotationMilestone[]; modules: QuotationModule[]; intro: string; termGroups: TermGroup[] }): Doc {
   const total = sumItems(q.items.map((i) => ({ item: "", basis: "", amount: i.amount })));
   const first = splitMilestones(total, q.milestones)[0];
   const next: Doc = { ...d, clientName: q.clientName, clientCompany: q.clientCompany, clientPhone: q.clientPhone, clientEmail: q.clientEmail, projectTitle: q.title };
+  if (d.type === "proposal") next.items = q.items.map((i) => ({ item: (i as { item?: string }).item || "Item", amount: i.amount }));
   if (d.type === "agreement") Object.assign(next, { fee: total, milestones: q.milestones, modules: q.modules, scope: q.intro, groups: q.termGroups });
   if (d.type === "invoice" && first) next.items = [{ item: `${first.label} (${first.percent}%) – ${q.title}`, amount: first.amount }];
   if (d.type === "receipt") Object.assign(next, { totalProject: total, towards: first ? `${first.label} (${first.percent}%) – ${q.title}` : q.title, amount: first?.amount ?? 0, previouslyPaid: 0 });
@@ -183,9 +211,41 @@ export function toSpec(d: Doc): DocSpec {
         blocks: [{ t: "table", cols: [{ w: 0.72, bold: false }, { w: 0.28, right: true }], rows, total: true },
           P(`Amount in words (balance due): ${rupeesInWords(t.balance)}`, true),
           { t: "h", text: "Payment details" }, P(d.paymentDetails.trim() || "Payment details will be shared on request."),
+          ...(d.upi && UPI_RE.test(d.upi) && t.balance > 0 ? [{ t: "qr", value: upiLink(d.upi, t.balance, d.number), caption: `Scan to pay ${rs(t.balance)} with any UPI app\nUPI ID: ${d.upi}` } as Block] : []),
           ...(d.notes.trim() ? [P(d.notes, true)] : [])],
         signature: d.signed ? { left: null, right: "For Nikhil Paharia", signed: true } : null, footerId: d.number };
     }
+    case "proposal": {
+      const total = sumItems(d.items.map((i) => ({ item: i.item, basis: "", amount: i.amount })));
+      return { kind: "PROPOSAL", title: "Project Proposal", subtitle: d.projectTitle,
+        meta: [["Proposal No.", d.number, "Date", longDate(d.date)], ["Prepared for", clientBlock(d), "Prepared by", ownerBlock], ["Valid until", longDate(addDaysISO(d.date, 15)), "Investment", rs(total)]],
+        blocks: [groupsBlock(""),
+          { t: "h", text: "Investment" },
+          { t: "table", cols: [{ w: 0.72 }, { w: 0.28, right: true }], rows: [["Item", "Amount"], ...d.items.map((i) => [i.item, rs(i.amount)]), ["Total investment", rs(total)]], total: true },
+          P("This is a proposal, not a contract. A detailed quotation and service agreement follow once you approve the approach.", true)],
+        signature: d.signed ? { left: null, right: "Prepared by", signed: true } : null, footerId: d.number };
+    }
+    case "brief":
+      return { kind: "QUESTIONNAIRE", title: "Project Brief", subtitle: d.projectTitle,
+        meta: [["Brief No.", d.number, "Date", longDate(d.date)], ["Client", clientBlock(d), "Developer", ownerBlock]],
+        blocks: [P("Please answer the questions below (write on the lines, or reply on WhatsApp). The more detail you give, the faster and better the work."), { ...groupsBlock("") as Extract<Block, { t: "groups" }>, lines: true }],
+        signature: null, footerId: d.number };
+    case "change":
+      { const total = sumItems(d.items.map((i) => ({ item: i.item, basis: "", amount: i.amount })));
+      return { kind: "CHANGE REQUEST", title: "Change Request", subtitle: d.projectTitle,
+        meta: [["Request No.", d.number, "Date", longDate(d.date)], ["Client", clientBlock(d), "Developer", ownerBlock], ["Extra cost", rs(total), "Timeline impact", d.deliveryTime || "None"]],
+        blocks: [{ t: "h", text: "Requested change" }, P(d.notes || "—"),
+          { t: "table", cols: [{ w: 0.72 }, { w: 0.28, right: true }], rows: [["Item", "Extra cost"], ...d.items.map((i) => [i.item, rs(i.amount)]), ["Total extra cost", rs(total)]], total: true },
+          P("This change is outside the original scope. By signing, the Client approves the extra cost and timeline impact above; all other terms of the original quotation/agreement remain unchanged. Work on the change starts after approval, and the amount is payable as agreed with the next milestone unless stated otherwise.", true)],
+        signature: { left: "Approved by (Client)", right: "Developer", signed: d.signed, date: longDate(d.date) }, footerId: d.number }; }
+    case "amc":
+      return { kind: "MAINTENANCE", title: "Maintenance Agreement (AMC)", subtitle: d.projectTitle,
+        meta: [["AMC No.", d.number, "Date", longDate(d.date)], ["Client", clientBlock(d), "Developer", ownerBlock], ["Period", `${d.months} month${d.months > 1 ? "s" : ""} from ${longDate(d.startDate)}`, "Fee", `${rs(d.fee)} per month (${rs(d.fee * d.months)} for ${d.months} months)`]],
+        blocks: [P(`This Maintenance Agreement is made on ${longDate(d.date)} between ${clientLine(d)} ("the Client") and ${OWNER.name} ("the Developer") for the maintenance of "${d.projectTitle}".`),
+          { t: "h", text: "1. Services included" }, { t: "bullets", items: d.deliverables },
+          { t: "h", text: "2. Fee" }, P(`${rs(d.fee)} per month, payable in advance on or before the start of each month. Total for the ${d.months}-month period: ${rs(d.fee * d.months)} (${rupeesInWords(d.fee * d.months)}).`),
+          { t: "h", text: "3. Terms" }, groupsBlock("3.")],
+        signature: { left: "Client", right: "Developer", signed: d.signed, date: longDate(d.date) }, footerId: d.number };
     case "receipt": {
       const balance = d.totalProject > 0 ? Math.max(0, d.totalProject - d.previouslyPaid - d.amount) : 0;
       const rows: string[][] = [["Received towards", "Amount"], [d.towards || d.projectTitle, rs(d.amount)]];
@@ -227,9 +287,9 @@ export function toSpec(d: Doc): DocSpec {
           { t: "h", text: "Client acceptance" }, P("The Client confirms that the deliverables above have been received, tested and accepted, and that the project is complete subject to the support terms above.")],
         signature: { left: "Accepted by (Client)", right: "Delivered by", signed: d.signed, date: longDate(d.deliveredOn) }, footerId: d.number };
     default: {
-      const title = d.type === "privacy" ? "Privacy Policy" : d.type === "terms" ? "Terms of Service" : "Refund, Cancellation & Shipping Policy";
+      const title = d.type === "privacy" ? "Privacy Policy" : d.type === "terms" ? "Terms of Service" : d.type === "contact" ? "Contact Us" : "Refund, Cancellation & Shipping Policy";
       return { kind: "POLICY", title, subtitle: d.business,
-        meta: [["Business", d.business, "Effective date", longDate(d.date)], ["Website", d.site || "—", "Contact", [d.email, d.phone && `+91 ${d.phone}`].filter(Boolean).join("\n") || "—"], ["Address", d.address || "—", "Prepared by", `${OWNER.name}\n${OWNER.site}`]],
+        meta: [["Business", d.business, d.type === "contact" ? "Updated" : "Effective date", longDate(d.date)], ["Website", d.site || "—", "Contact", [d.email, d.phone && `+91 ${d.phone}`].filter(Boolean).join("\n") || "—"], ["Address", d.address || "—", "Prepared by", `${OWNER.name}\n${OWNER.site}`]],
         blocks: [groupsBlock("")], signature: null, footerId: `${title} · ${d.business}` };
     }
   }
@@ -283,3 +343,67 @@ export const REFUND_GROUPS: TermGroup[] = [
 
 /** Milestone amounts only (for the UI). */
 export const splitMilestonesSafe = (fee: number, m: QuotationMilestone[]): number[] => splitMilestones(fee, m).map((x) => x.amount);
+
+export const upiLink = (upi: string, amount: number, note: string) =>
+  `upi://pay?pa=${encodeURIComponent(upi).replace(/%40/g, "@")}&pn=${encodeURIComponent(OWNER.name)}&am=${Math.round(amount)}&cu=INR&tn=${encodeURIComponent(note)}`;
+
+/** WhatsApp text for a payment reminder on an invoice. Friendly before the due date, firmer after it. */
+export function reminderText(d: Doc, today: string): string {
+  const t = invoiceTotals(d);
+  const due = addDaysISO(d.date, d.dueDays);
+  const name = d.clientName || d.clientCompany || "";
+  const overdue = today > due;
+  const pay = d.upi && UPI_RE.test(d.upi) ? ` You can pay by UPI to ${d.upi}.` : "";
+  const head = `Hello${name ? ` ${name}` : ""},`;
+  const body = overdue
+    ? ` this is a reminder that invoice ${d.number} for "${d.projectTitle}" was due on ${longDate(due)} and a balance of ${rs(t.balance)} is still pending. Kindly clear it at your earliest convenience.${pay}`
+    : ` a gentle reminder that invoice ${d.number} for "${d.projectTitle}" (balance ${rs(t.balance)}) is due on ${longDate(due)}.${pay}`;
+  return `${head}${body} If you have already paid, please share the payment reference. Thank you! — ${OWNER.name}`;
+}
+
+/** Totals across saved quotations and documents (this browser only). */
+export function summarize(quotes: { status: string; items: { amount: number }[] }[], docs: Doc[]) {
+  const q = (st: string) => quotes.filter((x) => x.status === st);
+  const val = (l: typeof quotes) => l.reduce((n, x) => n + sumItems(x.items.map((i) => ({ item: "", basis: "", amount: i.amount }))), 0);
+  const invoiced = docs.filter((d) => d.type === "invoice").reduce((n, d) => n + invoiceTotals(d).total, 0);
+  const received = docs.filter((d) => d.type === "receipt").reduce((n, d) => n + Math.max(0, d.amount), 0);
+  return {
+    quotes: { total: quotes.length, sent: q("sent").length, accepted: q("accepted").length, declined: q("declined").length, openValue: val(q("sent")), wonValue: val(q("accepted")) },
+    invoiced, received, pending: Math.max(0, invoiced - received),
+  };
+}
+
+export const PROPOSAL_GROUPS: TermGroup[] = [
+  { heading: "Overview", points: ["Thank you for the opportunity. This proposal outlines how I will build your project, what you will get, and the investment required."] },
+  { heading: "Understanding your needs", points: ["Your business needs a reliable online presence that is easy for customers to use and easy for you to manage.", "Goals: attract more customers, make ordering or enquiry simple, and give you control of your content and orders."] },
+  { heading: "Proposed approach", points: ["Discovery: a short call to confirm requirements, content and branding.", "Design: mobile-first designs shared for your feedback before development.", "Build: development in stages with regular updates; you review a working version before launch.", "Launch: testing, deployment on your domain and hosting, training and handover."] },
+  { heading: "What you will get", points: ["A responsive website that works on mobile, tablet and desktop.", "An admin dashboard to manage your content, products and orders.", "Secure online payments, analytics and tracking set up.", "15 days of free technical support after delivery."] },
+  { heading: "Timeline", points: ["Typically 7–12 working days from receipt of the advance and all required content."] },
+  { heading: "Why work with me", points: ["Direct communication with the developer who builds your project — no middlemen.", "Clear, fixed pricing and a written quotation before any work starts.", "Based in Guwahati, Assam, available on WhatsApp."] },
+  { heading: "Next steps", points: ["Reply on WhatsApp to approve the approach. I will then send the formal quotation and service agreement."] },
+];
+
+export const BRIEF_GROUPS: TermGroup[] = [
+  { heading: "About your business", points: ["Business name and what you sell or offer?", "Who are your customers (age, location, interests)?", "Who are your main competitors, and what do you like or dislike about their websites?"] },
+  { heading: "Goals", points: ["What should the website achieve in the first 6 months (sales, enquiries, brand)?", "What are the top 3 things a visitor must be able to do?"] },
+  { heading: "Content and products", points: ["Roughly how many products or pages will you start with?", "Do you have images, logo, brand colours and descriptions ready? If not, who will provide them?", "Do you have a domain name and hosting? Please share details."] },
+  { heading: "Features", points: ["Which features do you need (search, cart, online payment, WhatsApp, reviews, blog)?", "Which payment methods do you want to accept (UPI, cards, cash on delivery)?", "How will delivery or shipping work, and what are the charges?"] },
+  { heading: "Design", points: ["Please share 2–3 websites you like and what you like about them.", "Any colours, fonts or styles you want to use or avoid?"] },
+  { heading: "Timeline and budget", points: ["When would you like to launch?", "Do you have any fixed deadlines (festival, event, season)?", "Who will review and approve work on your side?"] },
+];
+
+export const AMC_GROUPS: TermGroup[] = [
+  { heading: "Scope and limits", points: ["Maintenance covers the delivered website only. New features, redesigns, new pages beyond the included hours, and work on third-party platforms are quoted separately.", "Hosting, domain, SSL and third-party subscriptions are separate and are borne by the client."] },
+  { heading: "Response", points: ["Requests are accepted on WhatsApp or email on working days. Critical issues (site down, payments failing) are looked at within 1 working day; other requests within 3 working days."] },
+  { heading: "Payment", points: ["The monthly fee is payable in advance. If payment is delayed by more than 7 days, maintenance may be paused until it is received.", "Unused hours do not carry over to the next month."] },
+  { heading: "Term and renewal", points: ["This agreement runs for the period stated and may be renewed in writing. Either party may end it with 30 days' written notice; fees already paid for the current month are not refundable."] },
+  { heading: "Liability", points: ["The developer will provide services with reasonable skill and care. Liability is limited to the fees paid for the current month. The developer is not responsible for outages or losses caused by third-party services, hosting or client changes."] },
+  { heading: "Governing law", points: ["This agreement is governed by the laws of India. Courts at Guwahati, Assam have jurisdiction."] },
+];
+
+export const CONTACT_GROUPS: TermGroup[] = [
+  { heading: "Get in touch", points: ["{{business}} — we are happy to help with orders, delivery, returns and any other question.", "Email: {{email}}", "Phone / WhatsApp: {{phone}}", "Address: {{address}}"] },
+  { heading: "Support hours", points: ["Monday to Saturday, 10:00 AM to 7:00 PM (IST). We reply to messages within 1 working day."] },
+  { heading: "Order and payment queries", points: ["Please keep your order number and the email or phone number used at checkout ready so we can help you quickly. For payment issues, share the payment reference shown in your confirmation or bank message."] },
+  { heading: "Grievance", points: ["For complaints about your order or personal data, write to {{email}} with the subject \"Grievance\". We will acknowledge within 2 working days and aim to resolve within 15 days."] },
+];
