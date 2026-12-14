@@ -106,10 +106,10 @@ export async function buildQuotationPdf(q: Quotation, signatureUrl = "/signature
 
   // ── page 1: title + details ──
   newPage();
-  const QR = 66;
+  const QR = 92;
   let titleW = CW, qrFloor = Infinity;
   if (onlineUrl && onlineUrl.length <= 1800) {
-    const m = QRCode.create(onlineUrl, { errorCorrectionLevel: "M" }).modules;
+    const m = QRCode.create(onlineUrl, { errorCorrectionLevel: "L" }).modules;
     const cell = QR / (m.size + 4), x0 = W - M - QR, top = TOP;
     page.drawRectangle({ x: x0, y: top - QR, width: QR, height: QR, color: WHITE, borderColor: LINE, borderWidth: 0.6 });
     for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.get(r, c)) page.drawRectangle({ x: x0 + (c + 2) * cell, y: top - (r + 3) * cell, width: cell + 0.2, height: cell + 0.2, color: NAVY });

@@ -1,10 +1,12 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { SiWhatsapp } from "react-icons/si";
-import { Bell, Download, FilePlus2, Loader2, LogOut, Plus, Save, Trash2 } from "lucide-react";
+import { Bell, Download, FilePlus2, Link2, Loader2, LogOut, Plus, Save, Trash2 } from "lucide-react";
 import { istToday } from "../../../shared/booking";
 import { DOC_LABEL, applyQuotation, invoiceTotals, isPolicy, newDoc, reminderText, rs, splitMilestonesSafe, summarize, toSpec, validateDoc, type Doc, type DocLine, type DocType } from "../../../shared/documents";
 import { normalizeQuotation, type Quotation } from "../../../shared/quotation";
+import { docLink, encodeDoc } from "../../../shared/docLink";
+import { fitsInQr } from "../../../shared/quotationLink";
 
 /**
  * "Documents" tab: invoice, receipt, service agreement, NDA, handover certificate and the three store policies.
@@ -66,18 +68,21 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
   const [history, setHistory] = useState<Doc[]>(loadDocs);
   const [d, setD] = useState<Doc>(() => newDoc("invoice", istToday(), loadDocs().map((x) => x.number)));
   const [busy, setBusy] = useState(false);
+  const [share, setShare] = useState<{ url: string; qr: string | null } | null>(null);
   const quotes = useMemo(loadQuotes, []);
   const set = <K extends keyof Doc>(k: K, v: Doc[K]) => setD((x) => ({ ...x, [k]: v }));
   const problems = useMemo(() => validateDoc(d), [d]);
   const policy = isPolicy(d.type);
 
-  const switchType = (t: DocType) => setD(newDoc(t, istToday(), history.map((x) => x.number)));
+  const switchType = (t: DocType) => { setShare(null); setD(newDoc(t, istToday(), history.map((x) => x.number))); };
   const save = () => { const next = [d, ...history.filter((h) => idOf(h) !== idOf(d))]; setHistory(next); persist(next); toast.success(`Saved ${policy ? DOC_LABEL[d.type] : d.number}`); };
   const guard = () => { if (problems.length) { toast.error(problems[0]); return false; } return true; };
 
   const makeFile = async () => {
     const [{ buildDocPdf }] = await Promise.all([import("@/lib/docPdf")]);
-    const bytes = await buildDocPdf(toSpec(d));
+    let online: string | undefined;
+    try { online = docLink(window.location.origin, await encodeDoc(d)); } catch { online = undefined; }
+    const bytes = await buildDocPdf(toSpec(d), "/signature.png", online);
     const who = (policy ? d.business : d.clientName || d.clientCompany).trim().replace(/[^A-Za-z0-9]+/g, "-");
     return new File([new Uint8Array(bytes)], `${policy ? d.type : d.number}${who ? `-${who}` : ""}.pdf`, { type: "application/pdf" });
   };
@@ -86,11 +91,24 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
     try { const f = await makeFile(); const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); save(); }
     catch { toast.error("Couldn't build the PDF."); } finally { setBusy(false); }
   };
+  const makeLink = async () => {
+    if (!guard()) return;
+    try {
+      const url = docLink(window.location.origin, await encodeDoc(d));
+      let qr: string | null = null;
+      if (fitsInQr(url)) { const QRCode = (await import("qrcode")).default; qr = await QRCode.toDataURL(url, { errorCorrectionLevel: "M", margin: 2, scale: 8 }); }
+      setShare({ url, qr });
+      try { await navigator.clipboard.writeText(url); toast.success("Link copied."); } catch { /* clipboard blocked: the link is shown below */ }
+    } catch { toast.error("Couldn't create the link."); }
+  };
+
   const whatsapp = async () => {
     if (!guard()) return; setBusy(true);
     try {
       const f = await makeFile();
-      const text = `Hello${d.clientName ? ` ${d.clientName}` : ""}, please find the ${DOC_LABEL[d.type].toLowerCase()}${d.number ? ` ${d.number}` : ""}${d.projectTitle && !policy ? ` for "${d.projectTitle}"` : ""}.`;
+      let link = "";
+      try { link = docLink(window.location.origin, await encodeDoc(d)); } catch { link = ""; }
+      const text = `Hello${d.clientName ? ` ${d.clientName}` : ""}, please find the ${DOC_LABEL[d.type].toLowerCase()}${d.number ? ` ${d.number}` : ""}${d.projectTitle && !policy ? ` for "${d.projectTitle}"` : ""}.${link ? ` View it online: ${link}` : ""}`;
       if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], text });
       else { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); window.open(`https://wa.me/${d.clientPhone ? `91${d.clientPhone}` : ""}?text=${encodeURIComponent(text)}`, "_blank", "noopener"); toast.message("PDF downloaded — attach it in the WhatsApp chat."); }
       save();
@@ -304,9 +322,24 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
         <div className="flex flex-wrap gap-2">
           <button disabled={busy} onClick={download} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Download PDF</button>
           <button disabled={busy} onClick={whatsapp} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-60"><SiWhatsapp className="h-4 w-4" />WhatsApp</button>
+          <button onClick={makeLink} className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700"><Link2 className="h-4 w-4" />Client link</button>
           <button onClick={save} className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700"><Save className="h-4 w-4" />Save</button>
         </div>
       </div>
+
+      {share && (
+        <section className={`${card} text-center`}>
+          <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Client link &amp; QR</h3>
+          <p className="mb-3 text-sm text-slate-600">The client scans this QR (or opens the link) and sees the {DOC_LABEL[d.type].toLowerCase()} online. No paper needed.</p>
+          {share.qr ? <img src={share.qr} alt="QR code that opens the document online" className="mx-auto h-56 w-56 rounded-2xl border border-slate-200 bg-white p-2" /> : <p className="mb-3 text-sm font-medium text-amber-700">This document is too long for a scannable QR. Send the link instead.</p>}
+          <input readOnly value={share.url} onFocus={(e) => e.currentTarget.select()} className={`${small} mt-3 text-xs`} aria-label="Client link" />
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <button onClick={() => { void navigator.clipboard?.writeText(share.url); toast.success("Link copied."); }} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700">Copy link</button>
+            {share.qr && <a href={share.qr} download={`${d.number || d.type}-qr.png`} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700">Download QR</a>}
+            <a href={`https://wa.me/${d.clientPhone ? `91${d.clientPhone}` : ""}?text=${encodeURIComponent(`Hello${d.clientName ? ` ${d.clientName}` : ""}, here is your ${DOC_LABEL[d.type].toLowerCase()}${d.number ? ` ${d.number}` : ""}: ${share.url}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white">Send on WhatsApp</a>
+          </div>
+        </section>
+      )}
 
       {history.length > 0 && (
         <section className={card}>

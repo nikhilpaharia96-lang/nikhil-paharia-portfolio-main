@@ -42,8 +42,8 @@ test("every template is a valid quotation with a 100% payment split; restaurant 
 });
 
 test("private paths (admin and client quote view) are excluded from tracking", () => {
-  for (const p of ["/admin", "/admin/", "/q", "/q/", "/q?x=1"]) assert.ok(isPrivatePath(p), p);
-  for (const p of ["/", "/quote", "/queries", "/services/website-development", "/administration-fees"]) assert.ok(!isPrivatePath(p), p);
+  for (const p of ["/admin", "/admin/", "/q", "/q/", "/q?x=1", "/d", "/d/"]) assert.ok(isPrivatePath(p), p);
+  for (const p of ["/", "/quote", "/queries", "/docs", "/services/website-development", "/administration-fees"]) assert.ok(!isPrivatePath(p), p);
 });
 
 test("link is short enough for a QR code for all templates, even with edits; heavy edits still round-trip", async () => {

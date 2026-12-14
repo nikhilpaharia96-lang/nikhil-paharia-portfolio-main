@@ -11,7 +11,8 @@ const safe = (s: string) => (s ?? "").replace(/[\r\t]+/g, " ").replace(/[^\x20-\
 const BLUE = rgb(0.07, 0.4, 0.945), NAVY = rgb(0.06, 0.09, 0.16), GREY = rgb(0.39, 0.45, 0.55), LIGHT = rgb(0.935, 0.957, 1), LINE = rgb(0.8, 0.85, 0.93), WHITE = rgb(1, 1, 1);
 const W = 595.28, H = 841.89, M = 44, CW = W - M * 2, TOP = H - 66, BOTTOM = 48;
 
-export async function buildDocPdf(spec: DocSpec, signatureUrl = "/signature.png"): Promise<Uint8Array> {
+/** onlineUrl (optional): the client link; when given and short enough, a "scan to view online" QR code is printed top-right of page 1. */
+export async function buildDocPdf(spec: DocSpec, signatureUrl = "/signature.png", onlineUrl?: string): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${spec.title} ${spec.footerId}`.trim());
   pdf.setAuthor(OWNER.name);
@@ -82,11 +83,22 @@ export async function buildDocPdf(spec: DocSpec, signatureUrl = "/signature.png"
   };
 
   newPage();
+  const QRS = 92;
+  let titleW = CW, qrFloor = Infinity;
+  if (onlineUrl && onlineUrl.length <= 1800) {
+    const m = QRCode.create(onlineUrl, { errorCorrectionLevel: "L" }).modules;
+    const cell = QRS / (m.size + 4), x0 = W - M - QRS, top = TOP;
+    page.drawRectangle({ x: x0, y: top - QRS, width: QRS, height: QRS, color: WHITE, borderColor: LINE, borderWidth: 0.6 });
+    for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.get(r, c)) page.drawRectangle({ x: x0 + (c + 2) * cell, y: top - (r + 3) * cell, width: cell + 0.2, height: cell + 0.2, color: NAVY });
+    const cap = "Scan to view online";
+    page.drawText(cap, { x: x0 + (QRS - reg.widthOfTextAtSize(cap, 6.5)) / 2, y: top - QRS - 9, size: 6.5, font: reg, color: GREY });
+    titleW = CW - QRS - 14; qrFloor = top - QRS - 16;
+  }
   y -= 14;
   txt(spec.kind, M, y - 4, 8.5, bold, BLUE); y -= 18;
   txt(spec.title, M, y - 8, 24, bold); y -= 30;
-  if (spec.subtitle) { for (const l of wrap(spec.subtitle, reg, 11, CW)) { txt(l, M, y, 11, reg, BLUE); y -= 15; } }
-  y -= 6;
+  if (spec.subtitle) { for (const l of wrap(spec.subtitle, reg, 11, titleW)) { txt(l, M, y, 11, reg, BLUE); y -= 15; } }
+  y = Math.min(y - 6, qrFloor);
 
   // details box
   const cw = [78, 170, 78, CW - 78 - 170 - 78];
