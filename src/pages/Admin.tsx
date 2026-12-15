@@ -7,6 +7,7 @@ import {
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
   Users, Activity, Brain, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus,
 } from "lucide-react";
+import ClientsPanel from "@/components/admin/ClientsPanel";
 import VisitorsPanel from "@/components/admin/VisitorsPanel";
 import IntelPanel from "@/components/admin/IntelPanel";
 import QuotationsPanel from "@/components/admin/QuotationsPanel";
@@ -66,9 +67,9 @@ function exportCsv(rows: Booking[]) {
 
 export default function Admin() {
   const qc = useQueryClient();
-  type Tab = "leads" | "visitors" | "intelligence" | "quotations" | "documents";
+  type Tab = "leads" | "clients" | "visitors" | "intelligence" | "quotations" | "documents";
   const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
-    { id: "leads", label: "Leads", icon: Inbox }, { id: "visitors", label: "Visitors", icon: Users }, { id: "intelligence", label: "Intelligence", icon: Brain },
+    { id: "leads", label: "Leads", icon: Inbox }, { id: "clients", label: "Clients", icon: Send }, { id: "visitors", label: "Visitors", icon: Users }, { id: "intelligence", label: "Intelligence", icon: Brain },
     { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
   ];
   const fromHash = (): Tab => { const h = window.location.hash.slice(1) as Tab; return TABS.some((t) => t.id === h) ? h : "leads"; };
@@ -108,6 +109,7 @@ export default function Admin() {
       </div>
       {/* Leads stays mounted (just hidden) so its filters/scroll survive switching tabs. */}
       <div hidden={tab !== "leads"}><Dashboard onLogout={logout} /></div>
+      {tab === "clients" && <ClientsPanel />}
       {tab === "visitors" && <VisitorsPanel onLogout={logout} />}
       {tab === "intelligence" && <IntelPanel onLogout={logout} />}
       {tab === "quotations" && <QuotationsPanel onLogout={logout} />}

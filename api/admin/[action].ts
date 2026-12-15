@@ -12,10 +12,12 @@ import { durableStoreConfigured, incrWindow, readVisits, VISIT_RETENTION_DAYS } 
 import { handleIntelAdmin } from "../_lib/intelAdmin.js";
 import { handleMcp } from "../_lib/mcp.js";
 import { handleOauth } from "../_lib/mcpOauth.js";
+import { actOnProspect, addProspect, deleteProspect, listProspects } from "../_lib/prospects.js";
 
 // ONE function for every admin action (keeps the project under Vercel Hobby's 12-function limit):
 //   POST login · POST logout · GET session · GET bookings · POST update · POST record-payment
 //   POST delete (unpaid leads only) · POST resend (re-sends the confirmation emails / WhatsApp PDF)
+//   GET clients · POST client-add / client-action / client-delete (people to approach; nothing is ever sent from here)
 //   GET visitors (anonymous visit log for the Visitors tab — independent of the booking store)
 // Everything except login/logout/session requires the signed admin cookie. Client data is never
 // served by any public endpoint.
@@ -83,6 +85,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Visitor intelligence (observed / voluntary / estimates). Below the auth gate above, independent of the booking store.
     if (action.startsWith("intel-")) return handleIntelAdmin(req, res, action);
+
+    // Clients tab (people to approach). Its own Redis key; only "to_lead" touches the booking store.
+    if (action.startsWith("client")) {
+      if (action === "clients" && req.method === "GET") return res.status(200).json({ clients: await listProspects() });
+      if (req.method !== "POST") return res.status(404).json({ error: "Not found." });
+      if (!sameOrigin(req)) return res.status(403).json({ error: "Forbidden." });
+      const b = (req.body ?? {}) as Record<string, unknown>;
+      if (action === "client-add") return res.status(200).json({ client: await addProspect(b) });
+      if (action === "client-action") return res.status(200).json({ client: await actOnProspect(b.action === "to_lead" ? getStore() : null, b.id, b.action) });
+      if (action === "client-delete") { await deleteProspect(b.id); return res.status(200).json({ deleted: true }); }
+      return res.status(404).json({ error: "Not found." });
+    }
 
     const store = getStore();
 

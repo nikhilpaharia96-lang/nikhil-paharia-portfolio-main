@@ -1,0 +1,89 @@
+/**
+ * Client acquisition ("Clients" tab): people Nikhil wants to approach. A prospect is NOT a lead — it becomes one only
+ * after they reply (see api/_lib/prospects.ts). Nothing here sends anything: the owner reads, sends and marks as sent.
+ */
+import { SERVICE_PRICES, type ServiceSlug } from "./servicePricing.js";
+
+export const PROSPECT_KINDS = ["new", "past"] as const;          // new business · past client (check-in / referral)
+export const PROSPECT_LANGS = ["hinglish", "hindi", "english"] as const;
+export const PROSPECT_STATUSES = ["to_contact", "contacted", "replied", "won", "lost", "stop"] as const;
+export const PROSPECT_ACTIONS = ["sent", "replied", "won", "lost", "stop", "to_lead"] as const;
+export type ProspectKind = (typeof PROSPECT_KINDS)[number];
+export type ProspectLang = (typeof PROSPECT_LANGS)[number];
+export type ProspectStatus = (typeof PROSPECT_STATUSES)[number];
+export type ProspectAction = (typeof PROSPECT_ACTIONS)[number];
+
+export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
+  to_contact: "Message bhejna hai", contacted: "Message gaya", replied: "Jawab aaya",
+  won: "Client bana", lost: "Nahi chahiye", stop: "Dobara message nahi",
+};
+
+/** First message + 2 follow-ups (day 3 and day 7), then stop. */
+export const MAX_SENDS = 3;
+export const DAILY_TARGET = 10;
+
+export interface Prospect {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  phone: string;         // 10 digits or ""
+  instagram: string;     // handle without @, or ""
+  area: string;
+  service: ServiceSlug;
+  kind: ProspectKind;
+  lang: ProspectLang;
+  /** new: one true thing seen about the business · past: the work done for them */
+  observation: string;
+  status: ProspectStatus;
+  sends: string[];       // IST dates (YYYY-MM-DD), one per message actually sent
+  nextAt: string;        // next follow-up date, or ""
+  leadId?: string;
+}
+
+/** Due today: never contacted, or a follow-up date that has arrived. */
+export const isProspectDue = (p: Prospect, today: string): boolean =>
+  p.status === "to_contact" || (p.status === "contacted" && !!p.nextAt && p.nextAt <= today);
+
+/** The next message for this prospect. Short, one true observation, one small question, never a price. */
+export function draftMessage(p: Pick<Prospect, "name" | "service" | "kind" | "lang" | "observation" | "status" | "sends" | "area">): string {
+  const n = p.name;
+  const work = SERVICE_PRICES[p.service].title;
+  const o = p.observation.trim().replace(/[.।\s]+$/, "");
+  const pick = (hinglish: string, hindi: string, english: string) => ({ hinglish, hindi, english })[p.lang];
+
+  if (p.status === "replied" || p.status === "won") {
+    return pick(
+      `${n} ji, ek chhoti madad chahiye thi. Aapki pehchaan mein kisi ko website ya video ka kaam ho to mera number de denge?`,
+      `${n} जी, एक छोटी मदद चाहिए थी। आपकी पहचान में किसी को वेबसाइट या वीडियो का काम हो तो मेरा नंबर दे देंगे?`,
+      `Hi ${n}, a small favour: if someone you know needs a website or video work, could you share my number?`,
+    );
+  }
+  if (p.sends.length === 1) {
+    return pick(
+      `Namaste ${n} ji, bas yaad dila raha tha. Kya main 2 line ka idea bhej doon?`,
+      `नमस्ते ${n} जी, बस याद दिला रहा था। क्या मैं 2 लाइन का आइडिया भेज दूँ?`,
+      `Hi ${n}, just a quick reminder. Shall I send a 2-line idea?`,
+    );
+  }
+  if (p.sends.length >= 2) {
+    return pick(
+      `Namaste ${n} ji, ye mera aakhri message hai taaki aapko baar-baar pareshaan na karun. Kabhi zaroorat ho to bas "Hi" bhej dena.`,
+      `नमस्ते ${n} जी, यह मेरा आखिरी मैसेज है ताकि आपको बार-बार परेशान न करूँ। कभी ज़रूरत हो तो बस "Hi" भेज दीजिए।`,
+      `Hi ${n}, this is my last message so I don't keep bothering you. If you ever need help, just send "Hi".`,
+    );
+  }
+  if (p.kind === "past") {
+    const done = o || work;
+    return pick(
+      `Namaste ${n} ji, main Nikhil. Aapke liye ${done} ka kaam kiya tha, wo theek chal raha hai? Koi chhota change chahiye to bata dena.`,
+      `नमस्ते ${n} जी, मैं निखिल। आपके लिए ${done} का काम किया था, वह ठीक चल रहा है? कोई छोटा बदलाव चाहिए तो बताइए।`,
+      `Hi ${n}, this is Nikhil. I worked on ${done} for you. Is it going well? Tell me if you need any small change.`,
+    );
+  }
+  return pick(
+    `Namaste ${n} ji, main Nikhil, Guwahati se. ${o}. Iske liye ek chhota sa idea hai, bhej doon?`,
+    `नमस्ते ${n} जी, मैं निखिल, गुवाहाटी से। ${o}। इसके लिए एक छोटा सा आइडिया है, भेज दूँ?`,
+    `Hi ${n}, I'm Nikhil from Guwahati. ${o}. I have a small idea for this. Shall I send it?`,
+  );
+}

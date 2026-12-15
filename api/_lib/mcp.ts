@@ -9,6 +9,8 @@ import { BookingError, saveQuickLead } from "./bookingService.js";
 import { buildInquiryDeps } from "./bookingRuntime.js";
 import { getStore, StoreNotConfiguredError } from "./bookingStore.js";
 import { getClientIp } from "./rateLimit.js";
+import { PROSPECT_KINDS, PROSPECT_LANGS, PROSPECT_STATUSES, draftMessage, isProspectDue } from "../../shared/prospects.js";
+import { addProspect, listProspects } from "./prospects.js";
 import { oauthAccessValid, resourceMetadataUrl } from "./mcpOauth.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
@@ -183,6 +185,27 @@ const TOOLS: Tool[] = [
       if (a.confirm !== true) throw new BookingError(400, "Set confirm=true after the owner has confirmed the amount received.");
       const b = await findLead(a.ref);
       return lead(await recordManualPayment(getStore(), b.id, { milestone: a.milestone, amount: a.amount_inr, note: a.note }));
+    },
+  },
+  {
+    name: "add_prospect", title: "Add someone to approach", owner: true,
+    description: "Add a business or past client to the Clients tab. Nothing is sent. For kind=new, observation must be one TRUE thing seen about that business (never invent one).",
+    inputSchema: obj({
+      name: { type: "string" }, service: SLUG, observation: { type: "string", description: "new: what you saw · past: the work done for them" },
+      kind: { type: "string", enum: [...PROSPECT_KINDS] }, lang: { type: "string", enum: [...PROSPECT_LANGS] },
+      phone: { type: "string", description: "Public business mobile, 10 digits" }, instagram: { type: "string" }, area: { type: "string" },
+    }, ["name", "service"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => addProspect(a),
+  },
+  {
+    name: "list_prospects", title: "People to approach", owner: true, description: `Clients tab entries with the next message draft. ${DATA_NOTE}`,
+    inputSchema: obj({ status: { type: "string", enum: [...PROSPECT_STATUSES] }, due: { type: "boolean", description: "Only those to message today" }, limit: { type: "integer", minimum: 1, maximum: 50 } }),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => {
+      const today = istToday();
+      const rows = (await listProspects()).filter((p) => (!a.status || p.status === a.status) && (!a.due || isProspectDue(p, today)));
+      return { total: rows.length, prospects: rows.slice(0, Math.min(Math.max(Number(a.limit) || 20, 1), 50)).map((p) => ({ ...p, nextMessage: draftMessage(p) })) };
     },
   },
   {
