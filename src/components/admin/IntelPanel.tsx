@@ -332,7 +332,6 @@ export default function IntelPanel({ onLogout }: { onLogout: () => void }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Intelligence sections">
         {VIEWS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={view === k && !vid} onClick={() => { setView(k); setVid(null); }} className={`${pill} ${view === k && !vid ? "bg-primary text-white" : "border border-slate-200 bg-white/80 text-slate-600"}`}>{l}</button>)}
-        <button type="button" onClick={onLogout} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-xs font-bold text-slate-600"><LogOut className="h-3.5 w-3.5" /> Log out</button>
       </div>
       {vid ? <Profile vid={vid} back={() => setVid(null)} onLogout={onLogout} /> : (
         <>

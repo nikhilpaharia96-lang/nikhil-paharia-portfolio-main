@@ -122,7 +122,6 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
         <div><h2 className="font-serif text-2xl font-black uppercase text-slate-900">Documents</h2><p className="text-sm text-slate-500">Invoice, receipt, agreement, NDA, handover and store policies.</p></div>
         <div className="flex gap-2">
           <button onClick={() => switchType(T)} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700"><FilePlus2 className="h-4 w-4" />Reset</button>
-          <button onClick={onLogout} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700"><LogOut className="h-4 w-4" />Log out</button>
         </div>
       </div>
 

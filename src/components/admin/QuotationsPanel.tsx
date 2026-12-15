@@ -113,7 +113,6 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
         </div>
         <div className="flex gap-2">
           <button onClick={newOne} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700"><FilePlus2 className="h-4 w-4" />New</button>
-          <button onClick={onLogout} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700"><LogOut className="h-4 w-4" />Log out</button>
         </div>
       </div>
 

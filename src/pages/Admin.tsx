@@ -103,6 +103,7 @@ export default function Admin() {
             ))}
           </div>
           <a href="/" target="_blank" rel="noopener noreferrer" className="hidden shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 md:inline-flex"><ExternalLink className="h-3.5 w-3.5" />View site</a>
+          <button type="button" onClick={logout} aria-label="Sign out" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-3 py-2 text-xs font-bold text-white"><LogOut className="h-3.5 w-3.5" /><span className="hidden sm:inline">Sign out</span></button>
         </div>
       </div>
       {/* Leads stays mounted (just hidden) so its filters/scroll survive switching tabs. */}
@@ -200,7 +201,6 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         <div className="flex flex-wrap gap-2">
           <button onClick={() => data.refetch()} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700"><RefreshCw className={`h-4 w-4 ${data.isFetching ? "animate-spin" : ""}`} />Refresh</button>
           <button onClick={() => exportCsv(list)} disabled={!list.length} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 disabled:opacity-40"><Download className="h-4 w-4" />CSV ({list.length})</button>
-          <button onClick={onLogout} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white"><LogOut className="h-4 w-4" />Sign out</button>
         </div>
       </header>
 

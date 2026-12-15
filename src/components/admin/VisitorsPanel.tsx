@@ -83,9 +83,6 @@ export default function VisitorsPanel({ onLogout }: { onLogout: () => void }) {
             className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white">
             Clarity <ExternalLink className="h-3.5 w-3.5" />
           </a>
-          <button type="button" onClick={onLogout} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-xs font-bold text-slate-600">
-            <LogOut className="h-3.5 w-3.5" /> Log out
-          </button>
         </div>
       </header>
 
@@ -102,7 +99,7 @@ export default function VisitorsPanel({ onLogout }: { onLogout: () => void }) {
       </div>
 
       {q.isLoading && <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-primary" />}
-      {q.isError && <p role="alert" className="mt-4 text-sm text-red-600">Could not load visitor data. {(q.error as Error).message}</p>}
+      {q.isError && <p role="alert" className="mt-4 flex items-center gap-3 rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700"><span className="flex-1">Could not load visitor data. {(q.error as Error).message}</span><button type="button" onClick={() => q.refetch()} className="rounded-full bg-white px-4 py-1.5 text-xs font-bold shadow-sm">Retry</button></p>}
 
       {q.data && !q.data.storage && (
         <section className={`${card} mt-5 text-sm leading-relaxed text-slate-700`}>
