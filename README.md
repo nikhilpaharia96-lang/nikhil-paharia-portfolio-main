@@ -87,7 +87,9 @@ admin function (`api/admin/[action].ts`, action `mcp`) so the project stays with
   `update_lead` (status / follow-up / note), `record_payment` (needs `confirm: true`), `visitor_summary`. Leads can't be deleted via MCP.
 - Set `MCP_OWNER_TOKEN` (≥ 32 chars) in Vercel → redeploy. Without it the owner tools stay off.
 - Claude Code: `claude mcp add --transport http nikhil https://<your-domain>/mcp` (add `--header "Authorization: Bearer <token>"` for owner tools).
-- Claude.ai / ChatGPT / Cursor: add a custom MCP connector with that URL (clients that only support OAuth can use the public tools).
+- **Claude app / ChatGPT (owner tools, no token header needed):** add a custom connector with `https://<your-domain>/mcp/owner`.
+  It opens a sign-in page — enter the admin password once. This is OAuth 2.1 + PKCE (`api/_lib/mcpOauth.ts`, stateless signed tokens,
+  access 1 h / refresh 30 days; changing `ADMIN_PASSWORD` revokes all of them). For public tools only, use `/mcp`.
 
 ## Deployment
 

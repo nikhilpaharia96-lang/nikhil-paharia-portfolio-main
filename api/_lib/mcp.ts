@@ -9,6 +9,7 @@ import { BookingError, saveQuickLead } from "./bookingService.js";
 import { buildInquiryDeps } from "./bookingRuntime.js";
 import { getStore, StoreNotConfiguredError } from "./bookingStore.js";
 import { getClientIp } from "./rateLimit.js";
+import { oauthAccessValid, resourceMetadataUrl } from "./mcpOauth.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
 /**
@@ -233,15 +234,21 @@ export async function handleMcp(req: VercelRequest, res: VercelResponse): Promis
   if ((await incrWindow(`mcp:${ipKey}`, 60)) > 120) { res.status(429).json({ error: "Too many requests." }); return; }
 
   const auth = Array.isArray(req.headers.authorization) ? req.headers.authorization[0] : req.headers.authorization;
+  const wantOwner = req.query.tier === "owner"; // /mcp/owner: must authenticate (so OAuth clients get a 401 challenge and sign in)
+  const challenge = () => res.setHeader("WWW-Authenticate", `Bearer realm="nikhil-portfolio-mcp", resource_metadata="${resourceMetadataUrl(req)}"`);
   let owner = false;
   if (auth) {
-    owner = ownerTokenMatches(auth);
+    const bearer = /^Bearer\s+(\S+)$/i.exec(auth)?.[1];
+    owner = ownerTokenMatches(auth) || oauthAccessValid(bearer);
     if (!owner) {
       if ((await incrWindow(`mcp-auth:${ipKey}`, 900)) > 10) { res.status(429).json({ error: "Too many attempts." }); return; }
       await new Promise((r) => setTimeout(r, 400));
-      res.setHeader("WWW-Authenticate", 'Bearer realm="nikhil-portfolio-mcp"');
-      res.status(401).json({ error: "Invalid token." }); return;
+      challenge();
+      res.status(401).json({ error: "Invalid or expired token." }); return;
     }
+  } else if (wantOwner) {
+    challenge();
+    res.status(401).json({ error: "Authorization required." }); return;
   }
 
   let body: unknown = req.body;

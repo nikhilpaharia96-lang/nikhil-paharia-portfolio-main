@@ -2,7 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/mcp", "destination": "/api/admin/mcp" },
-    { "source": "/((?!api/|mcp).*)", "destination": "/index.html" }
+    { "source": "/mcp/owner", "destination": "/api/admin/mcp?tier=owner" },
+    { "source": "/.well-known/oauth-protected-resource/mcp/owner", "destination": "/api/admin/oauth-resource" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/api/admin/oauth-resource" },
+    { "source": "/.well-known/oauth-authorization-server", "destination": "/api/admin/oauth-meta" },
+    { "source": "/.well-known/oauth-authorization-server/(.*)", "destination": "/api/admin/oauth-meta" },
+    { "source": "/oauth/register", "destination": "/api/admin/oauth-register" },
+    { "source": "/oauth/authorize", "destination": "/api/admin/oauth-authorize" },
+    { "source": "/oauth/token", "destination": "/api/admin/oauth-token" },
+    { "source": "/((?!api/|mcp|oauth/|\\.well-known/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
