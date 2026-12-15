@@ -87,3 +87,38 @@ export function draftMessage(p: Pick<Prospect, "name" | "service" | "kind" | "la
     `Hi ${n}, I'm Nikhil from Guwahati. ${o}. I have a small idea for this. Shall I send it?`,
   );
 }
+
+const SITE = "https://www.nikhilpaharia.online";
+
+/** The service page on the portfolio, to show work along with a message. */
+export const sampleLink = (service: ServiceSlug): string => `${SITE}/services/${service}`;
+
+/** Ready answers for the usual replies. No discounts, no guarantees; the only price is the listed starting price. */
+export function replyOptions(p: Pick<Prospect, "service" | "lang">): { label: string; text: string }[] {
+  const s = SERVICE_PRICES[p.service];
+  const price = `₹${s.startingPrice.toLocaleString("en-IN")}${s.unit}`;
+  const link = sampleLink(p.service);
+  const r = (label: string, hinglish: string, hindi: string, english: string) => ({ label, text: { hinglish, hindi, english }[p.lang] });
+  return [
+    r("Price kitna?",
+      `${s.title} ${price} se shuru hota hai. Exact quote aapki zaroorat jaan kar dunga. Aapko kya-kya chahiye?`,
+      `${s.title} ${price} से शुरू होता है। सही कीमत आपकी ज़रूरत जानकर बताऊँगा। आपको क्या-क्या चाहिए?`,
+      `${s.title} starts at ${price}. I will give an exact quote once I know what you need. What do you need?`),
+    r("Mehenga hai",
+      `Samajh sakta hoon. Aapka budget kya hai? Usmein sabse zaroori kaam pehle karne ka tareeka dekhte hain.`,
+      `समझ सकता हूँ। आपका बजट क्या है? उसमें सबसे ज़रूरी काम पहले करने का तरीका देखते हैं।`,
+      `I understand. What is your budget? Let's see how to do the most important part first within it.`),
+    r("Kaam dikhao",
+      `Zaroor. Yahan dekh sakte hain: ${link}\nAapko kis tarah ka kaam chahiye?`,
+      `ज़रूर। यहाँ देख सकते हैं: ${link}\nआपको किस तरह का काम चाहिए?`,
+      `Sure. You can see it here: ${link}\nWhat kind of work do you need?`),
+    r("Baad mein",
+      `Bilkul. Jab sahi lage, bas "Hi" bhej dena. Tab tak ye dekh lijiye: ${link}`,
+      `बिल्कुल। जब सही लगे, बस "Hi" भेज दीजिए। तब तक यह देख लीजिए: ${link}`,
+      `Of course. Just send "Hi" when the time is right. Meanwhile, have a look: ${link}`),
+    r("Haan, batao",
+      `Badhiya. 10 minute ki call kar lein? Aap kab free hain?`,
+      `बढ़िया। 10 मिनट की कॉल कर लें? आप कब फ्री हैं?`,
+      `Great. Can we have a 10-minute call? When are you free?`),
+  ];
+}

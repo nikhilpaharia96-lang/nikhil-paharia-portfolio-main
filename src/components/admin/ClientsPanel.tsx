@@ -6,7 +6,7 @@ import { Copy, Loader2, MapPin, Phone, Plus, Trash2 } from "lucide-react";
 import { istToday } from "../../../shared/booking";
 import { SERVICE_PRICES, SERVICE_SLUGS } from "../../../shared/servicePricing";
 import {
-  DAILY_TARGET, MAX_SENDS, PROSPECT_STATUS_LABELS, draftMessage, isProspectDue,
+  DAILY_TARGET, MAX_SENDS, PROSPECT_STATUS_LABELS, draftMessage, isProspectDue, replyOptions, sampleLink,
   type Prospect, type ProspectAction,
 } from "../../../shared/prospects";
 
@@ -88,6 +88,8 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
   const talking = p.status === "replied" || p.status === "won";
   const copy = () => navigator.clipboard.writeText(msg).then(() => toast.success("Message copy ho gaya"), () => toast.error("Copy nahi hua"));
 
+  const replies = p.status === "contacted" || p.status === "replied";
+
   return (
     <li className={card}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -97,10 +99,17 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">{PROSPECT_STATUS_LABELS[p.status]}{p.nextAt ? ` · follow-up ${p.nextAt}` : ""}</span>
       </div>
-      {(canSend || talking) && (
+      {(canSend || talking || replies) && (
         <>
           <textarea aria-label={`Message for ${p.name}`} className={`${input} mt-3 min-h-[92px]`} value={msg} onChange={(e) => setEdited(e.target.value)} />
+          {replies && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Unhone kaha:</span>
+              {replyOptions(p).map((r) => <button key={r.label} type="button" className={chip} onClick={() => setEdited(r.text)}>{r.label}</button>)}
+            </div>
+          )}
           <div className="mt-2 flex flex-wrap gap-2">
+            {!msg.includes(sampleLink(p.service)) && <button type="button" className={chip} onClick={() => setEdited(`${msg}\n${sampleLink(p.service)}`)}>+ Kaam ka link</button>}
             {p.phone && <a className={chip} href={`https://wa.me/91${p.phone}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer"><SiWhatsapp className="h-3.5 w-3.5 text-emerald-600" />WhatsApp</a>}
             {p.instagram && <a className={chip} href={`https://ig.me/m/${p.instagram}`} target="_blank" rel="noreferrer" onClick={copy}><SiInstagram className="h-3.5 w-3.5 text-pink-600" />Instagram</a>}
             {p.phone && <a className={chip} href={`tel:+91${p.phone}`}><Phone className="h-3.5 w-3.5" />Call</a>}

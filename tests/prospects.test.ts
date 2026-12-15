@@ -62,3 +62,13 @@ test("prospects: admin API needs a session", async () => {
     assert.equal(status, 401);
   }
 });
+
+test("prospects: ready replies use only the listed starting price and no promises", async () => {
+  const { replyOptions } = await import("../shared/prospects.js");
+  for (const lang of ["hinglish", "hindi", "english"] as const) {
+    const texts = replyOptions({ service: "video-editing", lang }).map((r) => r.text);
+    assert.match(texts[0], /₹499/);
+    assert.equal(texts.filter((t) => t.includes("₹")).length, 1);
+    assert.ok(texts.some((t) => t.includes("https://www.nikhilpaharia.online/services/video-editing")));
+  }
+});
