@@ -3,6 +3,7 @@
  * after they reply (see api/_lib/prospects.ts). Nothing here sends anything: the owner reads, sends and marks as sent.
  */
 import { SERVICE_PRICES, type ServiceSlug } from "./servicePricing.js";
+import { SERVICE_INFO } from "./serviceInfo.js";
 
 export const PROSPECT_KINDS = ["new", "past"] as const;          // new business · past client (check-in / referral)
 export const PROSPECT_LANGS = ["hinglish", "hindi", "english"] as const;
@@ -116,9 +117,63 @@ export function replyOptions(p: Pick<Prospect, "service" | "lang">): { label: st
       `Bilkul. Jab sahi lage, bas "Hi" bhej dena. Tab tak ye dekh lijiye: ${link}`,
       `बिल्कुल। जब सही लगे, बस "Hi" भेज दीजिए। तब तक यह देख लीजिए: ${link}`,
       `Of course. Just send "Hi" when the time is right. Meanwhile, have a look: ${link}`),
+    r("Kitne din?",
+      `Aam taur par ${SERVICE_INFO[p.service].delivery} lagte hain. Aapko kab tak chahiye?`,
+      `आम तौर पर ${SERVICE_INFO[p.service].delivery} लगते हैं। आपको कब तक चाहिए?`,
+      `It usually takes ${SERVICE_INFO[p.service].delivery}. By when do you need it?`),
+    r("Advance kyun?",
+      `Kaam shuru karne ke liye chhota token hota hai, baaki payment kaam ke hisaab se hissoon mein. Sab pehle likh kar dunga.`,
+      `काम शुरू करने के लिए छोटा टोकन होता है, बाकी पेमेंट काम के हिसाब से हिस्सों में। सब पहले लिखकर दूँगा।`,
+      `There is a small token to start, and the rest is paid in stages as the work moves. I will put it all in writing first.`),
+    r("Pehle se hai",
+      `Ye to achhi baat hai. Kabhi extra kaam ya backup chahiye ho to bata dijiyega.`,
+      `यह तो अच्छी बात है। कभी अतिरिक्त काम या बैकअप चाहिए हो तो बताइएगा।`,
+      `That's good. If you ever need extra help or a backup, just tell me.`),
+    r("Bharosa kaise?",
+      `Samajh sakta hoon. Mera kaam yahan dekh lijiye: ${link}\nChahein to pehle ek chhoti call kar lete hain.`,
+      `समझ सकता हूँ। मेरा काम यहाँ देख लीजिए: ${link}\nचाहें तो पहले एक छोटी कॉल कर लेते हैं।`,
+      `I understand. You can see my work here: ${link}\nWe can also have a short call first.`),
+    r("Pata nahi / kuch aur",
+      `Achha sawal hai. Main check karke aapko pakka jawab deta hoon.`,
+      `अच्छा सवाल है। मैं देखकर आपको पक्का जवाब देता हूँ।`,
+      `Good question. Let me check and give you a proper answer.`),
     r("Haan, batao",
       `Badhiya. 10 minute ki call kar lein? Aap kab free hain?`,
       `बढ़िया। 10 मिनट की कॉल कर लें? आप कब फ्री हैं?`,
       `Great. Can we have a 10-minute call? When are you free?`),
   ];
 }
+
+/** Words that mean "do not message me". No reply is suggested: the owner should press "Message band". */
+const STOP = /\bstop\b|unsubscribe|not interested|mat (bhej|karo|karna)|(message|msg) (band|na karein)|interest(ed)? nahi|nahi chahiye|मत भेज|नहीं चाहिए/i;
+
+/** Checked in order: the first match wins. */
+const INTENTS: [RegExp, string][] = [
+  [/mehe?nga|mahanga|costly|expensive|zyada (hai|lag)|budget (kam|nahi)|discount|kam (karo|kijiye)|महंगा|महँगा/i, "Mehenga hai"],
+  [/advance|token|pehle paisa|payment pehle|एडवांस/i, "Advance kyun?"],
+  [/price|rate|charge|kitn[ae] (ka|ke|paisa|rupa?ye|lagega)|cost|fees?\b|कीमत|कितने (का|के|रुपये)|दाम/i, "Price kitna?"],
+  [/kitne din|kab tak|time lag|how long|delivery|कितने दिन|कब तक/i, "Kitne din?"],
+  [/bharosa|trust|fraud|scam|guarantee|भरोसा/i, "Bharosa kaise?"],
+  [/already|pehle se|koi (aur )?(hai|karta)|developer hai|editor hai|पहले से/i, "Pehle se hai"],
+  [/sample|portfolio|kaam dikha|work|example|काम दिखा|सैंपल/i, "Kaam dikhao"],
+  [/baad (mein|me)|later|soch|abhi nahi|बाद में|सोच/i, "Baad mein"],
+  [/^\s*(haan?|yes|ok(ay)?|thik|theek|sure|batao|bhej(o| do| dijiye)|हाँ|हां|ठीक)\b|interested|call kar/i, "Haan, batao"],
+];
+
+/** Picks a ready reply for a pasted client message. Plain keyword matching: the owner reads it before sending. */
+export function suggestReply(message: string, p: Pick<Prospect, "service" | "lang">): { stop: boolean; label: string; text: string } {
+  const m = message.trim();
+  if (STOP.test(m)) return { stop: true, label: "", text: "" };
+  const label = INTENTS.find(([re]) => re.test(m))?.[1] ?? "Pata nahi / kuch aur";
+  return { stop: false, ...replyOptions(p).find((o) => o.label === label)! };
+}
+
+/** What to say on a call, in order. */
+export const CALL_SCRIPT = [
+  "Namaste, main Nikhil. Abhi 10 minute baat kar sakte hain?",
+  "Aapka business kya hai, aur customer abhi aap tak kaise pahunchte hain?",
+  "Sabse badi dikkat kya hai jo aap theek karwana chahte hain?",
+  "Ye kab tak chahiye?",
+  "Aapne kitna budget socha hai?",
+  "Theek hai, main aaj hi likh kar bhejunga ki kya banega, kitne din aur kitna paisa.",
+];

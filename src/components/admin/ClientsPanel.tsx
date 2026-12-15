@@ -6,7 +6,7 @@ import { Copy, Loader2, MapPin, Phone, Plus, Trash2 } from "lucide-react";
 import { istToday } from "../../../shared/booking";
 import { SERVICE_PRICES, SERVICE_SLUGS } from "../../../shared/servicePricing";
 import {
-  DAILY_TARGET, MAX_SENDS, PROSPECT_STATUS_LABELS, draftMessage, isProspectDue, replyOptions, sampleLink,
+  CALL_SCRIPT, DAILY_TARGET, MAX_SENDS, PROSPECT_STATUS_LABELS, draftMessage, isProspectDue, replyOptions, sampleLink, suggestReply,
   type Prospect, type ProspectAction,
 } from "../../../shared/prospects";
 
@@ -89,6 +89,13 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
   const copy = () => navigator.clipboard.writeText(msg).then(() => toast.success("Message copy ho gaya"), () => toast.error("Copy nahi hua"));
 
   const replies = p.status === "contacted" || p.status === "replied";
+  const [theirs, setTheirs] = useState("");
+  const [note, setNote] = useState("");
+  const suggest = () => {
+    const r = suggestReply(theirs, p);
+    if (r.stop) { setEdited("Theek hai, ab message nahi aayega. Dhanyavaad."); setNote("Unhone mana kiya hai. Ye ek jawab bhej kar \"Message band\" dabao."); return; }
+    setEdited(r.text); setNote(`"${r.label}" wala jawab chuna hai. Bhejne se pehle padh lo.`);
+  };
 
   return (
     <li className={card}>
@@ -103,9 +110,16 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
         <>
           <textarea aria-label={`Message for ${p.name}`} className={`${input} mt-3 min-h-[92px]`} value={msg} onChange={(e) => setEdited(e.target.value)} />
           {replies && (
+            <div className="mt-2 flex gap-2">
+              <input aria-label={`Message from ${p.name}`} className={input} value={theirs} onChange={(e) => setTheirs(e.target.value)} placeholder="Client ka message yahan paste karo" />
+              <button type="button" className={`${chip} shrink-0`} disabled={!theirs.trim()} onClick={suggest}>Jawab banao</button>
+            </div>
+          )}
+          {note && <p role="status" className="mt-1 text-xs font-semibold text-slate-600">{note}</p>}
+          {replies && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Unhone kaha:</span>
-              {replyOptions(p).map((r) => <button key={r.label} type="button" className={chip} onClick={() => setEdited(r.text)}>{r.label}</button>)}
+              {replyOptions(p).map((r) => <button key={r.label} type="button" className={chip} onClick={() => { setEdited(r.text); setNote(""); }}>{r.label}</button>)}
             </div>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
@@ -116,6 +130,12 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
             <button type="button" className={chip} onClick={copy}><Copy className="h-3.5 w-3.5" />Copy</button>
           </div>
         </>
+      )}
+      {replies && (
+        <details className="mt-3 text-sm text-slate-700">
+          <summary className="cursor-pointer text-xs font-bold text-primary">Call par kya bolna hai</summary>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">{CALL_SCRIPT.map((l) => <li key={l}>{l}</li>)}</ol>
+        </details>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
         {canSend && <button type="button" disabled={busy || sentToday} onClick={() => act("sent")} className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{sentToday ? "Aaj bhej diya" : "Maine bhej diya"}</button>}

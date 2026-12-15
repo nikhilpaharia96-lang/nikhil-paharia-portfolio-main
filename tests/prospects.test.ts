@@ -72,3 +72,17 @@ test("prospects: ready replies use only the listed starting price and no promise
     assert.ok(texts.some((t) => t.includes("https://www.nikhilpaharia.online/services/video-editing")));
   }
 });
+
+test("prospects: a pasted client message picks the right reply", async () => {
+  const { suggestReply } = await import("../shared/prospects.js");
+  const p = { service: "website-development", lang: "hinglish" } as const;
+  const label = (m: string) => { const r = suggestReply(m, p); return r.stop ? "STOP" : r.label; };
+  const cases: [string, string][] = [
+    ["Website ka price kya hai?", "Price kitna?"], ["kitne ka banega", "Price kitna?"], ["Bahut mehenga hai", "Mehenga hai"],
+    ["advance kyun dena hai", "Advance kyun?"], ["kitne din lagenge", "Kitne din?"], ["koi sample hai?", "Kaam dikhao"],
+    ["sochke batata hu", "Baad mein"], ["hamare paas pehle se developer hai", "Pehle se hai"], ["aap par bharosa kaise kare", "Bharosa kaise?"],
+    ["haan bhej do", "Haan, batao"], ["GST bill milega?", "Pata nahi / kuch aur"],
+    ["not interested", "STOP"], ["mujhe nahi chahiye", "STOP"], ["message mat bhejo", "STOP"],
+  ];
+  for (const [msg, want] of cases) assert.equal(label(msg), want, msg);
+});
