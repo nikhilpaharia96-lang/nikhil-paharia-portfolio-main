@@ -10,6 +10,7 @@ import { getClientIp } from "../_lib/rateLimit.js";
 import { verifyDigestRequest } from "../_lib/n8nHook.js";
 import { durableStoreConfigured, incrWindow, readVisits, VISIT_RETENTION_DAYS } from "../_lib/visitStore.js";
 import { handleIntelAdmin } from "../_lib/intelAdmin.js";
+import { handleMcp } from "../_lib/mcp.js";
 
 // ONE function for every admin action (keeps the project under Vercel Hobby's 12-function limit):
 //   POST login · POST logout · GET session · GET bookings · POST update · POST record-payment
@@ -24,6 +25,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const action = String(req.query.action ?? "");
 
   try {
+    // Model Context Protocol server, public at /mcp (rewrite in vercel.json). Own bearer-token auth — NOT the admin cookie.
+    if (action === "mcp") return await handleMcp(req, res);
+
     if (action === "session" && req.method === "GET") {
       return res.status(200).json({ authenticated: isAuthed(req), configured: adminConfigured() });
     }

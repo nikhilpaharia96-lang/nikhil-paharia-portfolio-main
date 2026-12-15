@@ -76,6 +76,19 @@ GitHub Actions (`.github/workflows/ci.yml`) runs type-checks, tests and a build 
   are set; sessions are HMAC-signed HttpOnly cookies; payment webhooks verify signatures; security headers are set
   in `vercel.json`. Never commit real keys — `.env*` files are git-ignored.
 
+## MCP server (connect any AI to the site)
+
+`POST https://<your-domain>/mcp` speaks the Model Context Protocol (Streamable HTTP). It runs inside the existing
+admin function (`api/admin/[action].ts`, action `mcp`) so the project stays within Vercel Hobby's 12-function limit.
+
+- **Public tools** (no login): `get_about`, `list_services`, `get_service`, `list_projects`, `estimate_quote`, `send_enquiry`
+  (creates a real lead, rate-limited, source `mcp`).
+- **Owner tools** (header `Authorization: Bearer <MCP_OWNER_TOKEN>`): `dashboard_summary`, `list_leads`, `get_lead`,
+  `update_lead` (status / follow-up / note), `record_payment` (needs `confirm: true`), `visitor_summary`. Leads can't be deleted via MCP.
+- Set `MCP_OWNER_TOKEN` (≥ 32 chars) in Vercel → redeploy. Without it the owner tools stay off.
+- Claude Code: `claude mcp add --transport http nikhil https://<your-domain>/mcp` (add `--header "Authorization: Bearer <token>"` for owner tools).
+- Claude.ai / ChatGPT / Cursor: add a custom MCP connector with that URL (clients that only support OAuth can use the public tools).
+
 ## Deployment
 
 Deploy on Vercel: the build output (`dist/`) is served statically and the `api/` folder becomes serverless
