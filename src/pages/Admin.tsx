@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import {
   Loader2, LogOut, RefreshCw, Search, Lock, Phone, Mail, Building2, CalendarDays, IndianRupee,
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
+  Users, Activity, Brain, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle,
 } from "lucide-react";
 import VisitorsPanel from "@/components/admin/VisitorsPanel";
 import IntelPanel from "@/components/admin/IntelPanel";
@@ -65,7 +66,14 @@ function exportCsv(rows: Booking[]) {
 
 export default function Admin() {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"leads" | "visitors" | "intelligence" | "quotations" | "documents">("leads");
+  type Tab = "leads" | "visitors" | "intelligence" | "quotations" | "documents";
+  const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
+    { id: "leads", label: "Leads", icon: Inbox }, { id: "visitors", label: "Visitors", icon: Users }, { id: "intelligence", label: "Intelligence", icon: Brain },
+    { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
+  ];
+  const fromHash = (): Tab => { const h = window.location.hash.slice(1) as Tab; return TABS.some((t) => t.id === h) ? h : "leads"; };
+  const [tab, setTabState] = useState<Tab>(fromHash);
+  const setTab = (t: Tab) => { setTabState(t); try { history.replaceState(null, "", `#${t}`); } catch { /* ignore */ } };
   useEffect(() => {
     const prev = document.title;
     const m = document.createElement("meta");
@@ -83,13 +91,19 @@ export default function Admin() {
   const logout = async () => { await api("logout", {}); qc.clear(); qc.invalidateQueries({ queryKey: ["admin"] }); };
   return (
     <Shell wide>
-      <div role="tablist" aria-label="Admin sections" className="mb-5 inline-flex rounded-full border border-white/60 bg-white/70 p-1 shadow-lg backdrop-blur-xl">
-        {(["leads", "visitors", "intelligence", "quotations", "documents"] as const).map((t) => (
-          <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`rounded-full px-5 py-2 text-sm font-bold capitalize transition-colors ${tab === t ? "bg-primary text-white" : "text-slate-600"}`}>
-            {t}
-          </button>
-        ))}
+      <div className="sticky top-0 z-30 -mx-4 mb-5 border-b border-white/70 bg-white/75 px-4 py-2.5 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <span className="hidden items-center gap-2 font-serif text-sm font-black uppercase tracking-wide text-slate-900 sm:flex"><Activity className="h-4 w-4 text-primary" />Admin</span>
+          <div role="tablist" aria-label="Admin sections" className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {TABS.map(({ id, label, icon: Icon }) => (
+              <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors ${tab === id ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}>
+                <Icon className="h-4 w-4" aria-hidden="true" />{label}
+              </button>
+            ))}
+          </div>
+          <a href="/" target="_blank" rel="noopener noreferrer" className="hidden shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 md:inline-flex"><ExternalLink className="h-3.5 w-3.5" />View site</a>
+        </div>
       </div>
       {/* Leads stays mounted (just hidden) so its filters/scroll survive switching tabs. */}
       <div hidden={tab !== "leads"}><Dashboard onLogout={logout} /></div>
@@ -190,8 +204,18 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         </div>
       </header>
 
-      {data.isLoading && <Loader2 className="mx-auto mt-20 h-8 w-8 animate-spin text-primary" />}
-      {data.isError && <p className="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700">{(data.error as Error).message}</p>}
+      {data.isLoading && (
+        <div aria-busy="true" className="animate-pulse">
+          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[78px] rounded-2xl bg-white/80" />)}</div>
+          <div className="grid gap-3 md:grid-cols-2">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-32 rounded-2xl bg-white/80" />)}</div>
+        </div>
+      )}
+      {data.isError && (
+        <div role="alert" className="mb-4 flex items-center gap-3 rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700">
+          <AlertCircle className="h-5 w-5 shrink-0" /><span className="flex-1">{(data.error as Error).message}</span>
+          <button onClick={() => data.refetch()} className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-rose-700 shadow-sm">Retry</button>
+        </div>
+      )}
 
       {s && (
         <>
@@ -260,7 +284,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
         <div className="relative sm:col-span-2 lg:col-span-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input value={f.q} onChange={(e) => patch({ q: e.target.value })} placeholder="Search name, phone, email, ref…" className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+          <input value={f.q} onChange={(e) => patch({ q: e.target.value })} placeholder="Search name, phone, email, ref…" className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+          {f.q && <button type="button" aria-label="Clear search" onClick={() => patch({ q: "" })} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100"><X className="h-4 w-4" /></button>}
         </div>
         <Sel value={f.status} onChange={(v) => patch({ status: v as Filters["status"] })}><option value="all">All statuses</option>{BOOKING_STATUSES.map((st) => <option key={st} value={st}>{STATUS_LABELS[st]}</option>)}</Sel>
         <Sel value={f.pay} onChange={(v) => patch({ pay: v as Filters["pay"] })}><option value="all">Any payment</option><option value="paid">Token paid</option><option value="pending">Payment pending</option><option value="failed">Payment failed</option></Sel>
@@ -276,10 +301,11 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 
       <div className="grid gap-3 md:grid-cols-2">
         {list.slice(0, shown).map((b) => (
-          <article key={b.id} className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur">
+          <article key={b.id} className={`rounded-2xl border border-white/70 border-l-4 bg-white/80 p-4 shadow-sm backdrop-blur transition hover:shadow-md ${isDue(b) ? "border-l-rose-400" : isFresh(b) ? "border-l-sky-400" : b.paymentStatus === "paid" ? "border-l-emerald-400" : "border-l-transparent"}`}>
             <button className="block w-full text-left" onClick={() => setOpenId(b.id)}>
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-extrabold uppercase text-primary">{b.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("")}</span>
+                <div className="min-w-0 flex-1">
                   <h2 className="flex items-center gap-2 truncate font-bold text-slate-900">{b.name}{isFresh(b) && <span className="rounded-full bg-sky-500 px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">New</span>}</h2>
                   <p className="truncate text-sm text-slate-500">{b.serviceTitle}{b.company ? ` · ${b.company}` : ""}</p>
                 </div>
@@ -307,7 +333,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         ))}
       </div>
       {list.length > shown && <button onClick={() => setShown((n) => n + PAGE)} className="mx-auto mt-5 block rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-bold text-slate-700">Show more ({list.length - shown} left)</button>}
-      {!data.isLoading && !list.length && <p className="py-16 text-center text-sm text-slate-500">No leads match.</p>}
+      {!data.isLoading && !list.length && <div className="py-16 text-center text-sm text-slate-500"><Inbox className="mx-auto mb-3 h-10 w-10 text-slate-300" />{data.data?.bookings.length ? "No leads match these filters." : "No leads yet — they'll show up here."}{filtered && <button onClick={() => { setF(DEFAULT_FILTERS); setShown(PAGE); }} className="mt-3 block w-full font-bold text-primary">Clear filters</button>}</div>}
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">{open && <Detail key={open.id} b={open} onGone={() => setOpenId(null)} />}</SheetContent>
@@ -321,7 +347,7 @@ function Sel({ value, onChange, children }: { value: string; onChange: (v: strin
 }
 
 function Stat({ label, value, sub, accent, alert, onClick }: { label: string; value: string; sub?: string; accent?: boolean; alert?: boolean; onClick?: () => void }) {
-  const cls = `rounded-2xl border p-4 text-left backdrop-blur ${alert ? "border-rose-200 bg-rose-50" : accent ? "border-primary/20 bg-primary/10" : "border-white/70 bg-white/80"}`;
+  const cls = `min-h-[92px] rounded-2xl border p-4 text-left backdrop-blur ${alert ? "border-rose-200 bg-rose-50" : accent ? "border-primary/20 bg-primary/10" : "border-white/70 bg-white/80"}`;
   const body = (<><p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p><p className={`mt-1 font-mono text-xl font-extrabold ${alert ? "text-rose-700" : "text-slate-900"}`}>{value}</p>{sub && <p className="text-xs text-slate-500">{sub}</p>}</>);
   return onClick ? <button onClick={onClick} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-md`}>{body}</button> : <div className={cls}>{body}</div>;
 }
