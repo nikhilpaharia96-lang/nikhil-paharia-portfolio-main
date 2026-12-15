@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { adminConfigured, passwordMatches, sameOrigin } from "./adminAuth.js";
+import { adminConfigured, passwordMatches } from "./adminAuth.js";
 import { getClientIp } from "./rateLimit.js";
 import { claimOnce, incrWindow } from "./visitStore.js";
 
@@ -45,6 +45,19 @@ export function origin(req: VercelRequest): string {
 }
 export const resourceMetadataUrl = (req: VercelRequest) => `${origin(req)}/.well-known/oauth-protected-resource/mcp/owner`;
 
+/**
+ * The login form posts to our own page. Browsers differ on the Origin header for form posts (some send "null", some omit it,
+ * and the host can arrive via x-forwarded-host), so accept a matching host, or a missing/"null" Origin unless the browser says
+ * the request is cross-site. The admin password is still required, so this is only defence in depth.
+ */
+function formFromUs(req: VercelRequest): boolean {
+  const h = (k: string) => { const v = req.headers[k]; return Array.isArray(v) ? v[0] : v; };
+  if ((h("sec-fetch-site") ?? "") === "cross-site") return false;
+  const o = h("origin");
+  if (!o || o === "null") return true;
+  try { const host = new URL(o).host; return host === h("host") || host === h("x-forwarded-host"); } catch { return false; }
+}
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 const asObj = (b: unknown): Record<string, unknown> => {
   if (typeof b === "string") { try { return JSON.parse(b); } catch { return Object.fromEntries(new URLSearchParams(b)); } }
@@ -66,7 +79,7 @@ function page(res: VercelResponse, status: number, html: string) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https: http:; frame-ancestors 'none'; base-uri 'none'");
-  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Referrer-Policy", "same-origin");
   res.status(status).send(html);
 }
 
@@ -129,7 +142,7 @@ export async function handleOauth(req: VercelRequest, res: VercelResponse, actio
 
     if (req.method === "GET") { page(res, 200, loginPage(p, name)); return; }
     if (req.method !== "POST") { res.status(405).end(); return; }
-    if (!sameOrigin(req)) { page(res, 403, "Forbidden."); return; }
+    if (!formFromUs(req)) { page(res, 403, "Request blocked — open the sign-in page again from the app and retry."); return; }
     if ((await incrWindow(`mcp-oauth-login:${ipKey}`, 900)) > 5 || (await incrWindow("mcp-oauth-login:global", 3600)) > 60) { page(res, 429, loginPage(p, name, "Too many attempts. Try again in 15 minutes.")); return; }
     if (!passwordMatches(s(q.password, 200))) { await new Promise((r) => setTimeout(r, 500)); page(res, 401, loginPage(p, name, "Incorrect password.")); return; }
     back({ code: sign({ t: "code", exp: Date.now() + CODE_TTL, c: p.client_id, u: p.redirect_uri, ch: p.code_challenge, n: crypto.randomBytes(8).toString("hex") }) });
