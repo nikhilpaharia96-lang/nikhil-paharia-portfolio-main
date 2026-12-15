@@ -4,7 +4,7 @@ import { BOOKING_STATUSES, STATUS_LABELS, bookingRef, istToday, isBookingStatus,
 import { SERVICE_PRICES, SERVICE_SLUGS, computeQuote, normalizeSplit, validateTotal, formatINR, isServiceSlug } from "../../shared/servicePricing.js";
 import { SERVICE_INFO } from "../../shared/serviceInfo.js";
 import { OWNER, PROJECT_SUMMARIES } from "../../shared/portfolioFacts.js";
-import { computeStats, recordManualPayment, updateBooking, amountPaid } from "./adminService.js";
+import { computeStats, createManualLead, recordManualPayment, updateBooking, amountPaid } from "./adminService.js";
 import { BookingError, saveQuickLead } from "./bookingService.js";
 import { buildInquiryDeps } from "./bookingRuntime.js";
 import { getStore, StoreNotConfiguredError } from "./bookingStore.js";
@@ -132,6 +132,30 @@ const TOOLS: Tool[] = [
     name: "get_lead", title: "Lead details", owner: true, description: `Everything about one lead: project brief, payments, notes, status history. ${DATA_NOTE}`,
     inputSchema: obj({ ref: { type: "string", description: "e.g. NP-1A2B3C4D" } }, ["ref"]), annotations: { readOnlyHint: true, openWorldHint: false },
     run: async (a) => { const b = await findLead(a.ref); return { ...lead(b), websiteType: b.websiteType, description: b.description, startDate: b.startDate, notes: b.notes, payments: b.payments.map((p) => ({ milestone: p.milestone, amount: p.amount, method: p.method, at: p.at })), statusHistory: b.statusHistory }; },
+  },
+  {
+    name: "create_lead", title: "Add a lead", owner: true,
+    description: "Add a new lead by hand (a call, WhatsApp chat or referral). Saved as an open enquiry in the dashboard; the client is NOT contacted. Needs name, 10-digit mobile and service.",
+    inputSchema: obj({
+      name: { type: "string" }, phone: { type: "string", description: "10-digit Indian mobile" }, service: SLUG, email: { type: "string" }, company: { type: "string" },
+      budget_inr: { type: "integer", description: "Optional, whole rupees" }, description: { type: "string", description: "What the client needs" },
+      source: { type: "string", description: "Where they came from, e.g. instagram, referral (default: manual)" }, follow_up_date: { type: "string", description: "YYYY-MM-DD" }, note: { type: "string" },
+    }, ["name", "phone", "service"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => lead(await createManualLead(getStore(), { name: a.name, phone: a.phone, service: a.service, email: a.email, company: a.company, budget: a.budget_inr, description: a.description, source: a.source, followUpAt: a.follow_up_date, notes: a.note })),
+  },
+  {
+    name: "whatsapp_link", title: "WhatsApp message link", owner: true,
+    description: "Turns a message you (the AI) wrote into a tap-to-send WhatsApp link for a lead. Nothing is sent automatically — the owner opens the link and presses send. Write the message in the language the client uses; keep it polite and specific.",
+    inputSchema: obj({ ref: { type: "string" }, message: { type: "string", description: "The message text (max 1000 chars)" }, log_note: { type: "boolean", description: "Also save the message in the lead's private notes" } }, ["ref", "message"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => {
+      const b = await findLead(a.ref);
+      const msg = str(a.message).slice(0, 1000);
+      if (!msg) throw new BookingError(400, "message is required.");
+      if (a.log_note === true) await updateBooking(getStore(), b.id, { notes: `${b.notes ? `${b.notes}\n` : ""}[${istToday()}] WhatsApp draft: ${msg}`.slice(0, 4000) });
+      return { to: `+91${b.phone}`, client: b.name, link: `https://wa.me/91${b.phone}?text=${encodeURIComponent(msg)}`, note: "Open the link on a phone or WhatsApp Web and press send." };
+    },
   },
   {
     name: "update_lead", title: "Update a lead", owner: true,

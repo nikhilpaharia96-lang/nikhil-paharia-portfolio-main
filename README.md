@@ -84,7 +84,7 @@ admin function (`api/admin/[action].ts`, action `mcp`) so the project stays with
 - **Public tools** (no login): `get_about`, `list_services`, `get_service`, `list_projects`, `estimate_quote`, `send_enquiry`
   (creates a real lead, rate-limited, source `mcp`).
 - **Owner tools** (header `Authorization: Bearer <MCP_OWNER_TOKEN>`): `dashboard_summary`, `list_leads`, `get_lead`,
-  `update_lead` (status / follow-up / note), `record_payment` (needs `confirm: true`), `visitor_summary`. Leads can't be deleted via MCP.
+  `create_lead` (add a lead by hand), `update_lead` (status / follow-up / note), `whatsapp_link` (turns an AI-written message into a tap-to-send wa.me link — nothing is auto-sent), `record_payment` (needs `confirm: true`), `visitor_summary`. Leads can't be deleted via MCP.
 - Set `MCP_OWNER_TOKEN` (≥ 32 chars) in Vercel → redeploy. Without it the owner tools stay off.
 - Claude Code: `claude mcp add --transport http nikhil https://<your-domain>/mcp` (add `--header "Authorization: Bearer <token>"` for owner tools).
 - **Claude app / ChatGPT (owner tools, no token header needed):** add a custom connector with `https://<your-domain>/mcp/owner`.

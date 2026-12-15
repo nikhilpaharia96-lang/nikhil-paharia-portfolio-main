@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   Loader2, LogOut, RefreshCw, Search, Lock, Phone, Mail, Building2, CalendarDays, IndianRupee,
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
-  Users, Activity, Brain, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle,
+  Users, Activity, Brain, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus,
 } from "lucide-react";
 import VisitorsPanel from "@/components/admin/VisitorsPanel";
 import IntelPanel from "@/components/admin/IntelPanel";
@@ -149,6 +149,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [f, setF] = useState<Filters>(DEFAULT_FILTERS);
   const [shown, setShown] = useState(PAGE);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [insights, setInsights] = useState(() => typeof window !== "undefined" && window.innerWidth >= 768);
   const patch = (p: Partial<Filters>) => { setF((x) => ({ ...x, ...p })); setShown(PAGE); };
 
@@ -199,6 +200,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <p className="text-sm text-slate-500">Bookings, payments and conversations{data.dataUpdatedAt ? ` · updated ${new Date(data.dataUpdatedAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : ""}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button onClick={() => setAdding(true)} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm"><Plus className="h-4 w-4" />Add lead</button>
           <button onClick={() => data.refetch()} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700"><RefreshCw className={`h-4 w-4 ${data.isFetching ? "animate-spin" : ""}`} />Refresh</button>
           <button onClick={() => exportCsv(list)} disabled={!list.length} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 disabled:opacity-40"><Download className="h-4 w-4" />CSV ({list.length})</button>
         </div>
@@ -335,9 +337,47 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {list.length > shown && <button onClick={() => setShown((n) => n + PAGE)} className="mx-auto mt-5 block rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-bold text-slate-700">Show more ({list.length - shown} left)</button>}
       {!data.isLoading && !list.length && <div className="py-16 text-center text-sm text-slate-500"><Inbox className="mx-auto mb-3 h-10 w-10 text-slate-300" />{data.data?.bookings.length ? "No leads match these filters." : "No leads yet — they'll show up here."}{filtered && <button onClick={() => { setF(DEFAULT_FILTERS); setShown(PAGE); }} className="mt-3 block w-full font-bold text-primary">Clear filters</button>}</div>}
 
+      <Sheet open={adding} onOpenChange={setAdding}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-md">{adding && <AddLead onDone={(id) => { setAdding(false); setOpenId(id); }} />}</SheetContent>
+      </Sheet>
+
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">{open && <Detail key={open.id} b={open} onGone={() => setOpenId(null)} />}</SheetContent>
       </Sheet>
+    </>
+  );
+}
+
+function AddLead({ onDone }: { onDone: (id: string) => void }) {
+  const qc = useQueryClient();
+  const [v, setV] = useState({ name: "", phone: "", service: SERVICE_SLUGS[0] as string, email: "", budget: "", source: "", followUpAt: "", description: "" });
+  const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value }));
+  const create = useMutation({
+    mutationFn: () => api<{ booking: Booking }>("create", { ...v, budget: v.budget ? Number(v.budget) : undefined }),
+    onSuccess: (r) => { toast.success("Lead added"); qc.invalidateQueries({ queryKey: ["admin", "bookings"] }); onDone(r.booking.id); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15";
+  const L = ({ t, children }: { t: string; children: ReactNode }) => <label className="block space-y-1"><span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t}</span>{children}</label>;
+  return (
+    <>
+      <SheetHeader className="text-left">
+        <SheetTitle className="font-serif text-xl font-black uppercase">Add lead</SheetTitle>
+        <SheetDescription>From a call, WhatsApp chat or referral. The client is not contacted.</SheetDescription>
+      </SheetHeader>
+      <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="mt-5 space-y-3 text-sm">
+        <L t="Name *"><input className={input} value={v.name} onChange={set("name")} maxLength={100} required autoFocus /></L>
+        <L t="WhatsApp number *"><input className={input} value={v.phone} onChange={set("phone")} inputMode="tel" placeholder="98765 43210" required /></L>
+        <L t="Service *"><select className={input} value={v.service} onChange={set("service")}>{SERVICE_SLUGS.map((sl) => <option key={sl} value={sl}>{SERVICE_PRICES[sl].title}</option>)}</select></L>
+        <div className="grid grid-cols-2 gap-3">
+          <L t="Budget (₹)"><input className={input} value={v.budget} onChange={set("budget")} inputMode="numeric" placeholder="Optional" /></L>
+          <L t="Follow-up"><input type="date" min={istToday()} className={input} value={v.followUpAt} onChange={set("followUpAt")} /></L>
+        </div>
+        <L t="Email"><input type="email" className={input} value={v.email} onChange={set("email")} placeholder="Optional" /></L>
+        <L t="Source"><input className={input} value={v.source} onChange={set("source")} placeholder="instagram, referral, call… (default: manual)" maxLength={80} /></L>
+        <L t="What do they need?"><textarea className={`${input} min-h-[90px]`} value={v.description} onChange={set("description")} maxLength={1000} /></L>
+        <button disabled={create.isPending || !v.name.trim() || !v.phone.trim()} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 font-bold text-white disabled:opacity-50">{create.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Add lead</button>
+      </form>
     </>
   );
 }

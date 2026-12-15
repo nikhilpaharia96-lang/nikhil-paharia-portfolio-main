@@ -1,9 +1,10 @@
 import crypto from "node:crypto";
 import {
-  BOOKING_STATUSES, isBookingStatus, istToday,
+  BOOKING_STATUSES, isBookingStatus, istToday, normalizePhone,
   type AdminStats, type Booking, type BookingStatus, type Milestone, type PaymentRecord,
 } from "../../shared/booking.js";
 import { BookingError } from "./bookingService.js";
+import { SERVICE_PRICES, computeQuote, isServiceSlug, normalizeSplit, MAX_PROJECT_TOTAL_INR } from "../../shared/servicePricing.js";
 import type { BookingStore } from "./bookingStore.js";
 
 export type Stats = AdminStats;
@@ -139,4 +140,40 @@ export async function recordManualPayment(
   b.updatedAt = ts;
   await store.save(b);
   return b;
+}
+
+/**
+ * Owner adds a lead by hand (a call, a WhatsApp chat, a referral). No client notification, no payment — it just lands in the
+ * dashboard as an open enquiry so follow-ups and notes can be tracked. Used by the admin "Add lead" form and the MCP create_lead tool.
+ */
+export async function createManualLead(
+  store: BookingStore,
+  input: { name?: unknown; phone?: unknown; service?: unknown; email?: unknown; company?: unknown; budget?: unknown; description?: unknown; source?: unknown; followUpAt?: unknown; notes?: unknown },
+  now = Date.now(),
+): Promise<Booking> {
+  const t = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max) : "");
+  const name = t(input.name, 100).replace(/\s+/g, " ");
+  if (name.length < 2) throw new BookingError(400, "Enter the client's name.");
+  const phone = normalizePhone(typeof input.phone === "string" ? input.phone : "");
+  if (!phone) throw new BookingError(400, "Enter a valid 10-digit Indian mobile number.");
+  if (!isServiceSlug(input.service)) throw new BookingError(400, "Choose a service.");
+  const email = t(input.email, 120).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BookingError(400, "Enter a valid email (or leave it empty).");
+  const budget = input.budget === undefined || input.budget === "" || input.budget === null ? 0 : Number(input.budget);
+  if (!Number.isInteger(budget) || budget < 0 || budget > MAX_PROJECT_TOTAL_INR) throw new BookingError(400, "Budget must be whole rupees up to ₹5,00,000 (or leave it empty).");
+  const follow = typeof input.followUpAt === "string" ? input.followUpAt : "";
+  if (follow && !(/^\d{4}-\d{2}-\d{2}$/.test(follow) && !Number.isNaN(Date.parse(follow)) && follow >= istToday(now - DAY_MS) && follow <= istToday(now + 366 * DAY_MS))) {
+    throw new BookingError(400, "Enter a valid follow-up date within the next year.");
+  }
+  const source = t(input.source, 80).toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9._/-]/g, "") || "manual";
+  const ts = new Date(now).toISOString();
+  const booking: Booking = {
+    id: crypto.randomUUID(), createdAt: ts, updatedAt: ts, service: input.service, serviceTitle: SERVICE_PRICES[input.service].title,
+    name, phone, email, company: t(input.company, 100), websiteType: "", description: t(input.description, 1000) || "Added manually by the owner.",
+    startDate: "", budget, quote: computeQuote(budget, normalizeSplit(process.env.BOOKING_TOKEN_PERCENT, process.env.START_ADVANCE_PERCENT)),
+    status: "new_lead", paymentStatus: "pending", orders: [], payments: [], failures: [],
+    statusHistory: [{ status: "new_lead", at: ts }], notes: t(input.notes, 4000), inquiry: true, source, ...(follow ? { followUpAt: follow } : {}),
+  };
+  await store.save(booking);
+  return booking;
 }

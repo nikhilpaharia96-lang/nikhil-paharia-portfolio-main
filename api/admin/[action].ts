@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import crypto from "node:crypto";
 import { adminConfigured, clearCookie, isAuthed, issueToken, passwordMatches, sameOrigin, sessionCookie } from "../_lib/adminAuth.js";
-import { computeStats, deleteBooking, recordManualPayment, updateBooking } from "../_lib/adminService.js";
+import { computeStats, createManualLead, deleteBooking, recordManualPayment, updateBooking } from "../_lib/adminService.js";
 import { notifyForBooking } from "../_lib/bookingRuntime.js";
 import { BookingError } from "../_lib/bookingService.js";
 import { bookingRef } from "../../shared/booking.js";
@@ -89,6 +89,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (action === "bookings" && req.method === "GET") {
       const bookings = await store.list(500);
       return res.status(200).json({ bookings, stats: computeStats(bookings) });
+    }
+
+    if (action === "create" && req.method === "POST") {
+      if (!sameOrigin(req)) return res.status(403).json({ error: "Forbidden." });
+      return res.status(200).json({ booking: await createManualLead(store, (req.body ?? {}) as Record<string, unknown>) });
     }
 
     if (["update", "record-payment", "delete", "resend"].includes(action) && req.method === "POST") {

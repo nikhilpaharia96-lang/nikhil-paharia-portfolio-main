@@ -73,3 +73,14 @@ test("MCP: summary works and a bad request is rejected", async () => {
   assert.equal((await mcp([])).status, 400);
   assert.equal((await mcp({ jsonrpc: "2.0", id: 1, method: "nope" })).body.error.code, -32601);
 });
+
+test("MCP: owner can add a lead by hand and get a WhatsApp link; bad input is rejected", async () => {
+  const c = await call("create_lead", { name: "Manual Client", phone: "+91 98765 11111", service: "website-development", budget_inr: 20000, source: "Instagram DM", follow_up_date: "", note: "met at event" }, OWNER);
+  const l = JSON.parse(c.body.result.content[0].text);
+  assert.equal(l.source, "instagram-dm"); assert.equal(l.phone, "+919876511111"); assert.equal(l.budget, 20000);
+  assert.equal((await call("create_lead", { name: "X", phone: "123", service: "website-development" }, OWNER)).body.result.isError, true);
+  assert.equal((await call("create_lead", { name: "No Auth", phone: "9876511112", service: "video-editing" })).body.error.code, -32602); // public tier can't
+  const w = JSON.parse((await call("whatsapp_link", { ref: l.ref, message: "Hi Manual, aapka website quote bhej raha hu.", log_note: true }, OWNER)).body.result.content[0].text);
+  assert.match(w.link, /^https:\/\/wa\.me\/919876511111\?text=Hi%20Manual/);
+  assert.match(JSON.parse((await call("get_lead", { ref: l.ref }, OWNER)).body.result.content[0].text).notes, /WhatsApp draft/);
+});
