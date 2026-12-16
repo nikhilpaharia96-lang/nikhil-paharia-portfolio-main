@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import {
   Loader2, LogOut, RefreshCw, Search, Lock, Phone, Mail, Building2, CalendarDays, IndianRupee,
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
-  Users, Activity, Brain, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus,
+  Users, Activity, Brain, Sparkles, ListChecks, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus,
 } from "lucide-react";
 import ClientsPanel from "@/components/admin/ClientsPanel";
+import { CommandPanel, OverviewPanel, TasksPanel } from "@/components/admin/OsPanels";
 import VisitorsPanel from "@/components/admin/VisitorsPanel";
 import IntelPanel from "@/components/admin/IntelPanel";
 import QuotationsPanel from "@/components/admin/QuotationsPanel";
@@ -67,12 +68,13 @@ function exportCsv(rows: Booking[]) {
 
 export default function Admin() {
   const qc = useQueryClient();
-  type Tab = "leads" | "clients" | "visitors" | "intelligence" | "quotations" | "documents";
+  type Tab = "overview" | "command" | "tasks" | "leads" | "clients" | "visitors" | "intelligence" | "quotations" | "documents";
   const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
+    { id: "overview", label: "Overview", icon: Activity }, { id: "command", label: "AI Command", icon: Sparkles }, { id: "tasks", label: "Tasks", icon: ListChecks },
     { id: "leads", label: "Leads", icon: Inbox }, { id: "clients", label: "Clients", icon: Send }, { id: "visitors", label: "Visitors", icon: Users }, { id: "intelligence", label: "Intelligence", icon: Brain },
     { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
   ];
-  const fromHash = (): Tab => { const h = window.location.hash.slice(1) as Tab; return TABS.some((t) => t.id === h) ? h : "leads"; };
+  const fromHash = (): Tab => { const h = window.location.hash.slice(1) as Tab; return TABS.some((t) => t.id === h) ? h : "overview"; };
   const [tab, setTabState] = useState<Tab>(fromHash);
   const setTab = (t: Tab) => { setTabState(t); try { history.replaceState(null, "", `#${t}`); } catch { /* ignore */ } };
   useEffect(() => {
@@ -108,6 +110,9 @@ export default function Admin() {
         </div>
       </div>
       {/* Leads stays mounted (just hidden) so its filters/scroll survive switching tabs. */}
+      {tab === "overview" && <OverviewPanel onGo={(t) => setTab(t as Tab)} />}
+      {tab === "command" && <CommandPanel />}
+      {tab === "tasks" && <TasksPanel />}
       <div hidden={tab !== "leads"}><Dashboard onLogout={logout} /></div>
       {tab === "clients" && <ClientsPanel />}
       {tab === "visitors" && <VisitorsPanel onLogout={logout} />}

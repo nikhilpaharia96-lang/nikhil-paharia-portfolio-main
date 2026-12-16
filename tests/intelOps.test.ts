@@ -167,7 +167,7 @@ test("HTTP: every admin intelligence action needs the signed session; state-chan
     assert.equal((await adm(a, m, { ...o, cookie: "np_admin=forged.sig" })).status, 401, `${a}: forged cookie`);
   }
   const cookie = (await adm("login", "POST", { body: { password: "correct-horse-battery" }, ip: "71.0.0.1" })).headers["set-cookie"].split(";")[0];
-  const s = await adm("intel-summary", "GET", { cookie, query: { range: "7d" } });
+  const s = await adm("intel-summary", "GET", { cookie, query: { range: "30d" } });
   assert.equal(s.status, 200); assert.equal(s.headers["cache-control"], "no-store"); assert.equal(s.body.totals.visits, 2);
   assert.equal((await adm("intel-summary", "GET", { cookie, query: { range: "custom", from: "2020-01-01", to: "2026-12-01" } })).status, 400);
   const csv = await adm("intel-leads-export", "GET", { cookie });

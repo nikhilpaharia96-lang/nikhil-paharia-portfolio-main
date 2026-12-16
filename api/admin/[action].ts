@@ -11,6 +11,7 @@ import { verifyDigestRequest } from "../_lib/n8nHook.js";
 import { durableStoreConfigured, incrWindow, readVisits, VISIT_RETENTION_DAYS } from "../_lib/visitStore.js";
 import { handleIntelAdmin } from "../_lib/intelAdmin.js";
 import { handleMcp } from "../_lib/mcp.js";
+import { handleOsAdmin } from "../_lib/osAdmin.js";
 import { handleOauth } from "../_lib/mcpOauth.js";
 import { actOnProspect, addProspect, deleteProspect, editProspect, importProspects, listProspects } from "../_lib/prospects.js";
 
@@ -85,6 +86,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Visitor intelligence (observed / voluntary / estimates). Below the auth gate above, independent of the booking store.
     if (action.startsWith("intel-")) return handleIntelAdmin(req, res, action);
+
+    // Business OS: overview, tasks, activity log, AI Command Center.
+    if (action.startsWith("os-")) return await handleOsAdmin(req, res, action);
 
     // Clients tab (people to approach). Its own Redis key; only "to_lead" touches the booking store.
     if (action.startsWith("client")) {

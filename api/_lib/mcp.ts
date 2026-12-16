@@ -12,6 +12,8 @@ import { getClientIp } from "./rateLimit.js";
 import { PROSPECT_KINDS, PROSPECT_LANGS, PROSPECT_STATUSES, draftMessage, isProspectDue } from "../../shared/prospects.js";
 import { addProspect, editProspect, listProspects } from "./prospects.js";
 import { oauthAccessValid, resourceMetadataUrl } from "./mcpOauth.js";
+import { businessOverview, completeTask, createTask, globalSearch, listActivity, listTasks, logActivity, updateTask } from "./os.js";
+import { TASK_CATEGORIES, TASK_PRIORITIES, isTaskOverdue } from "../../shared/tasks.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
 /**
@@ -134,6 +136,48 @@ const TOOLS: Tool[] = [
     name: "get_lead", title: "Lead details", owner: true, description: `Everything about one lead: project brief, payments, notes, status history. ${DATA_NOTE}`,
     inputSchema: obj({ ref: { type: "string", description: "e.g. NP-1A2B3C4D" } }, ["ref"]), annotations: { readOnlyHint: true, openWorldHint: false },
     run: async (a) => { const b = await findLead(a.ref); return { ...lead(b), websiteType: b.websiteType, description: b.description, startDate: b.startDate, notes: b.notes, payments: b.payments.map((p) => ({ milestone: p.milestone, amount: p.amount, method: p.method, at: p.at })), statusHistory: b.statusHistory }; },
+  },
+  {
+    name: "get_business_overview", title: "Business overview", owner: true,
+    description: `One-call picture of the business today: totals (leads, active clients, ongoing projects, revenue, balance to collect, conversion), today's lead follow-ups, tasks (overdue / due today / upcoming), pending payments, clients to approach and recent activity. Expenses and net profit are null until they are tracked. ${DATA_NOTE}`,
+    inputSchema: obj({}), annotations: { readOnlyHint: true, openWorldHint: false }, run: async () => businessOverview(),
+  },
+  {
+    name: "global_search", title: "Search everything", owner: true, description: `Search leads, the Clients list and tasks by name, phone, email, ref or text. ${DATA_NOTE}`,
+    inputSchema: obj({ query: { type: "string", description: "At least 2 characters" }, limit: { type: "integer", minimum: 1, maximum: 25 } }, ["query"]),
+    annotations: { readOnlyHint: true, openWorldHint: false }, run: async (a) => globalSearch(str(a.query), Math.min(Math.max(Number(a.limit) || 10, 1), 25)),
+  },
+  {
+    name: "list_tasks", title: "List tasks", owner: true, description: "Tasks sorted by due date and priority. Default: open tasks only.",
+    inputSchema: obj({ include_done: { type: "boolean" }, overdue_only: { type: "boolean" }, due: { type: "string", description: "Only tasks due on this date YYYY-MM-DD" }, limit: { type: "integer", minimum: 1, maximum: 100 } }),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => {
+      const today = istToday();
+      const rows = (await listTasks()).filter((t) => (a.include_done === true || !t.done) && (a.overdue_only !== true || isTaskOverdue(t, today)) && (!a.due || t.due === a.due));
+      return { total: rows.length, tasks: rows.slice(0, Math.min(Math.max(Number(a.limit) || 30, 1), 100)) };
+    },
+  },
+  {
+    name: "create_task", title: "Create a task", owner: true, description: "Add a task or reminder. Due date is YYYY-MM-DD (India time). Optionally link a lead by ref.",
+    inputSchema: obj({ title: { type: "string" }, due: { type: "string" }, priority: { type: "string", enum: [...TASK_PRIORITIES] }, category: { type: "string", enum: [...TASK_CATEGORIES] }, notes: { type: "string" }, lead_ref: { type: "string" } }, ["title"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => createTask({ title: a.title, due: a.due, priority: a.priority, category: a.category, notes: a.notes, leadRef: a.lead_ref }),
+  },
+  {
+    name: "update_task", title: "Update a task", owner: true, description: "Change a task's title, due date, priority, category, notes or done flag. Tasks can't be deleted from MCP.",
+    inputSchema: obj({ id: { type: "string" }, title: { type: "string" }, due: { type: "string" }, priority: { type: "string", enum: [...TASK_PRIORITIES] }, category: { type: "string", enum: [...TASK_CATEGORIES] }, notes: { type: "string" }, done: { type: "boolean" } }, ["id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a) => updateTask(a.id, { title: a.title, due: a.due, priority: a.priority, category: a.category, notes: a.notes, done: a.done }),
+  },
+  {
+    name: "complete_task", title: "Complete a task", owner: true, description: "Mark a task as done.",
+    inputSchema: obj({ id: { type: "string" } }, ["id"]), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a) => completeTask(a.id),
+  },
+  {
+    name: "get_ai_activity_logs", title: "Activity log", owner: true, description: "Newest-first log of changes made through the admin, AI Command Center and MCP (what, when, by whom, success).",
+    inputSchema: obj({ limit: { type: "integer", minimum: 1, maximum: 100 } }), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => ({ activity: await listActivity(Math.min(Math.max(Number(a.limit) || 30, 1), 100)) }),
   },
   {
     name: "create_lead", title: "Add a lead", owner: true,
@@ -259,16 +303,18 @@ export async function rpc(msg: Json, owner: boolean, ip: string): Promise<Json |
   }
   if (method === "ping") return ok({});
   if (method === "tools/list") {
-    return ok({ tools: TOOLS.filter((t) => owner || !t.owner).map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })) });
+    return ok({ tools: TOOLS.filter((t) => owner || !t.owner).map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations, _meta: { permission: annotations.readOnlyHint ? "read" : annotations.destructiveHint ? "approval" : "write" } })) });
   }
   if (method === "tools/call") {
     const tool = TOOLS.find((t) => t.name === params.name);
     if (!tool || (tool.owner && !owner)) return rpcErr(id, -32602, `Unknown tool: ${String(params.name)}`);
     try {
       const args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Json;
-      return ok(text(await tool.run({ ...args, _ip: ip })));
+      const result = await tool.run({ ...args, _ip: ip });
+      if (!tool.annotations.readOnlyHint && tool.owner) await logActivity("mcp", tool.name, `${tool.title}${typeof args.ref === "string" ? ` · ${args.ref}` : ""}${typeof args.title === "string" ? ` · ${args.title.slice(0, 60)}` : ""}`);
+      return ok(text(result));
     } catch (e) {
-      if (e instanceof BookingError) return ok(fail(e.message));
+      if (e instanceof BookingError) { if (tool.owner && !tool.annotations.readOnlyHint) await logActivity("mcp", tool.name, e.message, false); return ok(fail(e.message)); }
       if (e instanceof StoreNotConfiguredError) return ok(fail("The booking database is not configured."));
       console.error("MCP tool error:", e instanceof Error ? e.message : "unknown");
       return ok(fail("Something went wrong."));
