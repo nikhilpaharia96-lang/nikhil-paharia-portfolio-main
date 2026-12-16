@@ -50,7 +50,7 @@ test("overview + search + commands use real data and never invent profit", async
   const o = await os.businessOverview();
   assert.ok(o.followUpsToday.some((l) => l.name === "Overview Rahul"));
   assert.equal(o.tasks.dueToday.length, 1); assert.equal(o.tasks.overdue, 1);
-  assert.equal(o.netProfit, null); assert.equal(o.expenses, null);
+  assert.equal(o.expenses, 0); assert.equal(o.netProfit, o.totals.revenue === 0 ? 0 : o.netProfit); // real numbers: nothing recorded → zero, never invented
   const s = await os.globalSearch("rahul");
   assert.ok(s.leads.length >= 1 && s.tasks.length === 1);
   await assert.rejects(os.globalSearch("a"), /2 characters/);

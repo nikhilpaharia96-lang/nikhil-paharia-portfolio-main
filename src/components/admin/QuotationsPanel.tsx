@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { pushToServer, useServerList } from "./serverSync";
 import { toast } from "sonner";
 import { SiWhatsapp } from "react-icons/si";
 import { Download, FilePlus2, Link2, Loader2, LogOut, Plus, Save, Trash2 } from "lucide-react";
@@ -13,7 +14,7 @@ import { clientLink, encodeQuotation, fitsInQr } from "../../../shared/quotation
 /**
  * "Quotations" tab of the admin dashboard: build a client quotation (scope, pricing, payment split, timeline, terms),
  * preview the totals, then download the PDF or send it on WhatsApp. Everything runs in the browser behind the admin
- * login; saved quotations live in this browser's localStorage (no server storage, no new API function).
+ * login; saved quotations are stored on the server (os:quotes) with a browser cache.
  */
 
 const KEY = "admin:quotations:v1";
@@ -31,6 +32,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) {
   const [history, setHistory] = useState<Quotation[]>(load);
+  useServerList<Quotation>("quotes", history, (x) => x.number, (m) => { const n = m.map(normalizeQuotation); setHistory(n); persist(n); });
   const fresh = (h = history) => bookStorePreset(istToday(), nextQuotationNumber(istToday(), h.map((x) => x.number)));
   const [q, setQ] = useState<Quotation>(() => fresh());
   const [busy, setBusy] = useState(false);
@@ -46,10 +48,10 @@ export default function QuotationsPanel({ onLogout }: { onLogout: () => void }) 
 
   const save = () => {
     const next = [q, ...history.filter((h) => h.number !== q.number)];
-    setHistory(next); persist(next); toast.success(`Saved ${q.number}`);
+    setHistory(next); persist(next); pushToServer("os-quote", { op: "save", quotation: q }); toast.success(`Saved ${q.number}`);
   };
   const newOne = () => { setQ(fresh()); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const remove = (n: string) => { const next = history.filter((h) => h.number !== n); setHistory(next); persist(next); };
+  const remove = (n: string) => { const next = history.filter((h) => h.number !== n); setHistory(next); persist(next); pushToServer("os-quote", { op: "delete", number: n }); };
 
   const makeFile = async () => {
     const { buildQuotationPdf } = await import("@/lib/quotationPdf");

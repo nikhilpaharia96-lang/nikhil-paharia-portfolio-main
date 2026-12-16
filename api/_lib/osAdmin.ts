@@ -6,6 +6,8 @@ import {
   listEvents, listProjects, listTasks, logActivity, logContact, updateEvent, updateProject, updateTask,
 } from "./os.js";
 import { istToday } from "../../shared/booking.js";
+import { EXPENSE_CATEGORIES } from "../../shared/finance.js";
+import { createExpense, deleteDoc, deleteExpense, deleteQuote, financeSummary, importLocal, listDocs, listExpenses, listPayments, listQuotes, nextQuoteNumber, saveDoc, saveQuote, updateExpense } from "./osFinance.js";
 import { COMMAND_EXAMPLES, runCommand } from "./osCommand.js";
 
 /** Business OS admin actions (all `os-*`). Called from api/admin/[action].ts AFTER the admin-session check. */
@@ -22,6 +24,14 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
   }
   if (action === "os-client" && req.method === "GET") { res.status(200).json(await clientView(req.query.ref)); return; }
   if (action === "os-contacts" && req.method === "GET") { res.status(200).json({ contacts: await listContacts(typeof req.query.ref === "string" ? req.query.ref : undefined) }); return; }
+  if (action === "os-finance" && req.method === "GET") {
+    const today = istToday(), from = String(req.query.from ?? today.slice(0, 4) + "-01-01"), to = String(req.query.to ?? today);
+    res.status(200).json({ report: await financeSummary(from, to), categories: EXPENSE_CATEGORIES }); return;
+  }
+  if (action === "os-expenses" && req.method === "GET") { res.status(200).json({ expenses: await listExpenses(), categories: EXPENSE_CATEGORIES }); return; }
+  if (action === "os-payments" && req.method === "GET") { res.status(200).json({ payments: await listPayments(typeof req.query.from === "string" ? req.query.from : undefined, typeof req.query.to === "string" ? req.query.to : undefined) }); return; }
+  if (action === "os-quotes" && req.method === "GET") { res.status(200).json({ quotes: await listQuotes(), next: await nextQuoteNumber() }); return; }
+  if (action === "os-docs" && req.method === "GET") { res.status(200).json({ docs: await listDocs() }); return; }
   if (req.method !== "POST") { res.status(404).json({ error: "Not found." }); return; }
   if (!sameOrigin(req)) { res.status(403).json({ error: "Forbidden." }); return; }
   const b = (req.body ?? {}) as Record<string, unknown>;
@@ -51,6 +61,24 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
     if (op === "delete") { await deleteEvent(b.id); await logActivity("admin", "event.delete", "Deleted an event"); res.status(200).json({ deleted: true }); return; }
     throw new BookingError(400, "Unknown event operation.");
   }
+  if (action === "os-expense") {
+    const op = b.op;
+    if (op === "create") { const e = await createExpense(b); await logActivity("admin", "expense.create", `Expense ₹${e.amount} · ${e.category}`); res.status(200).json({ expense: e }); return; }
+    if (op === "update") { const e = await updateExpense(b.id, b); await logActivity("admin", "expense.update", `Expense ₹${e.amount} · ${e.category}`); res.status(200).json({ expense: e }); return; }
+    if (op === "delete") { await deleteExpense(b.id); await logActivity("admin", "expense.delete", "Deleted an expense"); res.status(200).json({ deleted: true }); return; }
+    throw new BookingError(400, "Unknown expense operation.");
+  }
+  if (action === "os-quote") {
+    if (b.op === "save") { const q = await saveQuote(b.quotation); await logActivity("admin", "quotation.save", `${q.number} · ${q.status}`); res.status(200).json({ quotation: q }); return; }
+    if (b.op === "delete") { await deleteQuote(b.number); await logActivity("admin", "quotation.delete", `Deleted ${String(b.number).slice(0, 30)}`); res.status(200).json({ deleted: true }); return; }
+    throw new BookingError(400, "Unknown quotation operation.");
+  }
+  if (action === "os-doc") {
+    if (b.op === "save") { const d = await saveDoc(b.doc); await logActivity("admin", "document.save", `${d.type} ${d.number || d.business}`); res.status(200).json({ ok: true }); return; }
+    if (b.op === "delete") { await deleteDoc(b.id); await logActivity("admin", "document.delete", "Deleted a document"); res.status(200).json({ deleted: true }); return; }
+    throw new BookingError(400, "Unknown document operation.");
+  }
+  if (action === "os-import") { const r = await importLocal(b.quotes, b.docs); await logActivity("admin", "import", `Imported ${r.quotes} quotations, ${r.docs} documents`); res.status(200).json(r); return; }
   if (action === "os-command") {
     const text = typeof b.text === "string" ? b.text : "";
     if (!text.trim()) throw new BookingError(400, "Type a command.");

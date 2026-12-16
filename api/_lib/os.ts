@@ -102,6 +102,7 @@ export async function businessOverview(now = Date.now()) {
     listActivity(8),
     colList<Project>("projects").catch(() => [] as Project[]),
   ]);
+  const month = await (await import("./osFinance.js")).monthFinance(now).catch(() => null);
   const activeProjects = projects.filter(isProjectActive);
   const horizon = istToday(now + 14 * 86_400_000);
   const stats = computeStats(bookings, now);
@@ -128,8 +129,8 @@ export async function businessOverview(now = Date.now()) {
     deadlines: activeProjects.filter((p) => p.deadline && p.deadline <= horizon).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 10).map((p) => ({ id: p.id, title: p.title, client: p.clientName, deadline: p.deadline, progress: projectProgress(p), late: p.deadline < today })),
     pendingPaymentLeads: open.filter((b) => b.quote.total - amountPaid(b) > 0 && b.status !== "new_lead" && b.status !== "contacted").slice(0, 10).map(leadRow),
     recentActivity: activity,
-    // Not tracked yet (phase 3): expenses, net profit. Reported as null so nothing is invented.
-    expenses: null, netProfit: null,
+    // This month's recorded expenses and profit (recorded payments minus recorded expenses). null only if the finance read fails.
+    expenses: month ? month.expenses : null, netProfit: month ? month.profit : null, monthRevenue: month ? month.revenue : null,
   };
 }
 

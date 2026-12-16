@@ -15,6 +15,11 @@ import { oauthAccessValid, resourceMetadataUrl } from "./mcpOauth.js";
 import { calendarItems, clientView, createEvent, createProject, getProject, listContacts, listEvents, listProjects as listBizProjects, logContact, updateEvent, updateProject, businessOverview, completeTask, createTask, globalSearch, listActivity, listTasks, logActivity, updateTask } from "./os.js";
 import { CONTACT_CHANNELS, EVENT_TYPES, PROJECT_STATUSES, projectProgress } from "../../shared/os2.js";
 import { TASK_CATEGORIES, TASK_PRIORITIES, isTaskOverdue } from "../../shared/tasks.js";
+import { EXPENSE_CATEGORIES, quoteState, quoteTotal, quoteExpiry } from "../../shared/finance.js";
+import { fromTemplate } from "../../shared/quotationTemplates.js";
+import { encodeQuotation, clientLink } from "../../shared/quotationLink.js";
+import { STATUSES as QUOTE_STATUSES } from "../../shared/quotation.js";
+import { createExpense, financeSummary, getQuote, listPayments, listQuotes, nextQuoteNumber, saveQuote } from "./osFinance.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
 /**
@@ -140,7 +145,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: "get_business_overview", title: "Business overview", owner: true,
-    description: `One-call picture of the business today: totals (leads, active clients, ongoing projects, revenue, balance to collect, conversion), today's lead follow-ups, tasks (overdue / due today / upcoming), pending payments, clients to approach and recent activity. Expenses and net profit are null until they are tracked. ${DATA_NOTE}`,
+    description: `One-call picture of the business today: totals (leads, active clients, ongoing projects, revenue, balance to collect, conversion), today's lead follow-ups, tasks (overdue / due today / upcoming), pending payments, clients to approach and recent activity. Includes this month's recorded expenses and net profit. ${DATA_NOTE}`,
     inputSchema: obj({}), annotations: { readOnlyHint: true, openWorldHint: false }, run: async () => businessOverview(),
   },
   {
@@ -295,6 +300,105 @@ const TOOLS: Tool[] = [
       const b = await findLead(a.ref);
       return lead(await recordManualPayment(getStore(), b.id, { milestone: a.milestone, amount: a.amount_inr, note: a.note }));
     },
+  },
+  {
+    name: "list_quotations", title: "List quotations", owner: true,
+    description: `Saved quotations with status (draft / sent / accepted / declined / expired), total, and expiry date. ${DATA_NOTE}`,
+    inputSchema: obj({ status: { type: "string", enum: [...QUOTE_STATUSES, "expired"] } }),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => ({ quotations: (await listQuotes()).filter((q) => !a.status || q.state === a.status).slice(0, 100).map((q) => ({ number: q.number, date: q.date, client: q.clientName || q.clientCompany, title: q.title, status: q.status, state: q.state, total_inr: q.total, expires_on: q.expiresOn })) }),
+  },
+  {
+    name: "get_quotation", title: "Get a quotation", owner: true, description: `One full quotation by number (e.g. QTN-2026-001). ${DATA_NOTE}`,
+    inputSchema: obj({ number: { type: "string" } }, ["number"]), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => { const q = await getQuote(a.number); return { ...q, state: quoteState(q, istToday()), total_inr: quoteTotal(q), expires_on: quoteExpiry(q) }; },
+  },
+  {
+    name: "create_quotation", title: "Prepare a quotation (draft)", owner: true,
+    description: "Creates a DRAFT quotation from the business template for a client. Pricing rows come from the items you pass; if none are passed, a single row at the service's real starting price is used. Nothing is sent to the client.",
+    inputSchema: obj({
+      client_name: { type: "string" }, client_company: { type: "string" }, client_phone: { type: "string", description: "10 digits" }, client_email: { type: "string" },
+      service: SLUG, title: { type: "string", description: "Project title, defaults to the service name" },
+      items: { type: "array", maxItems: 25, items: obj({ item: { type: "string" }, amount_inr: { type: "integer", minimum: 0 }, basis: { type: "string" } }, ["item", "amount_inr"]) },
+      valid_days: { type: "integer", minimum: 1, maximum: 365 },
+    }, ["client_name", "service"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => {
+      if (!isServiceSlug(a.service)) throw new BookingError(400, "Unknown service.");
+      const sv = SERVICE_PRICES[a.service], date = istToday();
+      const q = fromTemplate("business", date, await nextQuoteNumber(date));
+      q.clientName = str(a.client_name); q.clientCompany = str(a.client_company); q.clientPhone = str(a.client_phone); q.clientEmail = str(a.client_email);
+      q.title = str(a.title) || sv.title; q.status = "draft";
+      if (Number.isInteger(a.valid_days)) q.validDays = a.valid_days as number;
+      const rows = Array.isArray(a.items) ? (a.items as Record<string, unknown>[]) : [];
+      q.items = rows.length ? rows.map((r) => ({ item: str(r.item), basis: str(r.basis), amount: Number(r.amount_inr) })) : [{ item: sv.title, basis: "Starting price", amount: sv.startingPrice }];
+      const saved = await saveQuote(q);
+      await logActivity("mcp", "quotation.create", `${saved.number} · ${saved.clientName}`);
+      return { number: saved.number, status: saved.status, total_inr: quoteTotal(saved), expires_on: quoteExpiry(saved), note: "Saved as a draft. Review and send it from the admin Quotations tab." };
+    },
+  },
+  {
+    name: "update_quotation", title: "Update a quotation", owner: true,
+    description: "Change a quotation's status (draft / sent / accepted / declined), validity or client details. Marking it 'sent' only records that Nikhil sent it — nothing is delivered from here.",
+    inputSchema: obj({ number: { type: "string" }, status: { type: "string", enum: [...QUOTE_STATUSES] }, valid_days: { type: "integer", minimum: 1, maximum: 365 }, client_phone: { type: "string" }, client_email: { type: "string" }, title: { type: "string" } }, ["number"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a) => {
+      const q = await getQuote(a.number);
+      if (typeof a.status === "string") { if (!QUOTE_STATUSES.includes(a.status as never)) throw new BookingError(400, "Bad status."); q.status = a.status as typeof q.status; }
+      if (Number.isInteger(a.valid_days)) q.validDays = a.valid_days as number;
+      if (typeof a.client_phone === "string") q.clientPhone = str(a.client_phone);
+      if (typeof a.client_email === "string") q.clientEmail = str(a.client_email);
+      if (typeof a.title === "string" && str(a.title)) q.title = str(a.title);
+      const s2 = await saveQuote(q);
+      await logActivity("mcp", "quotation.update", `${s2.number} · ${s2.status}`);
+      return { number: s2.number, status: s2.status, state: quoteState(s2, istToday()), valid_days: s2.validDays };
+    },
+  },
+  {
+    name: "generate_quotation_pdf", title: "Quotation link / PDF", owner: true,
+    description: "Returns the client share link (opens a read-only quotation page) and where to download the PDF. The PDF itself is produced in the admin Quotations tab (Download PDF); this tool sends nothing.",
+    inputSchema: obj({ number: { type: "string" } }, ["number"]), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => {
+      const q = await getQuote(a.number);
+      const origin = "https://www.nikhilpaharia.online";
+      let link: string | null = null;
+      try { const u = clientLink(origin, await encodeQuotation(q)); link = u; } catch { link = null; }
+      return { number: q.number, share_link: link, pdf: "Open the admin → Quotations → this quotation → Download PDF.", total_inr: quoteTotal(q) };
+    },
+  },
+  {
+    name: "record_expense", title: "Record an expense", owner: true,
+    description: "Adds a business expense (software, hosting, ads, tools, freelancer, travel, office, tax, other). Only call when the owner told you the amount — never guess.",
+    inputSchema: obj({ amount_inr: { type: "integer", minimum: 1 }, category: { type: "string", enum: [...EXPENSE_CATEGORIES] }, date: { type: "string", description: "YYYY-MM-DD, defaults to today" }, vendor: { type: "string" }, note: { type: "string" }, lead_ref: { type: "string" } }, ["amount_inr", "category"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => {
+      const e = await createExpense({ amount: a.amount_inr, category: a.category, date: str(a.date) || istToday(), vendor: a.vendor, note: a.note, leadRef: a.lead_ref });
+      await logActivity("mcp", "expense.create", `₹${e.amount} · ${e.category}`);
+      return { id: e.id, date: e.date, amount_inr: e.amount, category: e.category };
+    },
+  },
+  {
+    name: "get_financial_report", title: "Financial report", owner: true,
+    description: `Revenue (payments really recorded), expenses, profit, margin, month-by-month, expense categories, invoices and quotation pipeline for a date range (default: this year). ${DATA_NOTE}`,
+    inputSchema: obj({ from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => { const t = istToday(); return financeSummary(str(a.from) || t.slice(0, 4) + "-01-01", str(a.to) || t); },
+  },
+  {
+    name: "get_profit_loss", title: "Profit and loss", owner: true,
+    description: "Profit & loss for a date range (default: this month): revenue, expenses by category, net profit and margin. Computed only from recorded payments and expenses.",
+    inputSchema: obj({ from: { type: "string" }, to: { type: "string" } }), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => {
+      const t = istToday(); const r = await financeSummary(str(a.from) || t.slice(0, 8) + "01", str(a.to) || t);
+      return { from: r.from, to: r.to, revenue: r.revenue, expenses: r.expenses, expenses_by_category: r.expensesByCategory, net_profit: r.profit, margin_percent: r.margin, outstanding_to_collect: r.outstanding };
+    },
+  },
+  {
+    name: "list_payments", title: "Payment history", owner: true,
+    description: `Payments actually received (Razorpay-verified or recorded by Nikhil), newest first. ${DATA_NOTE}`,
+    inputSchema: obj({ from: { type: "string" }, to: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 200 } }),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => { const l = await listPayments(str(a.from) || undefined, str(a.to) || undefined); const n = Math.min(Math.max(Number(a.limit) || 50, 1), 200); return { count: l.length, total_inr: l.reduce((s, p) => s + p.amount, 0), payments: l.slice(0, n) }; },
   },
   {
     name: "add_prospect", title: "Add someone to approach", owner: true,

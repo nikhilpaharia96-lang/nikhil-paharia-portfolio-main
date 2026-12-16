@@ -1,3 +1,4 @@
+import { pushToServer, useServerList } from "./serverSync";
 import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { SiWhatsapp } from "react-icons/si";
@@ -66,6 +67,7 @@ function Summary({ docs, quotes }: { docs: Doc[]; quotes: Quotation[] }) {
 
 export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
   const [history, setHistory] = useState<Doc[]>(loadDocs);
+  useServerList<Doc>("docs", history, idOf, (m) => { setHistory(m); persist(m); });
   const [d, setD] = useState<Doc>(() => newDoc("invoice", istToday(), loadDocs().map((x) => x.number)));
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<{ url: string; qr: string | null } | null>(null);
@@ -75,7 +77,7 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
   const policy = isPolicy(d.type);
 
   const switchType = (t: DocType) => { setShare(null); setD(newDoc(t, istToday(), history.map((x) => x.number))); };
-  const save = () => { const next = [d, ...history.filter((h) => idOf(h) !== idOf(d))]; setHistory(next); persist(next); toast.success(`Saved ${policy ? DOC_LABEL[d.type] : d.number}`); };
+  const save = () => { const next = [d, ...history.filter((h) => idOf(h) !== idOf(d))]; setHistory(next); persist(next); pushToServer("os-doc", { op: "save", doc: d }); toast.success(`Saved ${policy ? DOC_LABEL[d.type] : d.number}`); };
   const guard = () => { if (problems.length) { toast.error(problems[0]); return false; } return true; };
 
   const makeFile = async () => {
@@ -350,7 +352,7 @@ export default function DocumentsPanel({ onLogout }: { onLogout: () => void }) {
                   <span className="block truncate text-sm font-bold text-slate-900">{DOC_LABEL[h.type]}{h.number ? ` · ${h.number}` : ""} · {isPolicy(h.type) ? h.business || "—" : h.clientName || h.clientCompany || "No client"}</span>
                   <span className="block truncate text-xs text-slate-500">{h.date}</span>
                 </button>
-                <Rm label={`Delete ${h.number || h.type}`} onClick={() => { const n = history.filter((x) => idOf(x) !== idOf(h)); setHistory(n); persist(n); }} />
+                <Rm label={`Delete ${h.number || h.type}`} onClick={() => { const n = history.filter((x) => idOf(x) !== idOf(h)); setHistory(n); persist(n); pushToServer("os-doc", { op: "delete", id: idOf(h) }); }} />
               </li>
             ))}
           </ul>
