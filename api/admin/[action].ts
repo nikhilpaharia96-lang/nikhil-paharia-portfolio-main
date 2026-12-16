@@ -4,7 +4,7 @@ import { adminConfigured, clearCookie, isAuthed, issueToken, passwordMatches, sa
 import { computeStats, createManualLead, deleteBooking, recordManualPayment, updateBooking } from "../_lib/adminService.js";
 import { notifyForBooking } from "../_lib/bookingRuntime.js";
 import { BookingError } from "../_lib/bookingService.js";
-import { bookingRef } from "../../shared/booking.js";
+import { bookingRef, isClosedStatus } from "../../shared/booking.js";
 import { getStore, StoreNotConfiguredError } from "../_lib/bookingStore.js";
 import { getClientIp } from "../_lib/rateLimit.js";
 import { verifyDigestRequest } from "../_lib/n8nHook.js";
@@ -66,7 +66,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!verifyDigestRequest(h("x-booking-timestamp"), h("x-booking-signature"))) return res.status(401).json({ error: "Unauthorized." });
       const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
       const all = await getStore().list(500);
-      const open = all.filter((b) => b.status !== "completed" && b.status !== "cancelled");
+      const open = all.filter((b) => !isClosedStatus(b.status));
       const due = open.filter((b) => b.followUpAt && b.followUpAt <= today)
         .sort((a, b) => String(a.followUpAt).localeCompare(String(b.followUpAt))).slice(0, 15)
         .map((b) => ({ ref: bookingRef(b.id), name: b.name.slice(0, 60), phone: `+91${b.phone}`, service: b.serviceTitle, status: b.status, followUpAt: b.followUpAt }));

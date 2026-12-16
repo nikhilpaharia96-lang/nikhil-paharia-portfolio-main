@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { bookingRef, istToday, STATUS_LABELS, type Booking } from "../../shared/booking.js";
+import { bookingRef, isClosedStatus, istToday, STATUS_LABELS, type Booking } from "../../shared/booking.js";
 import { isProspectDue } from "../../shared/prospects.js";
 import { PRIORITY_RANK, isTaskDueToday, isTaskOverdue, sortTasks, validateTaskFields, type Task, type TaskInput } from "../../shared/tasks.js";
 import { computeStats, amountPaid } from "./adminService.js";
@@ -95,14 +95,17 @@ const taskRow = (t: Task) => ({ id: t.id, title: t.title, priority: t.priority, 
 
 export async function businessOverview(now = Date.now()) {
   const today = istToday(now);
-  const [bookings, prospects, tasks, activity] = await Promise.all([
+  const [bookings, prospects, tasks, activity, projects] = await Promise.all([
     getStore().list(500),
     listProspects().catch(() => []),
     colList<Task>("tasks").catch(() => [] as Task[]),
     listActivity(8),
+    colList<Project>("projects").catch(() => [] as Project[]),
   ]);
+  const activeProjects = projects.filter(isProjectActive);
+  const horizon = istToday(now + 14 * 86_400_000);
   const stats = computeStats(bookings, now);
-  const open = bookings.filter((b) => b.status !== "completed" && b.status !== "cancelled");
+  const open = bookings.filter((b) => !isClosedStatus(b.status));
   const followUpsToday = open.filter((b) => b.followUpAt && b.followUpAt <= today).sort((a, b) => String(a.followUpAt).localeCompare(String(b.followUpAt)));
   const openTasks = sortTasks(tasks).filter((t) => !t.done);
   const weekEnd = istToday(now + 7 * 86_400_000);
@@ -110,7 +113,7 @@ export async function businessOverview(now = Date.now()) {
     today,
     totals: {
       leads: stats.totalLeads, newEnquiries: stats.newInquiries, activeClients: bookings.filter((b) => b.status === "booking_confirmed" || b.status === "project_started").length,
-      ongoingProjects: bookings.filter((b) => b.status === "project_started").length, completed: bookings.filter((b) => b.status === "completed").length,
+      ongoingProjects: activeProjects.length, completed: bookings.filter((b) => b.status === "completed").length,
       revenue: stats.revenue, pendingPayments: stats.outstanding, conversionRate: stats.conversionRate,
       prospectsDue: prospects.filter((p) => isProspectDue(p, today)).length, prospects: prospects.length,
     },
@@ -122,6 +125,7 @@ export async function businessOverview(now = Date.now()) {
       overdueList: openTasks.filter((t) => isTaskOverdue(t, today)).slice(0, 10).map(taskRow),
       upcoming: openTasks.filter((t) => t.due > today && t.due <= weekEnd).slice(0, 10).map(taskRow),
     },
+    deadlines: activeProjects.filter((p) => p.deadline && p.deadline <= horizon).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 10).map((p) => ({ id: p.id, title: p.title, client: p.clientName, deadline: p.deadline, progress: projectProgress(p), late: p.deadline < today })),
     pendingPaymentLeads: open.filter((b) => b.quote.total - amountPaid(b) > 0 && b.status !== "new_lead" && b.status !== "contacted").slice(0, 10).map(leadRow),
     recentActivity: activity,
     // Not tracked yet (phase 3): expenses, net profit. Reported as null so nothing is invented.
@@ -139,4 +143,138 @@ export async function globalSearch(query: string, limit = 10) {
     clients: prospects.filter((p) => has(p.name, p.phone, p.instagram, p.area, p.observation, p.notes)).slice(0, limit).map((p) => ({ id: p.id, name: p.name, status: p.status, service: p.service, phone: p.phone ? `+91${p.phone}` : "", instagram: p.instagram })),
     tasks: tasks.filter((t) => has(t.title, t.notes, t.leadRef)).sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]).slice(0, limit).map(taskRow),
   };
+}
+
+// ───────────── phase 2: contact history, client view (LTV), projects, events, calendar ─────────────
+import {
+  isProjectActive, projectProgress, validateContact, validateEventFields, validateMilestone, validateProjectFields,
+  type CalEvent, type CalItem, type ContactEntry, type Project,
+} from "../../shared/os2.js";
+import type { BookingStore } from "./bookingStore.js";
+
+export async function findBookingByRef(ref: unknown, store: BookingStore = getStore()): Promise<Booking> {
+  const r = typeof ref === "string" ? ref.trim().toUpperCase() : "";
+  if (!r) throw new BookingError(400, "ref is required (e.g. NP-1A2B3C4D).");
+  const b = (await store.list(500)).find((x) => bookingRef(x.id) === r || x.id.toUpperCase() === r);
+  if (!b) throw new BookingError(404, `No lead with ref ${r}.`);
+  return b;
+}
+
+const MAX_CONTACTS = 5000;
+export async function logContact(input: Record<string, unknown>, now = Date.now()): Promise<ContactEntry> {
+  const v = validateContact(input);
+  if (v.ok === false) throw new BookingError(400, v.error);
+  await findBookingByRef(v.value.leadRef); // must be a real lead
+  if ((await colList<ContactEntry>("contacts")).length >= MAX_CONTACTS) throw new BookingError(400, "Contact history is full.");
+  const e: ContactEntry = { id: crypto.randomUUID(), at: new Date(now).toISOString(), ...v.value };
+  await colPut("contacts", e.id, e);
+  return e;
+}
+export async function listContacts(leadRef?: string): Promise<ContactEntry[]> {
+  const ref = leadRef?.trim().toUpperCase();
+  return (await colList<ContactEntry>("contacts")).filter((c) => !ref || c.leadRef === ref).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** Lifetime value = everything actually received from this client (matched by phone) across all their bookings. */
+export async function clientView(ref: unknown) {
+  const lead = await findBookingByRef(ref);
+  const all = (await getStore().list(500)).filter((b) => b.phone === lead.phone);
+  const [contacts, projects] = await Promise.all([listContacts(), colList<Project>("projects")]);
+  const refs = new Set(all.map((b) => bookingRef(b.id)));
+  const received = all.reduce((s, b) => s + amountPaid(b), 0);
+  return {
+    client: { name: lead.name, phone: `+91${lead.phone}`, email: lead.email || undefined, company: lead.company || undefined },
+    lifetimeValue: received, bookings: all.length, projectsDone: all.filter((b) => b.status === "completed").length,
+    status: all.some((b) => b.status === "project_started" || b.status === "booking_confirmed") ? "active" : all.some((b) => b.status === "completed") ? "past client" : all.every((b) => b.status === "lost" || b.status === "cancelled") ? "lost" : "prospect",
+    leads: all.map(leadRow),
+    projects: projects.filter((p) => p.leadRef && refs.has(p.leadRef)).map((p) => ({ id: p.id, title: p.title, status: p.status, progress: projectProgress(p), deadline: p.deadline })),
+    communications: contacts.filter((c) => refs.has(c.leadRef)).slice(0, 50),
+  };
+}
+
+// projects
+export const listProjects = async (): Promise<Project[]> =>
+  (await colList<Project>("projects")).sort((a, b) => Number(isProjectActive(b)) - Number(isProjectActive(a)) || (a.deadline || "9999").localeCompare(b.deadline || "9999"));
+async function mustProject(id: unknown): Promise<Project> {
+  const p = typeof id === "string" && id.length <= 64 ? await colGet<Project>("projects", id) : null;
+  if (!p) throw new BookingError(404, "Project not found.");
+  return p;
+}
+export const getProject = mustProject;
+export async function createProject(input: Record<string, unknown>, now = Date.now()): Promise<Project> {
+  const v = validateProjectFields(input, true);
+  if (v.ok === false) throw new BookingError(400, v.error);
+  if (v.value.leadRef) { const l = await findBookingByRef(v.value.leadRef); v.value.clientName ||= l.name; v.value.budget ??= l.quote.total; }
+  const ts = new Date(now).toISOString();
+  const p: Project = { id: crypto.randomUUID(), createdAt: ts, updatedAt: ts, title: "", clientName: "", budget: 0, deadline: "", status: "planning", milestones: [], notes: "", ...v.value } as Project;
+  await colPut("projects", p.id, p);
+  return p;
+}
+export async function updateProject(id: unknown, input: Record<string, unknown>, now = Date.now()): Promise<Project> {
+  const p = await mustProject(id);
+  const v = validateProjectFields(input, false);
+  if (v.ok === false) throw new BookingError(400, v.error);
+  Object.assign(p, v.value);
+  if (typeof input.addMilestone === "object" && input.addMilestone) {
+    const m = validateMilestone(input.addMilestone as Record<string, unknown>);
+    if (m.ok === false) throw new BookingError(400, m.error);
+    if (p.milestones.length >= 30) throw new BookingError(400, "Up to 30 milestones per project.");
+    p.milestones.push({ id: crypto.randomUUID().slice(0, 8), done: false, ...m.value });
+  }
+  if (typeof input.toggleMilestone === "string") {
+    const m = p.milestones.find((x) => x.id === input.toggleMilestone);
+    if (!m) throw new BookingError(404, "Milestone not found.");
+    m.done = !m.done;
+  }
+  if (typeof input.removeMilestone === "string") p.milestones = p.milestones.filter((x) => x.id !== input.removeMilestone);
+  p.updatedAt = new Date(now).toISOString();
+  await colPut("projects", p.id, p);
+  return p;
+}
+export async function deleteProject(id: unknown): Promise<void> { const p = await mustProject(id); await colDel("projects", p.id); }
+
+// events + unified calendar
+export const listEvents = async (): Promise<CalEvent[]> => (await colList<CalEvent>("events")).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+export async function createEvent(input: Record<string, unknown>, now = Date.now()): Promise<CalEvent> {
+  const v = validateEventFields(input, true);
+  if (v.ok === false) throw new BookingError(400, v.error);
+  if ((await colList<CalEvent>("events")).length >= 3000) throw new BookingError(400, "Too many events — delete old ones.");
+  if (v.value.leadRef) await findBookingByRef(v.value.leadRef);
+  const e: CalEvent = { id: crypto.randomUUID(), createdAt: new Date(now).toISOString(), time: "", type: "meeting", notes: "", ...v.value } as CalEvent;
+  await colPut("events", e.id, e);
+  return e;
+}
+export async function updateEvent(id: unknown, input: Record<string, unknown>): Promise<CalEvent> {
+  const e = typeof id === "string" && id.length <= 64 ? await colGet<CalEvent>("events", id) : null;
+  if (!e) throw new BookingError(404, "Event not found.");
+  const v = validateEventFields(input, false);
+  if (v.ok === false) throw new BookingError(400, v.error);
+  Object.assign(e, v.value);
+  await colPut("events", e.id, e);
+  return e;
+}
+export async function deleteEvent(id: unknown): Promise<void> {
+  if (typeof id !== "string" || !(await colGet("events", id))) throw new BookingError(404, "Event not found.");
+  await colDel("events", id);
+}
+
+/** Everything with a date between from and to (inclusive, YYYY-MM-DD): events, project deadlines/milestones, tasks, lead and client follow-ups. */
+export async function calendarItems(from: string, to: string): Promise<CalItem[]> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) throw new BookingError(400, "from/to must be YYYY-MM-DD, from ≤ to.");
+  if (Date.parse(to) - Date.parse(from) > 100 * 86_400_000) throw new BookingError(400, "Range too long (max 100 days).");
+  const inR = (d: string) => !!d && d >= from && d <= to;
+  const [events, projects, tasks, bookings, prospects] = await Promise.all([
+    listEvents(), listProjects(), colList<Task>("tasks"), getStore().list(500), listProspects().catch(() => []),
+  ]);
+  const out: CalItem[] = [];
+  for (const e of events) if (inR(e.date)) out.push({ date: e.date, time: e.time, kind: "event", title: e.title, sub: `${e.type}${e.notes ? ` · ${e.notes}` : ""}`, ref: e.leadRef, id: e.id });
+  for (const p of projects) {
+    if (!isProjectActive(p)) continue;
+    if (inR(p.deadline)) out.push({ date: p.deadline, time: "", kind: "deadline", title: `Deadline: ${p.title}`, sub: p.clientName, id: p.id });
+    for (const m of p.milestones) if (!m.done && inR(m.due)) out.push({ date: m.due, time: "", kind: "milestone", title: `${p.title}: ${m.title}`, sub: m.amount ? `payment ₹${m.amount.toLocaleString("en-IN")}` : "milestone", id: p.id });
+  }
+  for (const t of tasks) if (!t.done && inR(t.due)) out.push({ date: t.due, time: "", kind: "task", title: t.title, sub: `${t.priority} · ${t.category}`, id: t.id });
+  for (const b of bookings) if (!isClosedStatus(b.status) && b.followUpAt && inR(b.followUpAt)) out.push({ date: b.followUpAt, time: "", kind: "followup", title: `Follow up: ${b.name}`, sub: b.serviceTitle, ref: bookingRef(b.id) });
+  for (const p of prospects) if (p.status === "contacted" && inR(p.nextAt)) out.push({ date: p.nextAt, time: "", kind: "prospect", title: `Message again: ${p.name}`, sub: p.area || p.service, id: p.id });
+  return out.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }

@@ -58,8 +58,8 @@ Why hashes: HGETALL on <1,000 small records is one round trip, fits Upstash free
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Audit · generic store · activity log · tasks · richer dashboard (today's follow-ups, tasks due, recent activity) · AI Command Center (deterministic, real data) · 7 MCP tools | **this change** |
-| 2 | Lost status · contact history · LTV · projects + milestones · calendar | next |
+| 1 | Audit · generic store · activity log · tasks · richer dashboard · AI Command Center (deterministic, real data) · 7 MCP tools | **done** |
+| 2 | Lost status · contact history · LTV · projects + milestones · calendar · 10 MCP tools | **done** |
 | 3 | Move quotations/documents to the server · invoices · expenses · P&L | |
 | 4 | Campaigns · analytics charts · knowledge base | |
 | 5 | Approval queue · permission levels everywhere · activity-log viewer · hardening | |

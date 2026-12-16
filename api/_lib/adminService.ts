@@ -14,10 +14,10 @@ export const amountPaid = (b: Booking) => b.payments.reduce((s, p) => s + p.amou
 const IST_MS = 5.5 * 3600 * 1000;
 const DAY_MS = 86_400_000;
 const istDay = (ms: number) => new Date(ms + IST_MS).toISOString().slice(0, 10);
-const CLOSED: BookingStatus[] = ["completed", "cancelled"];
+const CLOSED: BookingStatus[] = ["completed", "cancelled", "lost"];
 
 export function computeStats(list: Booking[], now = Date.now()): AdminStats {
-  const live = list.filter((b) => b.status !== "cancelled");
+  const live = list.filter((b) => b.status !== "cancelled" && b.status !== "lost");
   const paid = live.filter((b) => b.paymentStatus === "paid");
   const today = istDay(now);
 
@@ -40,7 +40,7 @@ export function computeStats(list: Booking[], now = Date.now()): AdminStats {
   list.forEach((b) => {
     const row = svc.get(b.service) ?? { service: b.service, title: b.serviceTitle, leads: 0, confirmed: 0, revenue: 0 };
     row.leads += 1;
-    if (b.paymentStatus === "paid" && b.status !== "cancelled") row.confirmed += 1;
+    if (b.paymentStatus === "paid" && b.status !== "cancelled" && b.status !== "lost") row.confirmed += 1;
     row.revenue += amountPaid(b);
     svc.set(b.service, row);
   });
@@ -50,7 +50,7 @@ export function computeStats(list: Booking[], now = Date.now()): AdminStats {
     const key = b.source || "direct";
     const row = src.get(key) ?? { source: key, leads: 0, confirmed: 0, revenue: 0 };
     row.leads += 1;
-    if (b.paymentStatus === "paid" && b.status !== "cancelled") row.confirmed += 1;
+    if (b.paymentStatus === "paid" && b.status !== "cancelled" && b.status !== "lost") row.confirmed += 1;
     row.revenue += amountPaid(b);
     src.set(key, row);
   });

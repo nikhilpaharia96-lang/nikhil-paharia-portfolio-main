@@ -17,6 +17,7 @@ export const BOOKING_STATUSES = [
   "project_started",
   "completed",
   "cancelled",
+  "lost",
 ] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
@@ -28,7 +29,11 @@ export const STATUS_LABELS: Record<BookingStatus, string> = {
   project_started: "Project Started",
   completed: "Completed",
   cancelled: "Cancelled",
+  lost: "Lost",
 };
+
+/** Finished one way or another: no more follow-ups, nothing left to collect. */
+export const isClosedStatus = (s: BookingStatus) => s === "completed" || s === "cancelled" || s === "lost";
 
 export const isBookingStatus = (v: unknown): v is BookingStatus =>
   typeof v === "string" && (BOOKING_STATUSES as readonly string[]).includes(v);

@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import {
   Loader2, LogOut, RefreshCw, Search, Lock, Phone, Mail, Building2, CalendarDays, IndianRupee,
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
-  Users, Activity, Brain, Sparkles, ListChecks, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus,
+  Users, Activity, Brain, Sparkles, ListChecks, Briefcase, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus,
 } from "lucide-react";
 import ClientsPanel from "@/components/admin/ClientsPanel";
+import { CalendarPanel, ProjectsPanel } from "@/components/admin/ProjectsCalendar";
 import { CommandPanel, OverviewPanel, TasksPanel } from "@/components/admin/OsPanels";
 import VisitorsPanel from "@/components/admin/VisitorsPanel";
 import IntelPanel from "@/components/admin/IntelPanel";
@@ -15,7 +16,7 @@ import QuotationsPanel from "@/components/admin/QuotationsPanel";
 import DocumentsPanel from "@/components/admin/DocumentsPanel";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
-  BOOKING_STATUSES, STATUS_LABELS, MILESTONE_LABELS, WA_TEMPLATES, WA_TEMPLATE_LABELS, buildWhatsAppLink, bookingRef, istToday,
+  BOOKING_STATUSES, STATUS_LABELS, isClosedStatus, MILESTONE_LABELS, WA_TEMPLATES, WA_TEMPLATE_LABELS, buildWhatsAppLink, bookingRef, istToday,
   type AdminStats, type Booking, type BookingStatus, type WaTemplate,
 } from "../../shared/booking";
 import { SERVICE_PRICES, SERVICE_SLUGS, formatINR } from "../../shared/servicePricing";
@@ -29,14 +30,14 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
 
 const STATUS_STYLE: Record<BookingStatus, string> = {
   new_lead: "bg-sky-100 text-sky-700", contacted: "bg-indigo-100 text-indigo-700", discussion: "bg-violet-100 text-violet-700",
-  booking_confirmed: "bg-emerald-100 text-emerald-700", project_started: "bg-blue-100 text-blue-700", completed: "bg-slate-200 text-slate-700", cancelled: "bg-rose-100 text-rose-700",
+  booking_confirmed: "bg-emerald-100 text-emerald-700", project_started: "bg-blue-100 text-blue-700", completed: "bg-slate-200 text-slate-700", cancelled: "bg-rose-100 text-rose-700", lost: "bg-zinc-200 text-zinc-700",
 };
 const PAY_STYLE = { paid: "bg-emerald-100 text-emerald-700", pending: "bg-amber-100 text-amber-700", failed: "bg-rose-100 text-rose-700" } as const;
 const PAY_LABEL = { paid: "Token paid", pending: "Payment pending", failed: "Payment failed" } as const;
 const fmtDate = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const shortDay = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const paidSum = (b: Booking) => b.payments.reduce((s, p) => s + p.amount, 0);
-const isOpen = (b: Booking) => b.status !== "completed" && b.status !== "cancelled";
+const isOpen = (b: Booking) => !isClosedStatus(b.status);
 const isDue = (b: Booking) => !!b.followUpAt && b.followUpAt <= istToday() && isOpen(b);
 const isFresh = (b: Booking) => Date.now() - Date.parse(b.createdAt) < 24 * 3600 * 1000 && b.status === "new_lead";
 const addDays = (n: number) => istToday(Date.now() + n * 86_400_000);
@@ -68,9 +69,10 @@ function exportCsv(rows: Booking[]) {
 
 export default function Admin() {
   const qc = useQueryClient();
-  type Tab = "overview" | "command" | "tasks" | "leads" | "clients" | "visitors" | "intelligence" | "quotations" | "documents";
+  type Tab = "overview" | "command" | "tasks" | "projects" | "calendar" | "leads" | "clients" | "visitors" | "intelligence" | "quotations" | "documents";
   const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
     { id: "overview", label: "Overview", icon: Activity }, { id: "command", label: "AI Command", icon: Sparkles }, { id: "tasks", label: "Tasks", icon: ListChecks },
+    { id: "projects", label: "Projects", icon: Briefcase }, { id: "calendar", label: "Calendar", icon: CalendarDays },
     { id: "leads", label: "Leads", icon: Inbox }, { id: "clients", label: "Clients", icon: Send }, { id: "visitors", label: "Visitors", icon: Users }, { id: "intelligence", label: "Intelligence", icon: Brain },
     { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
   ];
@@ -113,6 +115,8 @@ export default function Admin() {
       {tab === "overview" && <OverviewPanel onGo={(t) => setTab(t as Tab)} />}
       {tab === "command" && <CommandPanel />}
       {tab === "tasks" && <TasksPanel />}
+      {tab === "projects" && <ProjectsPanel />}
+      {tab === "calendar" && <CalendarPanel />}
       <div hidden={tab !== "leads"}><Dashboard onLogout={logout} /></div>
       {tab === "clients" && <ClientsPanel />}
       {tab === "visitors" && <VisitorsPanel onLogout={logout} />}
@@ -413,6 +417,54 @@ function Bars({ title, data, color, fmt }: { title: string; data: { label: strin
   );
 }
 
+interface ClientData { lifetimeValue: number; bookings: number; status: string; communications: { id: string; at: string; channel: string; direction: "in" | "out"; summary: string; leadRef: string }[] }
+async function osCall<T>(action: string, body?: unknown): Promise<T> {
+  const res = await fetch(`/api/admin/${action}`, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data as T;
+}
+/** Lifetime value + communication history of this client (all their leads, matched by phone). */
+function ClientHistory({ b }: { b: Booking }) {
+  const qc = useQueryClient();
+  const ref = bookingRef(b.id);
+  const q = useQuery({ queryKey: ["admin", "os-client", ref], queryFn: () => osCall<ClientData>(`os-client?ref=${ref}`), retry: false });
+  const [channel, setChannel] = useState("whatsapp");
+  const [dir, setDir] = useState<"out" | "in">("out");
+  const [summary, setSummary] = useState("");
+  const log = useMutation({
+    mutationFn: () => osCall("os-contact", { leadRef: ref, channel, direction: dir, summary }),
+    onSuccess: () => { setSummary(""); toast.success("Logged"); qc.invalidateQueries({ queryKey: ["admin", "os-client", ref] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const d = q.data;
+  return (
+    <Block title="Client history">
+      {q.isLoading && <div className="h-10 animate-pulse rounded-xl bg-slate-100" />}
+      {q.isError && <p className="text-xs text-slate-400">History is unavailable right now.</p>}
+      {d && (
+        <>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl bg-slate-50 p-2"><div className="text-[10px] font-bold uppercase text-slate-500">Lifetime value</div><div className="text-sm font-extrabold text-slate-900">{formatINR(d.lifetimeValue)}</div></div>
+            <div className="rounded-xl bg-slate-50 p-2"><div className="text-[10px] font-bold uppercase text-slate-500">Bookings</div><div className="text-sm font-extrabold text-slate-900">{d.bookings}</div></div>
+            <div className="rounded-xl bg-slate-50 p-2"><div className="text-[10px] font-bold uppercase text-slate-500">Client</div><div className="text-sm font-extrabold capitalize text-slate-900">{d.status}</div></div>
+          </div>
+          {d.communications.length === 0 ? <p className="text-xs text-slate-400">No conversations logged yet.</p> : (
+            <ul className="space-y-1.5">{d.communications.slice(0, 8).map((c) => <li key={c.id} className="rounded-xl bg-slate-50 p-2.5 text-xs"><span className="font-bold text-slate-700">{c.direction === "in" ? "← " : "→ "}{c.channel}</span> <span className="text-slate-400">· {fmtDate(c.at)}{c.leadRef !== ref ? ` · ${c.leadRef}` : ""}</span><div className="mt-0.5 text-slate-700">{c.summary}</div></li>)}</ul>
+          )}
+        </>
+      )}
+      <form onSubmit={(e) => { e.preventDefault(); if (summary.trim().length >= 2) log.mutate(); }} className="space-y-2">
+        <div className="grid grid-cols-2 gap-2">
+          <select aria-label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">{["whatsapp", "call", "email", "meeting", "instagram", "other"].map((c) => <option key={c}>{c}</option>)}</select>
+          <select aria-label="Direction" value={dir} onChange={(e) => setDir(e.target.value as "in" | "out")} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="out">I contacted them</option><option value="in">They contacted me</option></select>
+        </div>
+        <div className="flex gap-2"><input value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={1000} placeholder="What was said / agreed…" className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" /><button disabled={log.isPending || summary.trim().length < 2} className="rounded-full bg-primary px-4 text-sm font-bold text-white disabled:opacity-40">Log</button></div>
+      </form>
+    </Block>
+  );
+}
+
 function Detail({ b, onGone }: { b: Booking; onGone: () => void }) {
   const qc = useQueryClient();
   const [notes, setNotes] = useState(b.notes);
@@ -488,6 +540,8 @@ function Detail({ b, onGone }: { b: Booking; onGone: () => void }) {
           ))}
           {b.failures.map((fl, i) => <p key={i} className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700">Failed {fmtDate(fl.at)} — {fl.reason}</p>)}
         </Block>
+
+        <ClientHistory b={b} />
 
         <Block title="Private notes">
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={4000} className="min-h-[90px] w-full rounded-xl border border-slate-200 bg-white p-3 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" placeholder="Call notes, requirements, next steps…" />

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { BOOKING_STATUSES, STATUS_LABELS, bookingRef, istToday, isBookingStatus, type Booking } from "../../shared/booking.js";
+import { BOOKING_STATUSES, isClosedStatus, STATUS_LABELS, bookingRef, istToday, isBookingStatus, type Booking } from "../../shared/booking.js";
 import { SERVICE_PRICES, SERVICE_SLUGS, computeQuote, normalizeSplit, validateTotal, formatINR, isServiceSlug } from "../../shared/servicePricing.js";
 import { SERVICE_INFO } from "../../shared/serviceInfo.js";
 import { OWNER, PROJECT_SUMMARIES } from "../../shared/portfolioFacts.js";
@@ -12,7 +12,8 @@ import { getClientIp } from "./rateLimit.js";
 import { PROSPECT_KINDS, PROSPECT_LANGS, PROSPECT_STATUSES, draftMessage, isProspectDue } from "../../shared/prospects.js";
 import { addProspect, editProspect, listProspects } from "./prospects.js";
 import { oauthAccessValid, resourceMetadataUrl } from "./mcpOauth.js";
-import { businessOverview, completeTask, createTask, globalSearch, listActivity, listTasks, logActivity, updateTask } from "./os.js";
+import { calendarItems, clientView, createEvent, createProject, getProject, listContacts, listEvents, listProjects as listBizProjects, logContact, updateEvent, updateProject, businessOverview, completeTask, createTask, globalSearch, listActivity, listTasks, logActivity, updateTask } from "./os.js";
+import { CONTACT_CHANNELS, EVENT_TYPES, PROJECT_STATUSES, projectProgress } from "../../shared/os2.js";
 import { TASK_CATEGORIES, TASK_PRIORITIES, isTaskOverdue } from "../../shared/tasks.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
@@ -125,7 +126,7 @@ const TOOLS: Tool[] = [
       const t = str(a.search).toLowerCase(); const today = istToday();
       const rows = (await getStore().list(500)).filter((b) =>
         (!a.status || b.status === a.status) && (!a.payment || b.paymentStatus === a.payment) &&
-        (!a.followup_due || (!!b.followUpAt && b.followUpAt <= today && b.status !== "completed" && b.status !== "cancelled")) &&
+        (!a.followup_due || (!!b.followUpAt && b.followUpAt <= today && !isClosedStatus(b.status))) &&
         (!t || [b.name, b.email, b.phone, b.company, bookingRef(b.id)].join(" ").toLowerCase().includes(t)))
         .sort((x, y) => Date.parse(y.createdAt) - Date.parse(x.createdAt));
       const limit = Math.min(Math.max(Number(a.limit) || 20, 1), 50);
@@ -173,6 +174,70 @@ const TOOLS: Tool[] = [
     name: "complete_task", title: "Complete a task", owner: true, description: "Mark a task as done.",
     inputSchema: obj({ id: { type: "string" } }, ["id"]), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: async (a) => completeTask(a.id),
+  },
+  {
+    name: "get_client_details", title: "Client details & lifetime value", owner: true,
+    description: `Client profile by any of their lead refs: lifetime value (money actually received across all their bookings, matched by phone), bookings, status, linked projects and recent communications. ${DATA_NOTE}`,
+    inputSchema: obj({ ref: { type: "string", description: "A lead ref, e.g. NP-1A2B3C4D" } }, ["ref"]), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => clientView(a.ref),
+  },
+  {
+    name: "log_contact", title: "Log a client contact", owner: true,
+    description: "Record a conversation with a lead (WhatsApp, call, email, meeting…) in their communication history. This only records — it sends nothing.",
+    inputSchema: obj({ ref: { type: "string" }, channel: { type: "string", enum: [...CONTACT_CHANNELS] }, direction: { type: "string", enum: ["out", "in"], description: "out = you contacted them, in = they contacted you" }, summary: { type: "string" } }, ["ref", "summary"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => logContact({ leadRef: a.ref, channel: a.channel, direction: a.direction, summary: a.summary }),
+  },
+  {
+    name: "list_client_communications", title: "Communication history", owner: true, description: `Logged conversations, newest first; optionally for one lead. ${DATA_NOTE}`,
+    inputSchema: obj({ ref: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 100 } }), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => ({ contacts: (await listContacts(str(a.ref) || undefined)).slice(0, Math.min(Math.max(Number(a.limit) || 30, 1), 100)) }),
+  },
+  {
+    name: "create_project", title: "Create a client project", owner: true,
+    description: "Create a business project (not a portfolio piece). Linking a lead ref fills the client name and budget from the lead.",
+    inputSchema: obj({ title: { type: "string" }, lead_ref: { type: "string" }, client_name: { type: "string" }, budget_inr: { type: "integer" }, deadline: { type: "string", description: "YYYY-MM-DD" }, status: { type: "string", enum: [...PROJECT_STATUSES] }, notes: { type: "string" } }, ["title"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => createProject({ title: a.title, leadRef: a.lead_ref, clientName: a.client_name, budget: a.budget_inr, deadline: a.deadline, status: a.status, notes: a.notes }),
+  },
+  {
+    name: "update_project", title: "Update a project", owner: true,
+    description: "Change a project's status, deadline, budget or notes; add a milestone (add_milestone), toggle one done/not done (toggle_milestone = milestone id) or remove one. Projects can't be deleted from MCP.",
+    inputSchema: obj({
+      id: { type: "string" }, title: { type: "string" }, status: { type: "string", enum: [...PROJECT_STATUSES] }, deadline: { type: "string" }, budget_inr: { type: "integer" }, notes: { type: "string" },
+      add_milestone: { type: "object", properties: { title: { type: "string" }, due: { type: "string" }, amount: { type: "integer" } }, required: ["title"], additionalProperties: false },
+      toggle_milestone: { type: "string" }, remove_milestone: { type: "string" },
+    }, ["id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => updateProject(a.id, { title: a.title, status: a.status, deadline: a.deadline, budget: a.budget_inr, notes: a.notes, addMilestone: a.add_milestone, toggleMilestone: a.toggle_milestone, removeMilestone: a.remove_milestone }),
+  },
+  {
+    name: "list_client_projects", title: "List client projects", owner: true, description: `Business projects with progress %, deadline and status (active first). Not the public portfolio — use list_projects for that. ${DATA_NOTE}`,
+    inputSchema: obj({ active_only: { type: "boolean" } }), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => ({ projects: (await listBizProjects()).filter((p) => a.active_only !== true || ["planning", "in_progress", "review"].includes(p.status)).map((p) => ({ id: p.id, title: p.title, client: p.clientName, leadRef: p.leadRef, status: p.status, progress: projectProgress(p), deadline: p.deadline, budget: p.budget })) }),
+  },
+  {
+    name: "get_project_details", title: "Project details", owner: true, description: `One project with all milestones. ${DATA_NOTE}`,
+    inputSchema: obj({ id: { type: "string" } }, ["id"]), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => { const p = await getProject(a.id); return { ...p, progress: projectProgress(p) }; },
+  },
+  {
+    name: "create_event", title: "Create a calendar event", owner: true, description: "Add a meeting, deadline, payment reminder or other event to the calendar (date YYYY-MM-DD, optional time HH:MM, India time).",
+    inputSchema: obj({ title: { type: "string" }, date: { type: "string" }, time: { type: "string" }, type: { type: "string", enum: [...EVENT_TYPES] }, notes: { type: "string" }, lead_ref: { type: "string" } }, ["title", "date"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => createEvent({ title: a.title, date: a.date, time: a.time, type: a.type, notes: a.notes, leadRef: a.lead_ref }),
+  },
+  {
+    name: "update_event", title: "Update a calendar event", owner: true, description: "Change an event's title, date, time, type or notes. Events can't be deleted from MCP.",
+    inputSchema: obj({ id: { type: "string" }, title: { type: "string" }, date: { type: "string" }, time: { type: "string" }, type: { type: "string", enum: [...EVENT_TYPES] }, notes: { type: "string" } }, ["id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a) => updateEvent(a.id, { title: a.title, date: a.date, time: a.time, type: a.type, notes: a.notes }),
+  },
+  {
+    name: "list_events", title: "Calendar", owner: true,
+    description: `Everything with a date between from and to (max 100 days; default next 14 days): events, project deadlines and milestones, tasks, lead follow-ups and client re-messages. ${DATA_NOTE}`,
+    inputSchema: obj({ from: { type: "string" }, to: { type: "string" } }), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => { const from = str(a.from) || istToday(), to = str(a.to) || istToday(Date.now() + 14 * 86_400_000); return { from, to, items: await calendarItems(from, to) }; },
   },
   {
     name: "get_ai_activity_logs", title: "Activity log", owner: true, description: "Newest-first log of changes made through the admin, AI Command Center and MCP (what, when, by whom, success).",
