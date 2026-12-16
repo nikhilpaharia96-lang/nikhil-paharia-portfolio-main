@@ -10,7 +10,7 @@ import { buildInquiryDeps } from "./bookingRuntime.js";
 import { getStore, StoreNotConfiguredError } from "./bookingStore.js";
 import { getClientIp } from "./rateLimit.js";
 import { PROSPECT_KINDS, PROSPECT_LANGS, PROSPECT_STATUSES, draftMessage, isProspectDue } from "../../shared/prospects.js";
-import { addProspect, listProspects } from "./prospects.js";
+import { addProspect, editProspect, listProspects } from "./prospects.js";
 import { oauthAccessValid, resourceMetadataUrl } from "./mcpOauth.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
@@ -197,6 +197,16 @@ const TOOLS: Tool[] = [
     }, ["name", "service"]),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     run: async (a) => addProspect(a),
+  },
+  {
+    name: "update_prospect", title: "Edit someone on the Clients tab", owner: true,
+    description: "Change phone, instagram, area, service, language, notes or the observation of a Clients tab entry (id from list_prospects). The observation must be one TRUE thing; never invent one.",
+    inputSchema: obj({
+      id: { type: "string" }, phone: { type: "string" }, instagram: { type: "string" }, area: { type: "string" }, service: SLUG,
+      lang: { type: "string", enum: [...PROSPECT_LANGS] }, notes: { type: "string" }, observation: { type: "string" },
+    }, ["id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a) => { const { id, ...rest } = a; return editProspect(id, rest); },
   },
   {
     name: "list_prospects", title: "People to approach", owner: true, description: `Clients tab entries with the next message draft. ${DATA_NOTE}`,

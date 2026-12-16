@@ -12,12 +12,12 @@ import { durableStoreConfigured, incrWindow, readVisits, VISIT_RETENTION_DAYS } 
 import { handleIntelAdmin } from "../_lib/intelAdmin.js";
 import { handleMcp } from "../_lib/mcp.js";
 import { handleOauth } from "../_lib/mcpOauth.js";
-import { actOnProspect, addProspect, deleteProspect, listProspects } from "../_lib/prospects.js";
+import { actOnProspect, addProspect, deleteProspect, editProspect, importProspects, listProspects } from "../_lib/prospects.js";
 
 // ONE function for every admin action (keeps the project under Vercel Hobby's 12-function limit):
 //   POST login · POST logout · GET session · GET bookings · POST update · POST record-payment
 //   POST delete (unpaid leads only) · POST resend (re-sends the confirmation emails / WhatsApp PDF)
-//   GET clients · POST client-add / client-action / client-delete (people to approach; nothing is ever sent from here)
+//   GET clients · POST client-add / client-edit / client-import / client-action / client-delete (people to approach; nothing is ever sent from here)
 //   GET visitors (anonymous visit log for the Visitors tab — independent of the booking store)
 // Everything except login/logout/session requires the signed admin cookie. Client data is never
 // served by any public endpoint.
@@ -94,6 +94,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const b = (req.body ?? {}) as Record<string, unknown>;
       if (action === "client-add") return res.status(200).json({ client: await addProspect(b) });
       if (action === "client-action") return res.status(200).json({ client: await actOnProspect(b.action === "to_lead" ? getStore() : null, b.id, b.action) });
+      if (action === "client-edit") { const { id, ...rest } = b; return res.status(200).json({ client: await editProspect(id, rest) }); }
+      if (action === "client-import") return res.status(200).json(await importProspects(b.text));
       if (action === "client-delete") { await deleteProspect(b.id); return res.status(200).json({ deleted: true }); }
       return res.status(404).json({ error: "Not found." });
     }

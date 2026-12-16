@@ -86,3 +86,26 @@ test("prospects: a pasted client message picks the right reply", async () => {
   ];
   for (const [msg, want] of cases) assert.equal(label(msg), want, msg);
 });
+
+test("prospects: edit, placeholder block, bulk import, funnel", async () => {
+  setKv(new MemoryKv());
+  const { editProspect, importProspects } = await import("../api/_lib/prospects.js");
+  const { funnel } = await import("../shared/prospects.js");
+  let p = await addProspect({ ...base, observation: "[PEHLE CHECK KARO: yahan ek sachchi baat likho]", phone: "", instagram: "" });
+  await assert.rejects(actOnProspect(null, p.id, "sent", T0), /placeholder/);
+  p = await editProspect(p.id, { observation: "Google par photos kam hain", phone: "98123 45678", notes: "Kal 4 baje" });
+  assert.equal(p.phone, "9812345678");
+  assert.equal(p.notes, "Kal 4 baje");
+  await assert.rejects(editProspect(p.id, { phone: "12" }), /mobile/);
+  await assert.rejects(editProspect(p.id, { observation: "short" }), /true thing/);
+  p = await actOnProspect(null, p.id, "sent", T0);
+  const r = await importProspects("A Clinic | 9000000001 | Jagiroad | website-development | Website nahi mili online\nGlow Salon | 9000000002 | Ganeshguri | website-development | Dobara wahi\nB | bad | | | x", T0);
+  assert.equal(r.added, 1);
+  assert.equal(r.skipped.length, 2);
+  await actOnProspect(null, p.id, "replied", T0);
+  const f = funnel(await listProspects(), "2026-12-15", T0);
+  assert.equal(f.sent, 1);
+  assert.equal(f.replied, 1);
+  assert.equal(f.replyRate, 100);
+  assert.equal(f.todo, 1);
+});

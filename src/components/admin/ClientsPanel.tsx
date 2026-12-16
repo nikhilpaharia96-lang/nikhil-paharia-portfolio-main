@@ -6,7 +6,7 @@ import { Copy, Loader2, MapPin, Phone, Plus, Trash2 } from "lucide-react";
 import { istToday } from "../../../shared/booking";
 import { SERVICE_PRICES, SERVICE_SLUGS } from "../../../shared/servicePricing";
 import {
-  CALL_SCRIPT, DAILY_TARGET, MAX_SENDS, PROSPECT_STATUS_LABELS, draftMessage, isProspectDue, replyOptions, sampleLink, suggestReply,
+  CALL_SCRIPT, DAILY_TARGET, MAX_SENDS, funnel, hasPlaceholder, PROSPECT_STATUS_LABELS, draftMessage, isProspectDue, replyOptions, sampleLink, suggestReply,
   type Prospect, type ProspectAction,
 } from "../../../shared/prospects";
 
@@ -42,7 +42,7 @@ export default function ClientsPanel() {
   const due = all.filter((p) => isProspectDue(p, today)).sort((a, b) => b.sends.length - a.sends.length); // follow-ups first
   const rows = view === "today" ? due : view === "all" ? all : all.filter((p) => p.status === view);
   const sentToday = all.filter((p) => p.sends.includes(today)).length;
-  const count = (s: Prospect["status"]) => all.filter((p) => p.status === s).length;
+  const fn = funnel(all, today);
 
   return (
     <div className="space-y-4">
@@ -54,12 +54,14 @@ export default function ClientsPanel() {
         <button type="button" onClick={() => setAdding((x) => !x)} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white"><Plus className="h-4 w-4" />{adding ? "Band karo" : "Naya add karo"}</button>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[["Aaj bheje", `${sentToday} / ${DAILY_TARGET}`], ["Aaj baaki", due.length], ["Jawab aaye", count("replied")], ["Client bane", count("won")]].map(([l, v]) => (
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {[["Aaj bheje", `${sentToday} / ${DAILY_TARGET}`], ["Aaj baaki", due.length], ["Is hafte bheje", fn.sentWeek], ["Jawab rate", `${fn.replyRate}%`], ["Jawab aaye", fn.replied], ["Client bane", fn.won]].map(([l, v]) => (
           <div key={l} className={card}><p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{l}</p><p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">{v}</p></div>
         ))}
       </div>
 
+      {fn.blocked > 0 && <p role="status" className={`${card} text-sm font-semibold text-amber-800`}>{fn.blocked} entry mein "PEHLE CHECK KARO" baaki hai. Edit karke ek sachchi baat likho, tab hi bhej paoge.</p>}
+      {adding && <ImportBox onDone={refresh} />}
       {adding && <AddForm onDone={() => { refresh(); setView("today"); }} />}
       <Finder />
 
@@ -84,6 +86,8 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
   const [edited, setEdited] = useState<string | null>(null);
   const msg = edited ?? draftMessage(p);
   const sentToday = p.sends.includes(today);
+  const blocked = p.kind === "new" && hasPlaceholder(p.observation);
+  const [editing, setEditing] = useState(false);
   const canSend = (p.status === "to_contact" || p.status === "contacted") && p.sends.length < MAX_SENDS;
   const talking = p.status === "replied" || p.status === "won";
   const copy = () => navigator.clipboard.writeText(msg).then(() => toast.success("Message copy ho gaya"), () => toast.error("Copy nahi hua"));
@@ -106,6 +110,8 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">{PROSPECT_STATUS_LABELS[p.status]}{p.nextAt ? ` · follow-up ${p.nextAt}` : ""}</span>
       </div>
+      {p.notes && !editing && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">Note: {p.notes}</p>}
+      {editing && <EditForm p={p} onDone={() => setEditing(false)} />}
       {(canSend || talking || replies) && (
         <>
           <textarea aria-label={`Message for ${p.name}`} className={`${input} mt-3 min-h-[92px]`} value={msg} onChange={(e) => setEdited(e.target.value)} />
@@ -124,7 +130,7 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
           )}
           <div className="mt-2 flex flex-wrap gap-2">
             {!msg.includes(sampleLink(p.service)) && <button type="button" className={chip} onClick={() => setEdited(`${msg}\n${sampleLink(p.service)}`)}>+ Kaam ka link</button>}
-            {p.phone && <a className={chip} href={`https://wa.me/91${p.phone}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer"><SiWhatsapp className="h-3.5 w-3.5 text-emerald-600" />WhatsApp</a>}
+            {p.phone && !hasPlaceholder(msg) && <a className={chip} href={`https://wa.me/91${p.phone}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer"><SiWhatsapp className="h-3.5 w-3.5 text-emerald-600" />WhatsApp</a>}
             {p.instagram && <a className={chip} href={`https://ig.me/m/${p.instagram}`} target="_blank" rel="noreferrer" onClick={copy}><SiInstagram className="h-3.5 w-3.5 text-pink-600" />Instagram</a>}
             {p.phone && <a className={chip} href={`tel:+91${p.phone}`}><Phone className="h-3.5 w-3.5" />Call</a>}
             <button type="button" className={chip} onClick={copy}><Copy className="h-3.5 w-3.5" />Copy</button>
@@ -138,12 +144,13 @@ function Row({ p, today, busy, act, remove }: { p: Prospect; today: string; busy
         </details>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-        {canSend && <button type="button" disabled={busy || sentToday} onClick={() => act("sent")} className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{sentToday ? "Aaj bhej diya" : "Maine bhej diya"}</button>}
+        {canSend && <button type="button" disabled={busy || sentToday || blocked} onClick={() => act("sent")} className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{sentToday ? "Aaj bhej diya" : blocked ? "Pehle Edit karo" : "Maine bhej diya"}</button>}
         {p.status === "contacted" && <button type="button" disabled={busy} className={chip} onClick={() => act("replied")}>Jawab aaya</button>}
         {p.status !== "stop" && p.status !== "to_contact" && !p.leadId && p.phone && <button type="button" disabled={busy} className={chip} onClick={() => act("to_lead")}>Leads mein daalo</button>}
         {p.status === "replied" && <button type="button" disabled={busy} className={chip} onClick={() => act("won")}>Client bana</button>}
         {p.status !== "stop" && p.status !== "lost" && p.status !== "won" && <button type="button" disabled={busy} className={chip} onClick={() => act("lost")}>Nahi chahiye</button>}
         {p.status !== "stop" && <button type="button" disabled={busy} className={chip} onClick={() => act("stop")}>Message band</button>}
+        {p.status !== "stop" && <button type="button" className={chip} onClick={() => setEditing((x) => !x)}>{editing ? "Band karo" : "Edit"}</button>}
         {p.status !== "stop" && <button type="button" aria-label={`Delete ${p.name}`} className="ml-auto p-2 text-slate-400 hover:text-red-600" onClick={remove}><Trash2 className="h-4 w-4" /></button>}
       </div>
     </li>
@@ -189,6 +196,46 @@ function Finder() {
       <div className="min-w-[120px] flex-1"><Field label="Business type"><input className={input} value={q} onChange={(e) => setQ(e.target.value)} /></Field></div>
       <div className="min-w-[120px] flex-1"><Field label="Area"><input className={input} value={area} onChange={(e) => setArea(e.target.value)} /></Field></div>
       <a className={chip} href={`https://www.google.com/maps/search/${encodeURIComponent(`${q} in ${area}`)}`} target="_blank" rel="noreferrer"><MapPin className="h-3.5 w-3.5" />Maps par dhoondho</a>
+    </div>
+  );
+}
+
+function EditForm({ p, onDone }: { p: Prospect; onDone: () => void }) {
+  const qc = useQueryClient();
+  const [v, setV] = useState({ phone: p.phone, instagram: p.instagram, area: p.area, service: p.service as string, observation: p.observation, notes: p.notes ?? "" });
+  const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value }));
+  const save = useMutation({
+    mutationFn: () => call("client-edit", { id: p.id, ...v }),
+    onSuccess: () => { toast.success("Save ho gaya"); qc.invalidateQueries({ queryKey: ["admin"] }); onDone(); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="mt-3 grid gap-3 rounded-2xl bg-slate-50 p-3 sm:grid-cols-2">
+      <Field label="WhatsApp number"><input className={input} value={v.phone} onChange={set("phone")} inputMode="tel" /></Field>
+      <Field label="Instagram"><input className={input} value={v.instagram} onChange={set("instagram")} placeholder="@username" /></Field>
+      <Field label="Area"><input className={input} value={v.area} onChange={set("area")} maxLength={60} /></Field>
+      <Field label="Service"><select className={input} value={v.service} onChange={set("service")}>{SERVICE_SLUGS.map((s) => <option key={s} value={s}>{SERVICE_PRICES[s].title}</option>)}</select></Field>
+      <div className="sm:col-span-2"><Field label="Ek sachchi baat (message mein jayegi)"><input className={input} value={v.observation} onChange={set("observation")} maxLength={200} /></Field></div>
+      <div className="sm:col-span-2"><Field label="Note (sirf aapke liye)"><input className={input} value={v.notes} onChange={set("notes")} maxLength={500} placeholder="Principal Sir kal 4 baje milenge" /></Field></div>
+      <button disabled={save.isPending} className="rounded-full bg-primary py-2.5 text-sm font-bold text-white disabled:opacity-50 sm:col-span-2">Save karo</button>
+    </form>
+  );
+}
+
+function ImportBox({ onDone }: { onDone: () => void }) {
+  const [text, setText] = useState("");
+  const [report, setReport] = useState<string[]>([]);
+  const run = useMutation({
+    mutationFn: () => call<{ added: number; skipped: string[] }>("client-import", { text }),
+    onSuccess: (r) => { setReport([`${r.added} add hue`, ...r.skipped]); if (r.added) { setText(""); onDone(); } },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  return (
+    <div className={`${card} space-y-2`}>
+      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Bahut saare ek saath (ek line = ek business)</p>
+      <textarea aria-label="Bulk import" className={`${input} min-h-[96px] font-mono text-xs`} value={text} onChange={(e) => setText(e.target.value)} placeholder={"naam | number | area | service | ek sachchi baat\nGlow Salon | 9876543210 | Jagiroad | website-development | Instagram bio mein booking link nahi hai"} />
+      <button type="button" disabled={run.isPending || !text.trim()} onClick={() => run.mutate()} className={chip}>Import karo</button>
+      {report.map((r) => <p key={r} className="text-xs text-slate-600">{r}</p>)}
     </div>
   );
 }

@@ -40,6 +40,7 @@ export interface Prospect {
   sends: string[];       // IST dates (YYYY-MM-DD), one per message actually sent
   nextAt: string;        // next follow-up date, or ""
   leadId?: string;
+  notes?: string;        // free note: who decides, what they said on the call
 }
 
 /** Due today: never contacted, or a follow-up date that has arrived. */
@@ -177,3 +178,21 @@ export const CALL_SCRIPT = [
   "Aapne kitna budget socha hai?",
   "Theek hai, main aaj hi likh kar bhejunga ki kya banega, kitne din aur kitna paisa.",
 ];
+
+/** A message still holding the "check first" placeholder must never be sent. */
+export const PLACEHOLDER_RE = /\[PEHLE CHECK KARO/i;
+export const hasPlaceholder = (text: string): boolean => PLACEHOLDER_RE.test(text);
+
+/** Weekly picture of the pipeline. Counts only what the owner marked, nothing is guessed. */
+export function funnel(list: Prospect[], today: string, now = Date.now()) {
+  const weekAgo = new Date(now - 6 * 86_400_000 + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  const sent = list.reduce((n, p) => n + p.sends.length, 0);
+  const sentWeek = list.reduce((n, p) => n + p.sends.filter((d) => d >= weekAgo && d <= today).length, 0);
+  const contacted = list.filter((p) => p.sends.length > 0).length;
+  const replied = list.filter((p) => p.sends.length > 0 && (p.status === "replied" || p.status === "won" || !!p.leadId)).length;
+  const won = list.filter((p) => p.status === "won").length;
+  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+  const todo = list.filter((p) => p.status === "to_contact").length;
+  const blocked = list.filter((p) => p.status === "to_contact" && p.kind === "new" && hasPlaceholder(p.observation)).length;
+  return { sent, sentWeek, contacted, replied, won, replyRate: pct(replied, contacted), winRate: pct(won, contacted), todo, blocked };
+}

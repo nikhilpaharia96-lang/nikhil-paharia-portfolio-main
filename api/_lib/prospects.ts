@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { istToday, normalizePhone } from "../../shared/booking.js";
 import { isServiceSlug } from "../../shared/servicePricing.js";
 import {
-  MAX_SENDS, PROSPECT_ACTIONS, PROSPECT_KINDS, PROSPECT_LANGS, type Prospect, type ProspectAction,
+  MAX_SENDS, PROSPECT_ACTIONS, hasPlaceholder, PROSPECT_KINDS, PROSPECT_LANGS, type Prospect, type ProspectAction,
 } from "../../shared/prospects.js";
 import { createManualLead } from "./adminService.js";
 import { BookingError } from "./bookingService.js";
@@ -73,6 +73,7 @@ export async function actOnProspect(store: BookingStore | null, id: unknown, act
   if (p.status === "stop" && action !== "stop") throw new BookingError(409, "They asked not to be messaged.");
 
   if (action === "sent") {
+    if (p.kind === "new" && hasPlaceholder(p.observation)) throw new BookingError(409, "Pehle Edit karke ek sachchi baat likho. Abhi placeholder hai.");
     if (p.status !== "to_contact" && p.status !== "contacted") throw new BookingError(409, "Follow-ups stop once they reply or close.");
     if (p.sends.length >= MAX_SENDS) throw new BookingError(409, "Three messages are enough. Leave them now.");
     if (p.sends.includes(today)) throw new BookingError(409, "Already messaged today.");
@@ -106,4 +107,52 @@ export async function deleteProspect(id: unknown): Promise<void> {
   // Keep "do not message" entries so the same person is not added and messaged again.
   if (p.status === "stop") throw new BookingError(409, "Kept on purpose, so they are not messaged again.");
   await kv().exec([["HDEL", KEY, p.id]]);
+}
+
+/** Edits only the fields that are sent. Same checks as adding. */
+export async function editProspect(id: unknown, input: Record<string, unknown>, now = Date.now()): Promise<Prospect> {
+  const p = await get(id);
+  if (p.status === "stop") throw new BookingError(409, "They asked not to be messaged.");
+  if ("phone" in input) {
+    const raw = clean(input.phone, 20), phone = normalizePhone(raw);
+    if (raw && !phone) throw new BookingError(400, "Enter a valid 10-digit Indian mobile number (or leave it empty).");
+    p.phone = phone;
+  }
+  if ("instagram" in input) {
+    const ig = clean(input.instagram, 100).replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").split(/[/?]/)[0];
+    if (ig && !/^[\w.]{1,30}$/.test(ig)) throw new BookingError(400, "Enter a valid Instagram username (or leave it empty).");
+    p.instagram = ig;
+  }
+  if ("service" in input) { if (!isServiceSlug(input.service)) throw new BookingError(400, "Choose a service."); p.service = input.service; }
+  if ("lang" in input) p.lang = PROSPECT_LANGS.find((l) => l === input.lang) ?? p.lang;
+  if ("area" in input) p.area = clean(input.area, 60);
+  if ("notes" in input) p.notes = clean(input.notes, 500);
+  if ("observation" in input) {
+    const o = clean(input.observation, 200);
+    if (p.kind === "new" && o.length < 10) throw new BookingError(400, "Write one true thing you saw (at least 10 characters).");
+    p.observation = o;
+  }
+  p.updatedAt = new Date(now).toISOString();
+  await put(p);
+  return p;
+}
+
+/** Bulk add. One line each: name | phone | area | service | one true observation. Bad or duplicate lines are reported, not fatal. */
+export async function importProspects(text: unknown, now = Date.now()): Promise<{ added: number; skipped: string[] }> {
+  const lines = String(text ?? "").slice(0, 12_000).split(/\r?\n|\r/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length > 30) throw new BookingError(400, "Ek baar mein 30 se zyada lines nahi.");
+  if (!lines.length) throw new BookingError(400, "Kuch paste karo.");
+  let added = 0;
+  const skipped: string[] = [];
+  for (const line of lines) {
+    const [name = "", phone = "", area = "", service = "", ...obs] = line.split("|").map((x) => x.trim());
+    const slug = service.toLowerCase().replace(/\s+/g, "-");
+    try {
+      await addProspect({ name, phone, area, service: isServiceSlug(slug) ? slug : "website-development", observation: obs.join(" | ") }, now);
+      added++;
+    } catch (e) {
+      skipped.push(`${name || line.slice(0, 30)}: ${e instanceof BookingError ? e.message : "error"}`);
+    }
+  }
+  return { added, skipped };
 }
