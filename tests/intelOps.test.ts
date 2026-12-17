@@ -158,8 +158,10 @@ async function pub(body: unknown, ip: string): Promise<Out> {
   return o;
 }
 
-test("HTTP: every admin intelligence action needs the signed session; state-changing ones also need same-origin", async () => {
+test("HTTP: every admin intelligence action needs the signed session; state-changing ones also need same-origin", async (t) => {
   const kv = await world(); setKv(kv);
+  // Handlers read the real clock; pin it next to the fixture date so this test never goes stale.
+  const realNow = Date.now; Date.now = () => T0 + 3_600_000; t.after(() => { Date.now = realNow; });
   const actions: [string, string, any][] = [["intel-summary", "GET", {}], ["intel-leads", "GET", {}], ["intel-leads-export", "GET", {}], ["intel-dsr", "GET", {}],
     ["intel-lead-update", "POST", { body: { vid: A, status: "contacted" } }], ["intel-dsr-resolve", "POST", { body: { id: "0".repeat(16) } }]];
   for (const [a, m, o] of actions) {
@@ -167,7 +169,7 @@ test("HTTP: every admin intelligence action needs the signed session; state-chan
     assert.equal((await adm(a, m, { ...o, cookie: "np_admin=forged.sig" })).status, 401, `${a}: forged cookie`);
   }
   const cookie = (await adm("login", "POST", { body: { password: "correct-horse-battery" }, ip: "71.0.0.1" })).headers["set-cookie"].split(";")[0];
-  const s = await adm("intel-summary", "GET", { cookie, query: { range: "30d" } });
+  const s = await adm("intel-summary", "GET", { cookie, query: { range: "7d" } });
   assert.equal(s.status, 200); assert.equal(s.headers["cache-control"], "no-store"); assert.equal(s.body.totals.visits, 2);
   assert.equal((await adm("intel-summary", "GET", { cookie, query: { range: "custom", from: "2020-01-01", to: "2026-12-01" } })).status, 400);
   const csv = await adm("intel-leads-export", "GET", { cookie });
