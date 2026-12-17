@@ -7,6 +7,7 @@ import {
 } from "./os.js";
 import { istToday } from "../../shared/booking.js";
 import { EXPENSE_CATEGORIES } from "../../shared/finance.js";
+import { campaignReport, conversionReport, createCampaign, deleteCampaign, deleteKb, listKb, revenueAnalytics, saveKb, updateCampaign } from "./osMarketing.js";
 import { createExpense, deleteDoc, deleteExpense, deleteQuote, financeSummary, importLocal, listDocs, listExpenses, listPayments, listQuotes, nextQuoteNumber, saveDoc, saveQuote, updateExpense } from "./osFinance.js";
 import { COMMAND_EXAMPLES, runCommand } from "./osCommand.js";
 
@@ -32,6 +33,12 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
   if (action === "os-payments" && req.method === "GET") { res.status(200).json({ payments: await listPayments(typeof req.query.from === "string" ? req.query.from : undefined, typeof req.query.to === "string" ? req.query.to : undefined) }); return; }
   if (action === "os-quotes" && req.method === "GET") { res.status(200).json({ quotes: await listQuotes(), next: await nextQuoteNumber() }); return; }
   if (action === "os-docs" && req.method === "GET") { res.status(200).json({ docs: await listDocs() }); return; }
+  if (action === "os-campaigns" && req.method === "GET") { res.status(200).json(await campaignReport()); return; }
+  if (action === "os-analytics" && req.method === "GET") {
+    const q = (k: string) => (typeof req.query[k] === "string" ? String(req.query[k]) : undefined);
+    res.status(200).json({ conversion: await conversionReport(q("from"), q("to")), revenue: await revenueAnalytics() }); return;
+  }
+  if (action === "os-kb" && req.method === "GET") { res.status(200).json({ entries: await listKb() }); return; }
   if (req.method !== "POST") { res.status(404).json({ error: "Not found." }); return; }
   if (!sameOrigin(req)) { res.status(403).json({ error: "Forbidden." }); return; }
   const b = (req.body ?? {}) as Record<string, unknown>;
@@ -77,6 +84,18 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
     if (b.op === "save") { const d = await saveDoc(b.doc); await logActivity("admin", "document.save", `${d.type} ${d.number || d.business}`); res.status(200).json({ ok: true }); return; }
     if (b.op === "delete") { await deleteDoc(b.id); await logActivity("admin", "document.delete", "Deleted a document"); res.status(200).json({ deleted: true }); return; }
     throw new BookingError(400, "Unknown document operation.");
+  }
+  if (action === "os-campaign") {
+    const op = b.op;
+    if (op === "create") { const c = await createCampaign(b); await logActivity("admin", "campaign.create", `Campaign: ${c.name}`); res.status(200).json({ campaign: c }); return; }
+    if (op === "update") { const c = await updateCampaign(b.id, b); await logActivity("admin", "campaign.update", `Campaign: ${c.name}`); res.status(200).json({ campaign: c }); return; }
+    if (op === "delete") { await deleteCampaign(b.id); await logActivity("admin", "campaign.delete", "Deleted a campaign"); res.status(200).json({ deleted: true }); return; }
+    throw new BookingError(400, "Unknown campaign operation.");
+  }
+  if (action === "os-kbnote") {
+    if (b.op === "save") { const e = await saveKb(b); await logActivity("admin", "kb.save", `Note: ${e.title}`); res.status(200).json({ entry: e }); return; }
+    if (b.op === "delete") { await deleteKb(b.id); await logActivity("admin", "kb.delete", "Deleted a note"); res.status(200).json({ deleted: true }); return; }
+    throw new BookingError(400, "Unknown note operation.");
   }
   if (action === "os-import") { const r = await importLocal(b.quotes, b.docs); await logActivity("admin", "import", `Imported ${r.quotes} quotations, ${r.docs} documents`); res.status(200).json(r); return; }
   if (action === "os-command") {

@@ -64,7 +64,7 @@ export function validateMilestone(i: Record<string, unknown>): R<Omit<Milestone,
 }
 
 /* ── calendar events ── */
-export const EVENT_TYPES = ["meeting", "deadline", "payment", "followup", "reminder", "other"] as const;
+export const EVENT_TYPES = ["meeting", "deadline", "payment", "followup", "reminder", "content", "other"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 export interface CalEvent { id: string; createdAt: string; title: string; date: string; time: string; type: EventType; notes: string; leadRef?: string }
 export function validateEventFields(i: Record<string, unknown>, requireAll: boolean): R<Partial<CalEvent>> {

@@ -20,6 +20,8 @@ import { fromTemplate } from "../../shared/quotationTemplates.js";
 import { encodeQuotation, clientLink } from "../../shared/quotationLink.js";
 import { STATUSES as QUOTE_STATUSES } from "../../shared/quotation.js";
 import { createExpense, financeSummary, getQuote, listPayments, listQuotes, nextQuoteNumber, saveQuote } from "./osFinance.js";
+import { CAMPAIGN_CHANNELS, CAMPAIGN_STATUSES } from "../../shared/marketing.js";
+import { businessSettings, campaignReport, conversionReport, createCampaign, revenueAnalytics, saveKb, searchKb, updateCampaign } from "./osMarketing.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
 /**
@@ -399,6 +401,53 @@ const TOOLS: Tool[] = [
     inputSchema: obj({ from: { type: "string" }, to: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 200 } }),
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: async (a) => { const l = await listPayments(str(a.from) || undefined, str(a.to) || undefined); const n = Math.min(Math.max(Number(a.limit) || 50, 1), 200); return { count: l.length, total_inr: l.reduce((s, p) => s + p.amount, 0), payments: l.slice(0, n) }; },
+  },
+  {
+    name: "get_conversion_report", title: "Conversion report", owner: true,
+    description: `Leads → paying customers overall and by source, service and status for a date range (default: all time). ${DATA_NOTE}`,
+    inputSchema: obj({ from: { type: "string" }, to: { type: "string" } }), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => conversionReport(str(a.from) || undefined, str(a.to) || undefined),
+  },
+  {
+    name: "get_revenue_analytics", title: "Revenue analytics", owner: true,
+    description: `Revenue by month and by service, average project value, outstanding balance and the last 14 days. ${DATA_NOTE}`,
+    inputSchema: obj({}), annotations: { readOnlyHint: true, openWorldHint: false }, run: async () => revenueAnalytics(),
+  },
+  {
+    name: "get_campaign_report", title: "Campaign report", owner: true,
+    description: `Each campaign's spend, leads, customers, revenue, cost per lead and ROI. A lead is attributed only when its recorded source contains the campaign's source tag; campaigns without a tag show no attribution. ${DATA_NOTE}`,
+    inputSchema: obj({}), annotations: { readOnlyHint: true, openWorldHint: false }, run: async () => campaignReport(),
+  },
+  {
+    name: "create_campaign", title: "Add a marketing campaign", owner: true,
+    description: "Records a campaign with the spend Nikhil told you. source_tag is matched against leads' source (e.g. the utm_campaign value) for attribution. Nothing is published or paid from here.",
+    inputSchema: obj({ name: { type: "string" }, channel: { type: "string", enum: [...CAMPAIGN_CHANNELS] }, status: { type: "string", enum: [...CAMPAIGN_STATUSES] }, start: { type: "string" }, end: { type: "string" }, spend_inr: { type: "integer", minimum: 0 }, source_tag: { type: "string" }, notes: { type: "string" } }, ["name"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => { const c = await createCampaign({ name: a.name, channel: a.channel, status: a.status, start: a.start, end: a.end, spend: a.spend_inr, sourceTag: a.source_tag, notes: a.notes }); await logActivity("mcp", "campaign.create", `Campaign: ${c.name}`); return { id: c.id, name: c.name, status: c.status }; },
+  },
+  {
+    name: "update_campaign", title: "Update a campaign", owner: true, description: "Change a campaign's status, spend, dates or source tag (id from get_campaign_report).",
+    inputSchema: obj({ id: { type: "string" }, status: { type: "string", enum: [...CAMPAIGN_STATUSES] }, spend_inr: { type: "integer", minimum: 0 }, start: { type: "string" }, end: { type: "string" }, source_tag: { type: "string" }, notes: { type: "string" } }, ["id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a) => { const c = await updateCampaign(a.id, { status: a.status, spend: a.spend_inr, start: a.start, end: a.end, sourceTag: a.source_tag, notes: a.notes }); await logActivity("mcp", "campaign.update", `Campaign: ${c.name}`); return { id: c.id, name: c.name, status: c.status, spend_inr: c.spend }; },
+  },
+  {
+    name: "search_knowledge_base", title: "Search the knowledge base", owner: true,
+    description: "Search Nikhil's saved business notes (pricing rules, client preferences, scripts, processes). Answer only from what is returned; if nothing matches, say so.",
+    inputSchema: obj({ query: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 20 } }, ["query"]), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => ({ results: (await searchKb(str(a.query), Math.min(Math.max(Number(a.limit) || 8, 1), 20))).map((e) => ({ id: e.id, title: e.title, body: e.body, tags: e.tags, updated: e.updatedAt.slice(0, 10) })) }),
+  },
+  {
+    name: "add_knowledge", title: "Save a note to the knowledge base", owner: true,
+    description: "Saves a note Nikhil asked you to remember. Pass id to edit an existing note. Never save guesses.",
+    inputSchema: obj({ id: { type: "string" }, title: { type: "string" }, body: { type: "string" }, tags: { type: "array", items: { type: "string" } } }, ["title", "body"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => { const e = await saveKb({ id: a.id, title: a.title, body: a.body, tags: a.tags }); await logActivity("mcp", "kb.save", `Note: ${e.title}`); return { id: e.id, title: e.title }; },
+  },
+  {
+    name: "get_business_settings", title: "Business settings", owner: true,
+    description: "Owner contact details and the service catalogue with starting prices (public facts only — no keys or passwords).",
+    inputSchema: obj({}), annotations: { readOnlyHint: true, openWorldHint: false }, run: async () => businessSettings(),
   },
   {
     name: "add_prospect", title: "Add someone to approach", owner: true,

@@ -10,6 +10,7 @@ import {
 import ClientsPanel from "@/components/admin/ClientsPanel";
 import { CalendarPanel, ProjectsPanel } from "@/components/admin/ProjectsCalendar";
 import { CommandPanel, OverviewPanel, TasksPanel } from "@/components/admin/OsPanels";
+import { KnowledgePanel, MarketingPanel } from "@/components/admin/MarketingPanel";
 import FinancePanel from "@/components/admin/FinancePanel";
 import VisitorsPanel from "@/components/admin/VisitorsPanel";
 import IntelPanel from "@/components/admin/IntelPanel";
@@ -70,12 +71,12 @@ function exportCsv(rows: Booking[]) {
 
 export default function Admin() {
   const qc = useQueryClient();
-  type Tab = "overview" | "command" | "tasks" | "projects" | "calendar" | "leads" | "clients" | "visitors" | "intelligence" | "finance" | "quotations" | "documents";
+  type Tab = "overview" | "command" | "tasks" | "projects" | "calendar" | "leads" | "clients" | "visitors" | "intelligence" | "finance" | "marketing" | "knowledge" | "quotations" | "documents";
   const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
     { id: "overview", label: "Overview", icon: Activity }, { id: "command", label: "AI Command", icon: Sparkles }, { id: "tasks", label: "Tasks", icon: ListChecks },
     { id: "projects", label: "Projects", icon: Briefcase }, { id: "calendar", label: "Calendar", icon: CalendarDays },
     { id: "leads", label: "Leads", icon: Inbox }, { id: "clients", label: "Clients", icon: Send }, { id: "visitors", label: "Visitors", icon: Users }, { id: "intelligence", label: "Intelligence", icon: Brain },
-    { id: "finance", label: "Finance", icon: IndianRupee }, { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
+    { id: "finance", label: "Finance", icon: IndianRupee }, { id: "marketing", label: "Marketing", icon: TrendingUp }, { id: "knowledge", label: "Knowledge", icon: Brain }, { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
   ];
   const fromHash = (): Tab => { const h = window.location.hash.slice(1) as Tab; return TABS.some((t) => t.id === h) ? h : "overview"; };
   const [tab, setTabState] = useState<Tab>(fromHash);
@@ -123,6 +124,8 @@ export default function Admin() {
       {tab === "visitors" && <VisitorsPanel onLogout={logout} />}
       {tab === "intelligence" && <IntelPanel onLogout={logout} />}
       {tab === "finance" && <FinancePanel />}
+      {tab === "marketing" && <MarketingPanel />}
+      {tab === "knowledge" && <KnowledgePanel />}
       {tab === "quotations" && <QuotationsPanel onLogout={logout} />}
       {tab === "documents" && <DocumentsPanel onLogout={logout} />}
     </Shell>
