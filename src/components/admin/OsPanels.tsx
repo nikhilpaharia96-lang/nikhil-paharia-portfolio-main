@@ -146,7 +146,7 @@ export function CommandPanel() {
   const [msgs, setMsgs] = useState<Msg[]>([{ role: "ai", text: "Ask me about your business — I answer only from your real data. Pick an example or type your own." }]);
   const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
-  const ex = useQuery({ queryKey: ["admin", "os-examples"], queryFn: () => call<{ examples: string[] }>("os-examples"), retry: false, staleTime: Infinity });
+  const ex = useQuery({ queryKey: ["admin", "os-examples"], queryFn: () => call<{ examples: string[]; ai?: boolean }>("os-examples"), retry: false, staleTime: Infinity });
   const act = useQuery({ queryKey: ["admin", "os-activity"], queryFn: () => call<{ activity: Overview["recentActivity"] }>("os-activity"), retry: false });
   const run = useMutation({
     mutationFn: (t: string) => call<{ reply: string; blocks: Block[] }>("os-command", { text: t }),
@@ -164,6 +164,7 @@ export function CommandPanel() {
           {run.isPending && <div className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" />Checking your data…</div>}
           <div ref={end} />
         </div>
+        <p className="mt-2 text-xs text-slate-500">{ex.data?.ai ? "AI mode: ask anything in English or Hinglish — it reads your real data and can draft messages, but cannot change anything." : "Quick mode: understands common commands. Add an AI key in Vercel to ask free-form questions."}</p>
         <div className="mt-3 flex flex-wrap gap-2">{(ex.data?.examples ?? []).map((e) => <button key={e} onClick={() => send(e)} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50">{e}</button>)}</div>
         <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="mt-3 flex gap-2">
           <input className={input} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Show pending payments" maxLength={300} aria-label="Command" />

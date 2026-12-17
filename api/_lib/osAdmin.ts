@@ -7,6 +7,7 @@ import {
 } from "./os.js";
 import { istToday } from "../../shared/booking.js";
 import { EXPENSE_CATEGORIES } from "../../shared/finance.js";
+import { aiConfigured, askAi } from "./osAi.js";
 import { decide, listApprovals } from "./osApprovals.js";
 import { campaignReport, conversionReport, createCampaign, deleteCampaign, deleteKb, listKb, revenueAnalytics, saveKb, updateCampaign } from "./osMarketing.js";
 import { createExpense, deleteDoc, deleteExpense, deleteQuote, financeSummary, importLocal, listDocs, listExpenses, listPayments, listQuotes, nextQuoteNumber, saveDoc, saveQuote, updateExpense } from "./osFinance.js";
@@ -18,7 +19,7 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
   if (action === "os-tasks" && req.method === "GET") { res.status(200).json({ tasks: await listTasks() }); return; }
   if (action === "os-approvals" && req.method === "GET") { res.status(200).json({ approvals: await listApprovals() }); return; }
   if (action === "os-activity" && req.method === "GET") { res.status(200).json({ activity: await listActivity(Number(req.query.limit) || 50) }); return; }
-  if (action === "os-examples" && req.method === "GET") { res.status(200).json({ examples: COMMAND_EXAMPLES }); return; }
+  if (action === "os-examples" && req.method === "GET") { res.status(200).json({ examples: COMMAND_EXAMPLES, ai: aiConfigured() }); return; }
   if (action === "os-projects" && req.method === "GET") { res.status(200).json({ projects: await listProjects() }); return; }
   if (action === "os-events" && req.method === "GET") { res.status(200).json({ events: await listEvents() }); return; }
   if (action === "os-calendar" && req.method === "GET") {
@@ -108,7 +109,11 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
     const text = typeof b.text === "string" ? b.text : "";
     if (!text.trim()) throw new BookingError(400, "Type a command.");
     try {
-      const r = await runCommand(text);
+      let r;
+      if (aiConfigured()) {
+        try { r = await askAi(text); }
+        catch (e) { if (e instanceof BookingError) throw e; r = await runCommand(text); r.reply = `(AI is unavailable right now — quick answer instead.) ${r.reply}`; }
+      } else r = await runCommand(text);
       await logActivity("command", r.intent, text.slice(0, 120));
       res.status(200).json(r);
     } catch (e) { await logActivity("command", "error", text.slice(0, 120), false); throw e; }
