@@ -823,3 +823,9 @@ body::before {
 /* Admin dark mode: inverts the whole page (portals and toasts included), then restores media. Added only on /admin. */
 html.admin-dark { filter: invert(0.92) hue-rotate(180deg); background: #fff; }
 html.admin-dark img, html.admin-dark video, html.admin-dark canvas { filter: invert(1) hue-rotate(180deg); }
+
+/* Admin on phones: 16px form controls stop iOS zooming into inputs; comfortable tap targets for icon-only buttons. */
+@media (max-width: 767px) {
+  .admin-shell input, .admin-shell select, .admin-shell textarea { font-size: 16px; }
+  .admin-shell [aria-label][type="button"], .admin-shell button[aria-label] { min-width: 40px; min-height: 40px; }
+}

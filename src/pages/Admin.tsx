@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   Loader2, LogOut, RefreshCw, Search, Lock, Phone, Mail, Building2, CalendarDays, IndianRupee,
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
-  Users, Activity, Brain, Sparkles, ListChecks, Briefcase, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus, ShieldCheck, Sun, Moon, Paperclip,
+  Users, Activity, Brain, Sparkles, ListChecks, Briefcase, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus, ShieldCheck, Sun, Moon, Paperclip, Menu, BookOpen,
 } from "lucide-react";
 import ClientsPanel from "@/components/admin/ClientsPanel";
 import { CalendarPanel, ProjectsPanel } from "@/components/admin/ProjectsCalendar";
@@ -79,7 +79,7 @@ export default function Admin() {
     { id: "overview", label: "Overview", icon: Activity }, { id: "command", label: "AI Command", icon: Sparkles }, { id: "tasks", label: "Tasks", icon: ListChecks },
     { id: "projects", label: "Projects", icon: Briefcase }, { id: "calendar", label: "Calendar", icon: CalendarDays },
     { id: "leads", label: "Leads", icon: Inbox }, { id: "clients", label: "Clients", icon: Send }, { id: "visitors", label: "Visitors", icon: Users }, { id: "intelligence", label: "Intelligence", icon: Brain },
-    { id: "finance", label: "Finance", icon: IndianRupee }, { id: "marketing", label: "Marketing", icon: TrendingUp }, { id: "knowledge", label: "Knowledge", icon: Brain }, { id: "approvals", label: "Approvals", icon: ShieldCheck }, { id: "files", label: "Files", icon: Paperclip }, { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
+    { id: "finance", label: "Finance", icon: IndianRupee }, { id: "marketing", label: "Marketing", icon: TrendingUp }, { id: "knowledge", label: "Knowledge", icon: BookOpen }, { id: "approvals", label: "Approvals", icon: ShieldCheck }, { id: "files", label: "Files", icon: Paperclip }, { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
   ];
   const fromHash = (): Tab => { const h = window.location.hash.slice(1) as Tab; return TABS.some((t) => t.id === h) ? h : "overview"; };
   const [tab, setTabState] = useState<Tab>(fromHash);
@@ -104,7 +104,8 @@ export default function Admin() {
       <div className="sticky top-0 z-30 -mx-4 mb-5 border-b border-white/70 bg-white/75 px-4 py-2.5 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <span className="hidden items-center gap-2 font-serif text-sm font-black uppercase tracking-wide text-slate-900 sm:flex"><Activity className="h-4 w-4 text-primary" />Admin</span>
-          <div role="tablist" aria-label="Admin sections" className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <h1 className="min-w-0 flex-1 truncate text-base font-extrabold text-slate-900 md:hidden">{TABS.find((t) => t.id === tab)?.label}</h1>
+          <div role="tablist" aria-label="Admin sections" className="hidden min-w-0 flex-1 gap-1 md:flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors ${tab === id ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}>
@@ -134,6 +135,7 @@ export default function Admin() {
       {tab === "files" && <FilesPanel />}
       {tab === "quotations" && <QuotationsPanel onLogout={logout} />}
       {tab === "documents" && <DocumentsPanel onLogout={logout} />}
+      <MobileNav tab={tab} tabs={TABS} onPick={(t) => setTab(t as Tab)} />
     </Shell>
   );
 }
@@ -149,9 +151,60 @@ function useAdminTheme(): [boolean, (v: boolean) => void] {
   return [dark, (v) => { set(v); try { localStorage.setItem(KEY, v ? "dark" : "light"); } catch { /* private mode */ } }];
 }
 
+const MAIN_TABS = ["overview", "leads", "tasks", "command"];
+const MORE_GROUPS: { title: string; ids: string[] }[] = [
+  { title: "Work", ids: ["projects", "calendar", "clients"] },
+  { title: "Money", ids: ["finance", "quotations", "documents"] },
+  { title: "Grow", ids: ["marketing", "visitors", "intelligence", "knowledge"] },
+  { title: "Control", ids: ["approvals", "files"] },
+];
+
+/** Phone navigation: four main tabs within thumb reach, everything else in a grouped "More" sheet. */
+function MobileNav({ tab, tabs, onPick }: { tab: string; tabs: { id: string; label: string; icon: typeof Users }[]; onPick: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [open]);
+  const go = (id: string) => { onPick(id); setOpen(false); window.scrollTo({ top: 0 }); };
+  const byId = (id: string) => tabs.find((t) => t.id === id)!;
+  const moreActive = !MAIN_TABS.includes(tab);
+  const item = "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-bold";
+  return (
+    <div className="md:hidden">
+      {open && (
+        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="More sections">
+          <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="absolute inset-0 bg-slate-900/40" />
+          <div className="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl">
+            <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-200" />
+            {MORE_GROUPS.map((g) => (
+              <div key={g.title} className="mb-4">
+                <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">{g.title}</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {g.ids.map((id) => { const t = byId(id); const Icon = t.icon; return (
+                    <button key={id} type="button" onClick={() => go(id)} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-bold ${tab === id ? "bg-primary text-white" : "bg-slate-50 text-slate-700 active:bg-slate-100"}`}><Icon className="h-5 w-5" aria-hidden="true" />{t.label}</button>
+                  ); })}
+                </div>
+              </div>
+            ))}
+            <a href="/" target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-slate-200 text-sm font-bold text-slate-600"><ExternalLink className="h-4 w-4" />View site</a>
+          </div>
+        </div>
+      )}
+      <nav aria-label="Main sections" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+        {MAIN_TABS.map((id) => { const t = byId(id); const Icon = t.icon; const on = tab === id; return (
+          <button key={id} type="button" onClick={() => go(id)} aria-current={on ? "page" : undefined} className={`${item} ${on ? "text-primary" : "text-slate-500"}`}><Icon className="h-5 w-5" aria-hidden="true" />{id === "command" ? "AI" : t.label}</button>
+        ); })}
+        <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} className={`${item} ${moreActive ? "text-primary" : "text-slate-500"}`}><Menu className="h-5 w-5" aria-hidden="true" />More</button>
+      </nav>
+    </div>
+  );
+}
+
 function Shell({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div data-clarity-mask="true" className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-blue-50/60 px-4 py-8">
+    <div data-clarity-mask="true" className={`admin-shell min-h-screen bg-gradient-to-b from-blue-50 via-white to-blue-50/60 px-4 py-8 ${wide ? "pb-28 md:pb-8" : ""}`}>
       <div className={`mx-auto ${wide ? "max-w-6xl" : "max-w-sm"}`}>{children}</div>
     </div>
   );
