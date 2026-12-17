@@ -7,6 +7,7 @@ import {
 } from "./os.js";
 import { istToday } from "../../shared/booking.js";
 import { EXPENSE_CATEGORIES } from "../../shared/finance.js";
+import { decide, listApprovals } from "./osApprovals.js";
 import { campaignReport, conversionReport, createCampaign, deleteCampaign, deleteKb, listKb, revenueAnalytics, saveKb, updateCampaign } from "./osMarketing.js";
 import { createExpense, deleteDoc, deleteExpense, deleteQuote, financeSummary, importLocal, listDocs, listExpenses, listPayments, listQuotes, nextQuoteNumber, saveDoc, saveQuote, updateExpense } from "./osFinance.js";
 import { COMMAND_EXAMPLES, runCommand } from "./osCommand.js";
@@ -15,6 +16,7 @@ import { COMMAND_EXAMPLES, runCommand } from "./osCommand.js";
 export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, action: string): Promise<void> {
   if (action === "os-overview" && req.method === "GET") { res.status(200).json(await businessOverview()); return; }
   if (action === "os-tasks" && req.method === "GET") { res.status(200).json({ tasks: await listTasks() }); return; }
+  if (action === "os-approvals" && req.method === "GET") { res.status(200).json({ approvals: await listApprovals() }); return; }
   if (action === "os-activity" && req.method === "GET") { res.status(200).json({ activity: await listActivity(Number(req.query.limit) || 50) }); return; }
   if (action === "os-examples" && req.method === "GET") { res.status(200).json({ examples: COMMAND_EXAMPLES }); return; }
   if (action === "os-projects" && req.method === "GET") { res.status(200).json({ projects: await listProjects() }); return; }
@@ -84,6 +86,10 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
     if (b.op === "save") { const d = await saveDoc(b.doc); await logActivity("admin", "document.save", `${d.type} ${d.number || d.business}`); res.status(200).json({ ok: true }); return; }
     if (b.op === "delete") { await deleteDoc(b.id); await logActivity("admin", "document.delete", "Deleted a document"); res.status(200).json({ deleted: true }); return; }
     throw new BookingError(400, "Unknown document operation.");
+  }
+  if (action === "os-approval") {
+    if (b.op !== "approve" && b.op !== "reject") throw new BookingError(400, "Unknown approval operation.");
+    res.status(200).json({ approval: await decide(b.id, b.op === "approve") }); return;
   }
   if (action === "os-campaign") {
     const op = b.op;

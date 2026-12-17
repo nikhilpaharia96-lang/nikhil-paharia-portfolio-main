@@ -25,7 +25,7 @@ interface Overview {
   followUpsToday: LeadRow[];
   tasks: { open: number; overdue: number; dueToday: TaskRow[]; overdueList: TaskRow[]; upcoming: TaskRow[] };
   pendingPaymentLeads: LeadRow[];
-  expenses: number | null; netProfit: number | null;
+  pendingApprovals: number; expenses: number | null; netProfit: number | null;
   recentActivity: { at: string; actor: string; action: string; summary: string; ok: boolean }[];
 }
 
@@ -62,6 +62,7 @@ export function OverviewPanel({ onGo }: { onGo: (tab: string) => void }) {
         <Tile label="Pending payments" value={inr(t.pendingPayments)} />
         <Tile label="Conversion" value={`${t.conversionRate}%`} />
         <Tile label="Clients to approach" value={String(t.prospectsDue)} sub="from the Clients tab" onClick={() => onGo("clients")} />
+        <Tile label="Awaiting approval" value={String(o.pendingApprovals ?? 0)} sub="AI requests for you" onClick={() => onGo("approvals")} />
         <Tile label="Expenses (this month)" value={o.expenses == null ? "—" : inr(o.expenses)} onClick={() => onGo("finance")} />
         <Tile label="Net profit (this month)" value={o.netProfit == null ? "—" : inr(o.netProfit)} sub="received − expenses" onClick={() => onGo("finance")} />
       </div>

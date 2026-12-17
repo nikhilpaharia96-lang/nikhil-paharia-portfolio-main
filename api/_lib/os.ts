@@ -103,6 +103,7 @@ export async function businessOverview(now = Date.now()) {
     colList<Project>("projects").catch(() => [] as Project[]),
   ]);
   const month = await (await import("./osFinance.js")).monthFinance(now).catch(() => null);
+  const pendingApprovals = await (await import("./osApprovals.js")).pendingCount().catch(() => 0);
   const activeProjects = projects.filter(isProjectActive);
   const horizon = istToday(now + 14 * 86_400_000);
   const stats = computeStats(bookings, now);
@@ -130,6 +131,7 @@ export async function businessOverview(now = Date.now()) {
     pendingPaymentLeads: open.filter((b) => b.quote.total - amountPaid(b) > 0 && b.status !== "new_lead" && b.status !== "contacted").slice(0, 10).map(leadRow),
     recentActivity: activity,
     // This month's recorded expenses and profit (recorded payments minus recorded expenses). null only if the finance read fails.
+    pendingApprovals,
     expenses: month ? month.expenses : null, netProfit: month ? month.profit : null, monthRevenue: month ? month.revenue : null,
   };
 }

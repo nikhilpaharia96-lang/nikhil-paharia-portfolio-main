@@ -22,6 +22,7 @@ import { STATUSES as QUOTE_STATUSES } from "../../shared/quotation.js";
 import { createExpense, financeSummary, getQuote, listPayments, listQuotes, nextQuoteNumber, saveQuote } from "./osFinance.js";
 import { CAMPAIGN_CHANNELS, CAMPAIGN_STATUSES } from "../../shared/marketing.js";
 import { businessSettings, campaignReport, conversionReport, createCampaign, revenueAnalytics, saveKb, searchKb, updateCampaign } from "./osMarketing.js";
+import { listApprovals, requestPayment } from "./osApprovals.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
 /**
@@ -293,15 +294,21 @@ const TOOLS: Tool[] = [
     },
   },
   {
-    name: "record_payment", title: "Record a received payment", owner: true,
-    description: "Records an advance or final payment Nikhil received by UPI/bank (financial record — cannot be undone from here). Requires confirm=true.",
+    name: "record_payment", title: "Request a payment record (needs owner approval)", owner: true,
+    description: "Asks to record an advance or final payment Nikhil received by UPI/bank. This does NOT record anything: it creates an approval request that Nikhil must approve in the admin (Approvals tab). Requires confirm=true to show the amount was confirmed with the owner. Payments are never marked received automatically.",
     inputSchema: obj({ ref: { type: "string" }, milestone: { type: "string", enum: ["advance", "final"] }, amount_inr: { type: "integer", description: "Defaults to the scheduled amount" }, note: { type: "string" }, confirm: { type: "boolean" } }, ["ref", "milestone", "confirm"]),
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     run: async (a) => {
       if (a.confirm !== true) throw new BookingError(400, "Set confirm=true after the owner has confirmed the amount received.");
-      const b = await findLead(a.ref);
-      return lead(await recordManualPayment(getStore(), b.id, { milestone: a.milestone, amount: a.amount_inr, note: a.note }));
+      const ap = await requestPayment("mcp", { ref: str(a.ref), milestone: a.milestone, amount: a.amount_inr, note: a.note });
+      return { status: "pending_approval", approval_id: ap.id, summary: ap.summary, next: "Nikhil must approve this in Admin → Approvals. Nothing has been recorded yet." };
     },
+  },
+  {
+    name: "list_pending_approvals", title: "Pending approvals", owner: true,
+    description: "Actions waiting for Nikhil's approval in the admin (payments to record). Read-only; approving is only possible in the admin.",
+    inputSchema: obj({}), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async () => ({ pending: (await listApprovals("pending")).map((a) => ({ id: a.id, kind: a.kind, summary: a.summary, requested_by: a.requestedBy, at: a.createdAt })) }),
   },
   {
     name: "list_quotations", title: "List quotations", owner: true,
