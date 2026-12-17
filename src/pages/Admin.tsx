@@ -5,13 +5,14 @@ import { toast } from "sonner";
 import {
   Loader2, LogOut, RefreshCw, Search, Lock, Phone, Mail, Building2, CalendarDays, IndianRupee,
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
-  Users, Activity, Brain, Sparkles, ListChecks, Briefcase, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus, ShieldCheck, Sun, Moon,
+  Users, Activity, Brain, Sparkles, ListChecks, Briefcase, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus, ShieldCheck, Sun, Moon, Paperclip,
 } from "lucide-react";
 import ClientsPanel from "@/components/admin/ClientsPanel";
 import { CalendarPanel, ProjectsPanel } from "@/components/admin/ProjectsCalendar";
 import { CommandPanel, OverviewPanel, TasksPanel } from "@/components/admin/OsPanels";
 import { KnowledgePanel, MarketingPanel } from "@/components/admin/MarketingPanel";
 import ApprovalsPanel from "@/components/admin/ApprovalsPanel";
+import FilesPanel from "@/components/admin/FilesPanel";
 import FinancePanel from "@/components/admin/FinancePanel";
 import VisitorsPanel from "@/components/admin/VisitorsPanel";
 import IntelPanel from "@/components/admin/IntelPanel";
@@ -73,12 +74,12 @@ function exportCsv(rows: Booking[]) {
 export default function Admin() {
   const qc = useQueryClient();
   const [dark, setDark] = useAdminTheme();
-  type Tab = "overview" | "command" | "tasks" | "projects" | "calendar" | "leads" | "clients" | "visitors" | "intelligence" | "finance" | "marketing" | "knowledge" | "approvals" | "quotations" | "documents";
+  type Tab = "overview" | "command" | "tasks" | "projects" | "calendar" | "leads" | "clients" | "visitors" | "intelligence" | "finance" | "marketing" | "knowledge" | "approvals" | "files" | "quotations" | "documents";
   const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
     { id: "overview", label: "Overview", icon: Activity }, { id: "command", label: "AI Command", icon: Sparkles }, { id: "tasks", label: "Tasks", icon: ListChecks },
     { id: "projects", label: "Projects", icon: Briefcase }, { id: "calendar", label: "Calendar", icon: CalendarDays },
     { id: "leads", label: "Leads", icon: Inbox }, { id: "clients", label: "Clients", icon: Send }, { id: "visitors", label: "Visitors", icon: Users }, { id: "intelligence", label: "Intelligence", icon: Brain },
-    { id: "finance", label: "Finance", icon: IndianRupee }, { id: "marketing", label: "Marketing", icon: TrendingUp }, { id: "knowledge", label: "Knowledge", icon: Brain }, { id: "approvals", label: "Approvals", icon: ShieldCheck }, { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
+    { id: "finance", label: "Finance", icon: IndianRupee }, { id: "marketing", label: "Marketing", icon: TrendingUp }, { id: "knowledge", label: "Knowledge", icon: Brain }, { id: "approvals", label: "Approvals", icon: ShieldCheck }, { id: "files", label: "Files", icon: Paperclip }, { id: "quotations", label: "Quotations", icon: ScrollText }, { id: "documents", label: "Documents", icon: FileText },
   ];
   const fromHash = (): Tab => { const h = window.location.hash.slice(1) as Tab; return TABS.some((t) => t.id === h) ? h : "overview"; };
   const [tab, setTabState] = useState<Tab>(fromHash);
@@ -130,6 +131,7 @@ export default function Admin() {
       {tab === "marketing" && <MarketingPanel />}
       {tab === "knowledge" && <KnowledgePanel />}
       {tab === "approvals" && <ApprovalsPanel />}
+      {tab === "files" && <FilesPanel />}
       {tab === "quotations" && <QuotationsPanel onLogout={logout} />}
       {tab === "documents" && <DocumentsPanel onLogout={logout} />}
     </Shell>

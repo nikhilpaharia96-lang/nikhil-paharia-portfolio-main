@@ -7,6 +7,7 @@ import {
 } from "./os.js";
 import { istToday } from "../../shared/booking.js";
 import { EXPENSE_CATEGORIES } from "../../shared/finance.js";
+import { deleteFile, downloadFile, filesConfigured, listFiles, uploadFile } from "./osFiles.js";
 import { aiConfigured, askAi } from "./osAi.js";
 import { decide, listApprovals } from "./osApprovals.js";
 import { campaignReport, conversionReport, createCampaign, deleteCampaign, deleteKb, listKb, revenueAnalytics, saveKb, updateCampaign } from "./osMarketing.js";
@@ -40,6 +41,17 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
   if (action === "os-analytics" && req.method === "GET") {
     const q = (k: string) => (typeof req.query[k] === "string" ? String(req.query[k]) : undefined);
     res.status(200).json({ conversion: await conversionReport(q("from"), q("to")), revenue: await revenueAnalytics() }); return;
+  }
+  if (action === "os-files" && req.method === "GET") {
+    const q = (k: string) => (typeof req.query[k] === "string" ? String(req.query[k]) : undefined);
+    res.status(200).json({ files: await listFiles({ leadRef: q("leadRef"), projectId: q("projectId") }), enabled: filesConfigured() }); return;
+  }
+  if (action === "os-file" && req.method === "GET") {
+    const { meta, bytes } = await downloadFile(req.query.id);
+    res.setHeader("Content-Type", meta.type);
+    res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(meta.name)}`);
+    res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Cache-Control", "private, no-store");
+    res.status(200).send(bytes); return;
   }
   if (action === "os-kb" && req.method === "GET") { res.status(200).json({ entries: await listKb() }); return; }
   if (req.method !== "POST") { res.status(404).json({ error: "Not found." }); return; }
@@ -91,6 +103,11 @@ export async function handleOsAdmin(req: VercelRequest, res: VercelResponse, act
   if (action === "os-approval") {
     if (b.op !== "approve" && b.op !== "reject") throw new BookingError(400, "Unknown approval operation.");
     res.status(200).json({ approval: await decide(b.id, b.op === "approve") }); return;
+  }
+  if (action === "os-fileop") {
+    if (b.op === "upload") { const m = await uploadFile(b); await logActivity("admin", "file.upload", `${m.name} (${Math.round(m.size / 1024)} KB)`); res.status(200).json({ file: m }); return; }
+    if (b.op === "delete") { const m = await deleteFile(b.id); await logActivity("admin", "file.delete", `Deleted ${m.name}`); res.status(200).json({ deleted: true }); return; }
+    throw new BookingError(400, "Unknown file operation.");
   }
   if (action === "os-campaign") {
     const op = b.op;

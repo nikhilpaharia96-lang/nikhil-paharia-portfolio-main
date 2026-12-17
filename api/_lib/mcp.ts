@@ -23,6 +23,7 @@ import { createExpense, financeSummary, getQuote, listPayments, listQuotes, next
 import { CAMPAIGN_CHANNELS, CAMPAIGN_STATUSES } from "../../shared/marketing.js";
 import { businessSettings, campaignReport, conversionReport, createCampaign, revenueAnalytics, saveKb, searchKb, updateCampaign } from "./osMarketing.js";
 import { listApprovals, requestPayment } from "./osApprovals.js";
+import { listFiles } from "./osFiles.js";
 import { durableStoreConfigured, incrWindow, readVisits } from "./visitStore.js";
 
 /**
@@ -455,6 +456,12 @@ const TOOLS: Tool[] = [
     name: "get_business_settings", title: "Business settings", owner: true,
     description: "Owner contact details and the service catalogue with starting prices (public facts only — no keys or passwords).",
     inputSchema: obj({}), annotations: { readOnlyHint: true, openWorldHint: false }, run: async () => businessSettings(),
+  },
+  {
+    name: "list_files", title: "List attached files", owner: true,
+    description: `Names, sizes and links (lead / project) of files Nikhil attached in the admin. Metadata only — contents are not readable here. ${DATA_NOTE}`,
+    inputSchema: obj({ lead_ref: { type: "string" }, project_id: { type: "string" } }), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => ({ files: (await listFiles({ leadRef: str(a.lead_ref) || undefined, projectId: str(a.project_id) || undefined })).slice(0, 100).map((f) => ({ id: f.id, name: f.name, size_bytes: f.size, lead_ref: f.leadRef || undefined, project_id: f.projectId || undefined, note: f.note || undefined, uploaded: f.createdAt.slice(0, 10) })) }),
   },
   {
     name: "add_prospect", title: "Add someone to approach", owner: true,
