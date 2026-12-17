@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   Loader2, LogOut, RefreshCw, Search, Lock, Phone, Mail, Building2, CalendarDays, IndianRupee,
   Download, Copy, Eye, EyeOff, Trash2, Send, BellRing, TrendingUp,
-  Users, Activity, Brain, Sparkles, ListChecks, Briefcase, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus, ShieldCheck,
+  Users, Activity, Brain, Sparkles, ListChecks, Briefcase, FileText, ScrollText, ExternalLink, X, Inbox, AlertCircle, Plus, ShieldCheck, Sun, Moon,
 } from "lucide-react";
 import ClientsPanel from "@/components/admin/ClientsPanel";
 import { CalendarPanel, ProjectsPanel } from "@/components/admin/ProjectsCalendar";
@@ -72,6 +72,7 @@ function exportCsv(rows: Booking[]) {
 
 export default function Admin() {
   const qc = useQueryClient();
+  const [dark, setDark] = useAdminTheme();
   type Tab = "overview" | "command" | "tasks" | "projects" | "calendar" | "leads" | "clients" | "visitors" | "intelligence" | "finance" | "marketing" | "knowledge" | "approvals" | "quotations" | "documents";
   const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
     { id: "overview", label: "Overview", icon: Activity }, { id: "command", label: "AI Command", icon: Sparkles }, { id: "tasks", label: "Tasks", icon: ListChecks },
@@ -111,6 +112,7 @@ export default function Admin() {
             ))}
           </div>
           <a href="/" target="_blank" rel="noopener noreferrer" className="hidden shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 md:inline-flex"><ExternalLink className="h-3.5 w-3.5" />View site</a>
+          <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} className="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white p-2 text-slate-600">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
           <button type="button" onClick={logout} aria-label="Sign out" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-3 py-2 text-xs font-bold text-white"><LogOut className="h-3.5 w-3.5" /><span className="hidden sm:inline">Sign out</span></button>
         </div>
       </div>
@@ -132,6 +134,17 @@ export default function Admin() {
       {tab === "documents" && <DocumentsPanel onLogout={logout} />}
     </Shell>
   );
+}
+
+/** Admin-only theme. The public site stays light; the class is removed again when leaving /admin. */
+function useAdminTheme(): [boolean, (v: boolean) => void] {
+  const KEY = "np-admin-theme";
+  const [dark, set] = useState(() => { try { return localStorage.getItem(KEY) === "dark"; } catch { return false; } });
+  useEffect(() => {
+    document.documentElement.classList.toggle("admin-dark", dark);
+    return () => document.documentElement.classList.remove("admin-dark");
+  }, [dark]);
+  return [dark, (v) => { set(v); try { localStorage.setItem(KEY, v ? "dark" : "light"); } catch { /* private mode */ } }];
 }
 
 function Shell({ children, wide }: { children: ReactNode; wide?: boolean }) {

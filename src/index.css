@@ -819,3 +819,7 @@ body::before {
   .qb-spin, .qb-pulse, .qb-swirl { animation: none; }
   .qb-pulse { display: none; }
 }
+
+/* Admin dark mode: inverts the whole page (portals and toasts included), then restores media. Added only on /admin. */
+html.admin-dark { filter: invert(0.92) hue-rotate(180deg); background: #fff; }
+html.admin-dark img, html.admin-dark video, html.admin-dark canvas { filter: invert(1) hue-rotate(180deg); }
