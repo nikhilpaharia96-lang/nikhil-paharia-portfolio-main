@@ -176,13 +176,12 @@ function MobileCell({ stat, index }: { stat: HeroStat; index: number }) {
 /** Mobile: one frosted-glass panel with 4 columns. */
 export function MobileStats({ stats }: { stats: HeroStat[] }) {
   return (
-    <div className={stats.some((s) => s.image) ? "relative z-20 mt-3 grid w-full grid-cols-4 gap-1.5 sm:gap-2.5" : "stat-panel relative z-20 grid grid-cols-4 gap-0 rounded-2xl mt-3 overflow-hidden divide-x divide-slate-100"}>
+    <div className={stats.some((s) => s.image) ? "relative z-20 mx-auto mt-3 grid w-full max-w-[560px] grid-cols-2 gap-2.5 md:max-w-none md:grid-cols-4" : "stat-panel relative z-20 grid grid-cols-4 gap-0 rounded-2xl mt-3 overflow-hidden divide-x divide-slate-100"}>
       {stats.map((stat, i) =>
         stats.some((x) => x.image) && !stat.image ? (
-          // Same footprint and glass look as the badge cards, so all four sit in one even row.
-          <div key={stat.label} className={`stat-card aspect-[3/2] w-full bg-gradient-to-br ${stat.bg} flex flex-col items-center justify-center px-0.5 text-center`} style={{ "--c": stat.color } as CSSProperties}>
-            <div className="font-extrabold leading-none" style={{ color: stat.color, fontSize: "clamp(0.85rem, 4.4vw, 1.5rem)" }}><StatCounter value={stat.value} /></div>
-            <div className="mt-0.5 font-semibold leading-tight text-slate-700" style={{ fontSize: "clamp(0.4rem, 1.9vw, 0.7rem)" }}>{stat.label}</div>
+          // Beside the badge artwork a bare text cell looks lost, so it gets its own glass card at the same size.
+          <div key={stat.label} className="stat-panel rounded-2xl flex items-center justify-center py-3 [&_.stat-counter]:text-xl [&_.stat-counter]:font-extrabold">
+            <MobileCell stat={stat} index={i} />
           </div>
         ) : (
           <MobileCell key={stat.label} stat={stat} index={i} />
