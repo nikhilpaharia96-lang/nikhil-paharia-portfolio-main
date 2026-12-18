@@ -91,26 +91,22 @@ function useIconPop() {
   return { ref, pop };
 }
 
-/** The supplied artwork is a transparent logo, so it sits on the same glass card as the 100% stat — one consistent family. */
-function ImageBadge({ stat }: { stat: HeroStat }) {
-  return (
-    <div className={`stat-card aspect-[3/2] w-full bg-gradient-to-br ${stat.bg} flex items-center justify-center p-1.5`} style={{ "--c": stat.color } as CSSProperties}>
-      <img src={stat.image} alt={stat.alt ?? stat.label} width={768} height={512} loading="lazy" decoding="async" draggable={false}
-        className="block h-full w-full select-none object-contain drop-shadow-[0_6px_10px_rgba(18,102,241,0.28)]" />
-    </div>
-  );
+/** The supplied transparent logo takes the place of the small round icon; everything else on the card stays as before. */
+function StatArt({ stat, className }: { stat: HeroStat; className: string }) {
+  return <img src={stat.image} alt="" aria-hidden="true" width={768} height={512} loading="lazy" decoding="async" draggable={false} className={`select-none object-contain drop-shadow-[0_3px_6px_rgba(18,102,241,0.3)] ${className}`} />;
 }
 
 function DesktopCard({ stat }: { stat: HeroStat }) {
   const { ref, pop } = useIconPop();
-  if (stat.image) return <ImageBadge stat={stat} />;
   const { value, label, Icon, color, bg } = stat;
   return (
     <div
       className={`stat-card bg-gradient-to-br ${bg} px-3.5 py-3 xl:px-4 xl:py-3.5 flex items-center gap-2.5`}
       style={{ "--c": color } as CSSProperties}
     >
-      <StatIcon iconRef={ref} Icon={Icon} color={color} size={16} boxClass="w-8 h-8 xl:w-9 xl:h-9 rounded-xl flex items-center justify-center flex-shrink-0" />
+      {stat.image
+        ? <StatArt stat={stat} className="w-12 xl:w-14 h-auto aspect-[3/2] flex-shrink-0 -ml-1" />
+        : <StatIcon iconRef={ref} Icon={Icon} color={color} size={16} boxClass="w-8 h-8 xl:w-9 xl:h-9 rounded-xl flex items-center justify-center flex-shrink-0" />}
       <div className="min-w-0">
         <div className="text-base xl:text-lg font-bold leading-none mb-0.5" style={{ color }}>
           <StatCounter value={value} onDone={pop} />
@@ -146,13 +142,6 @@ export function DesktopStats({ stats }: { stats: HeroStat[] }) {
 function MobileCell({ stat, index }: { stat: HeroStat; index: number }) {
   const reduced = useReducedMotion() ?? false;
   const { ref, pop } = useIconPop();
-  if (stat.image) {
-    return (
-      <motion.div initial={reduced ? false : { opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.45, delay: index * 0.08, ease: EASE_OUT }}>
-        <ImageBadge stat={stat} />
-      </motion.div>
-    );
-  }
   const { value, label, Icon, color } = stat;
   return (
     <motion.div
@@ -162,7 +151,9 @@ function MobileCell({ stat, index }: { stat: HeroStat; index: number }) {
       transition={{ duration: 0.45, delay: index * 0.08, ease: EASE_OUT }}
       className="flex flex-col items-center text-center py-2 px-1"
     >
-      <StatIcon iconRef={ref} Icon={Icon} color={color} size={10} boxClass="w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center mb-1 flex-shrink-0" />
+      {stat.image
+        ? <StatArt stat={stat} className="w-[min(100%,5.5rem)] sm:w-24 aspect-[3/2] mb-0.5 flex-shrink-0" />
+        : <StatIcon iconRef={ref} Icon={Icon} color={color} size={10} boxClass="w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center mb-1 flex-shrink-0" />}
       <div className="font-bold leading-tight text-foreground whitespace-nowrap" style={{ fontSize: "clamp(0.68rem, 3vw, 1rem)" }}>
         <StatCounter value={value} onDone={pop} />
       </div>
@@ -176,18 +167,10 @@ function MobileCell({ stat, index }: { stat: HeroStat; index: number }) {
 /** Mobile: one frosted-glass panel with 4 columns. */
 export function MobileStats({ stats }: { stats: HeroStat[] }) {
   return (
-    <div className={stats.some((s) => s.image) ? "relative z-20 mt-3 grid w-full grid-cols-4 gap-1.5 sm:gap-2.5" : "stat-panel relative z-20 grid grid-cols-4 gap-0 rounded-2xl mt-3 overflow-hidden divide-x divide-slate-100"}>
-      {stats.map((stat, i) =>
-        stats.some((x) => x.image) && !stat.image ? (
-          // Same footprint and glass look as the badge cards, so all four sit in one even row.
-          <div key={stat.label} className={`stat-card aspect-[3/2] w-full bg-gradient-to-br ${stat.bg} flex flex-col items-center justify-center px-0.5 text-center`} style={{ "--c": stat.color } as CSSProperties}>
-            <div className="font-extrabold leading-none" style={{ color: stat.color, fontSize: "clamp(0.85rem, 4.4vw, 1.5rem)" }}><StatCounter value={stat.value} /></div>
-            <div className="mt-0.5 font-semibold leading-tight text-slate-700" style={{ fontSize: "clamp(0.4rem, 1.9vw, 0.7rem)" }}>{stat.label}</div>
-          </div>
-        ) : (
-          <MobileCell key={stat.label} stat={stat} index={i} />
-        ),
-      )}
+    <div className="stat-panel relative z-20 grid grid-cols-4 gap-0 rounded-2xl mt-3 overflow-hidden divide-x divide-slate-100">
+      {stats.map((stat, i) => (
+        <MobileCell key={stat.label} stat={stat} index={i} />
+      ))}
     </div>
   );
 }
