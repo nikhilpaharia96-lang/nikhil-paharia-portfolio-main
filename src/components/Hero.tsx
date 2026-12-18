@@ -12,9 +12,6 @@ import teaBgMobile from "../assets/images/tea-brush-mobile.webp";
 import SplitText from "@/components/ui/SplitText";
 import HeroCTAs from "@/components/HeroCTA";
 import { DesktopStats, MobileStats } from "@/components/HeroStats";
-import statProjects from "@/assets/images/stat-projects.webp";
-import statClients from "@/assets/images/stat-clients.webp";
-import statExperience from "@/assets/images/stat-experience.webp";
 import SocialLinks from "@/components/SocialLinks";
 import FloatingLeaves from "@/components/FloatingLeaves";
 import PortraitFX from "@/components/PortraitFX";
@@ -71,9 +68,9 @@ function TaglineTyping({ text }: { text: string }) {
 // Shared between mobile (2x2 grid) and desktop (stacked column) Hero layouts
 // so both surfaces show the exact same four stats.
 const desktopStats = [
-  { value: "50+",   label: "Projects Done",          Icon: RiFolderChartLine, color: "#1d6feb", bg: "from-blue-50 to-blue-100/60",   image: statProjects,   alt: "50+ Projects Done" },
-  { value: "75+",   label: "Happy Clients",          Icon: RiGroupLine,       color: "#7c3aed", bg: "from-violet-50 to-violet-100/60", image: statClients,    alt: "75+ Happy Clients" },
-  { value: "4+",    label: "Years of Experience",    Icon: RiTimeLine,        color: "#0891b2", bg: "from-cyan-50 to-cyan-100/60",   image: statExperience, alt: "4+ Years of Experience" },
+  { value: "96+",   label: "Projects Completed",     Icon: RiFolderChartLine, color: "#1d6feb", bg: "from-blue-50 to-blue-100/60" },
+  { value: "30+",   label: "Happy Clients",          Icon: RiGroupLine,       color: "#7c3aed", bg: "from-violet-50 to-violet-100/60" },
+  { value: "1096+", label: "Days of Experience",     Icon: RiTimeLine,        color: "#0891b2", bg: "from-cyan-50 to-cyan-100/60" },
   { value: "100%",  label: "Commitment to Quality",  Icon: RiStarLine,        color: "#d97706", bg: "from-amber-50 to-amber-100/60" },
 ];
 
@@ -591,7 +588,7 @@ export default function Hero() {
                 blurred background so it stays fully legible even where the
                 portrait passes behind it. */}
             <HeroCTAs variant="mobile" />
-            <p className="mt-2 text-[11px] text-slate-700 font-medium leading-snug" style={{ maxWidth: 'min(52vw, 200px)' }}>50+ projects · 24-hr reply · No pay if you don't like it</p>
+            <p className="mt-2 text-[11px] text-slate-700 font-medium leading-snug" style={{ maxWidth: 'min(52vw, 200px)' }}>96+ projects · 24-hr reply · No pay if you don't like it</p>
 
           </motion.div>
 
@@ -973,7 +970,7 @@ export default function Hero() {
 
             {/* CTAs */}
             <HeroCTAs variant="desktop" />
-            <p className="mt-2 text-xs text-slate-600 font-medium">50+ projects · 75+ happy clients · Reply within 24 hrs · No payment if you don't like it</p>
+            <p className="mt-2 text-xs text-slate-600 font-medium">96+ projects · 30+ happy clients · Reply within 24 hrs · No payment if you don't like it</p>
 
             {/* Social */}
             <motion.div
