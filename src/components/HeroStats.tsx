@@ -13,11 +13,14 @@ import "./hero-interactions.css";
  */
 
 export interface HeroStat {
-  value: string; // e.g. "96+", "1096+", "100%"
+  value: string; // e.g. "50+", "75+", "100%"
   label: string;
   Icon: IconType;
   color: string;
   bg: string;
+  /** Optional ready-made badge artwork (number + label baked in). Replaces the counter card. */
+  image?: string;
+  alt?: string;
 }
 
 const EASE_OUT: [number, number, number, number] = [0.22, 0.8, 0.24, 1];
@@ -88,8 +91,13 @@ function useIconPop() {
   return { ref, pop };
 }
 
+function ImageBadge({ stat, className = "" }: { stat: HeroStat; className?: string }) {
+  return <img src={stat.image} alt={stat.alt ?? stat.label} width={768} height={512} loading="lazy" decoding="async" draggable={false} className={`block w-full h-auto select-none rounded-2xl bg-black shadow-[0_8px_24px_-8px_rgba(18,102,241,0.55)] ${className}`} />;
+}
+
 function DesktopCard({ stat }: { stat: HeroStat }) {
   const { ref, pop } = useIconPop();
+  if (stat.image) return <ImageBadge stat={stat} />;
   const { value, label, Icon, color, bg } = stat;
   return (
     <div
@@ -132,6 +140,13 @@ export function DesktopStats({ stats }: { stats: HeroStat[] }) {
 function MobileCell({ stat, index }: { stat: HeroStat; index: number }) {
   const reduced = useReducedMotion() ?? false;
   const { ref, pop } = useIconPop();
+  if (stat.image) {
+    return (
+      <motion.div initial={reduced ? false : { opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.45, delay: index * 0.08, ease: EASE_OUT }}>
+        <ImageBadge stat={stat} />
+      </motion.div>
+    );
+  }
   const { value, label, Icon, color } = stat;
   return (
     <motion.div
@@ -155,10 +170,17 @@ function MobileCell({ stat, index }: { stat: HeroStat; index: number }) {
 /** Mobile: one frosted-glass panel with 4 columns. */
 export function MobileStats({ stats }: { stats: HeroStat[] }) {
   return (
-    <div className="stat-panel relative z-20 grid grid-cols-4 gap-0 rounded-2xl mt-3 overflow-hidden divide-x divide-slate-100">
-      {stats.map((stat, i) => (
-        <MobileCell key={stat.label} stat={stat} index={i} />
-      ))}
+    <div className={stats.some((s) => s.image) ? "relative z-20 grid grid-cols-2 gap-2.5 mt-3" : "stat-panel relative z-20 grid grid-cols-4 gap-0 rounded-2xl mt-3 overflow-hidden divide-x divide-slate-100"}>
+      {stats.map((stat, i) =>
+        stats.some((x) => x.image) && !stat.image ? (
+          // Beside the badge artwork a bare text cell looks lost, so it gets its own glass card at the same size.
+          <div key={stat.label} className="stat-panel rounded-2xl flex items-center justify-center py-3 [&_.stat-counter]:text-xl [&_.stat-counter]:font-extrabold">
+            <MobileCell stat={stat} index={i} />
+          </div>
+        ) : (
+          <MobileCell key={stat.label} stat={stat} index={i} />
+        ),
+      )}
     </div>
   );
 }
