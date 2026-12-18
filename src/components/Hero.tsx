@@ -465,7 +465,7 @@ export default function Hero() {
                 style={{
                   fontFamily: "'Caveat', cursive",
                   fontWeight: 700,
-                  fontSize: 'clamp(1.07rem, 4vw, 1.4rem)',
+                  fontSize: 'clamp(1.07rem, 4vw, 2.4rem)',
                   letterSpacing: '0.3px',
                 }}
               >
@@ -591,7 +591,7 @@ export default function Hero() {
                 blurred background so it stays fully legible even where the
                 portrait passes behind it. */}
             <HeroCTAs variant="mobile" />
-            <p className="relative z-10 mt-2 w-fit rounded-lg bg-white/75 px-2 py-1 text-[11px] text-slate-700 font-medium leading-snug backdrop-blur-sm" style={{ maxWidth: 'min(56vw, 210px)' }}>50+ projects · 24-hr reply · No pay if you don't like it</p>
+            <p className="mt-2 text-[11px] text-slate-700 font-medium leading-snug" style={{ maxWidth: 'min(52vw, 200px)' }}>50+ projects · 24-hr reply · No pay if you don't like it</p>
 
           </motion.div>
 
@@ -609,7 +609,7 @@ export default function Hero() {
             style={{
               width: 'clamp(329px, 92vw, 345px)',
               top: 'clamp(21px, 7vw, 49px)',
-              right: 'clamp(-100px, -26%, 0px)', // phones keep the intentional crop; tablets pull the face back into frame
+              right: '-26%',
             }}
           >
             {/* Soft glow behind the portrait to blend its white background
@@ -1058,8 +1058,8 @@ export default function Hero() {
                   spot onto the portrait's lower-right / torso-bottom area,
                   as a premium floating glass card with a subtle blue glow */}
               <div
-                className="absolute z-20 flex items-center gap-2.5 bg-white/80 backdrop-blur-md border border-blue-100/70 rounded-2xl px-3 py-2.5 max-w-[225px] right-[6%] xl:right-[-22%]"
-                style={{ bottom: '-2%', boxShadow: '0 12px 32px rgba(29,111,235,0.16), 0 0 0 1px rgba(29,111,235,0.06)' }}
+                className="absolute z-20 flex items-center gap-2.5 bg-white/80 backdrop-blur-md border border-blue-100/70 rounded-2xl px-3 py-2.5 max-w-[225px]"
+                style={{ right: '-22%', bottom: '-2%', boxShadow: '0 12px 32px rgba(29,111,235,0.16), 0 0 0 1px rgba(29,111,235,0.06)' }}
               >
                 <img src={assamMapImg} alt="" aria-hidden="true" className="w-9 h-9 object-contain flex-shrink-0 mix-blend-multiply" />
                 <div>

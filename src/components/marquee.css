@@ -16,8 +16,8 @@
 
 .marquee-band {
   position: relative;
-  width: 120%;
-  margin-left: -10%;
+  width: 112%;
+  margin-left: -6%;
   display: flex;
   align-items: center;
 }
