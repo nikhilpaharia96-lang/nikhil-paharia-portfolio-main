@@ -91,8 +91,14 @@ function useIconPop() {
   return { ref, pop };
 }
 
-function ImageBadge({ stat, className = "" }: { stat: HeroStat; className?: string }) {
-  return <img src={stat.image} alt={stat.alt ?? stat.label} width={768} height={512} loading="lazy" decoding="async" draggable={false} className={`block w-full h-auto select-none rounded-2xl bg-black shadow-[0_8px_24px_-8px_rgba(18,102,241,0.55)] ${className}`} />;
+/** The supplied artwork is a transparent logo, so it sits on the same glass card as the 100% stat — one consistent family. */
+function ImageBadge({ stat }: { stat: HeroStat }) {
+  return (
+    <div className={`stat-card aspect-[3/2] w-full bg-gradient-to-br ${stat.bg} flex items-center justify-center p-1.5`} style={{ "--c": stat.color } as CSSProperties}>
+      <img src={stat.image} alt={stat.alt ?? stat.label} width={768} height={512} loading="lazy" decoding="async" draggable={false}
+        className="block h-full w-full select-none object-contain drop-shadow-[0_6px_10px_rgba(18,102,241,0.28)]" />
+    </div>
+  );
 }
 
 function DesktopCard({ stat }: { stat: HeroStat }) {
