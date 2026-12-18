@@ -170,7 +170,7 @@ function MobileCell({ stat, index }: { stat: HeroStat; index: number }) {
 /** Mobile: one frosted-glass panel with 4 columns. */
 export function MobileStats({ stats }: { stats: HeroStat[] }) {
   return (
-    <div className={stats.some((s) => s.image) ? "relative z-20 grid grid-cols-2 gap-2.5 mt-3" : "stat-panel relative z-20 grid grid-cols-4 gap-0 rounded-2xl mt-3 overflow-hidden divide-x divide-slate-100"}>
+    <div className={stats.some((s) => s.image) ? "relative z-20 mx-auto mt-3 grid w-full max-w-[560px] grid-cols-2 gap-2.5 md:max-w-none md:grid-cols-4" : "stat-panel relative z-20 grid grid-cols-4 gap-0 rounded-2xl mt-3 overflow-hidden divide-x divide-slate-100"}>
       {stats.map((stat, i) =>
         stats.some((x) => x.image) && !stat.image ? (
           // Beside the badge artwork a bare text cell looks lost, so it gets its own glass card at the same size.

@@ -856,17 +856,17 @@ export default function Projects() {
             </Reveal>
 
             <Reveal fromX={100} fromY={30} delay={0.1} className="mb-4">
-            <h2 className="relative inline-block">
+            <h2 className="relative inline-block max-w-full px-4 py-3 sm:px-6 sm:py-4">
               <span
-                className="absolute inset-0 -m-4 sm:-m-5 rounded-2xl"
+                className="absolute inset-0 rounded-2xl"
                 style={{ background: "#0b0d12", transform: "rotate(-2deg)", boxShadow: "0 18px 38px -12px rgba(11,13,18,0.45)" }}
               />
               <span
-                className="relative inline-block text-7xl sm:text-8xl font-bold text-white px-2"
+                className="relative inline-block text-[clamp(2.75rem,15vw,4.5rem)] sm:text-8xl font-bold text-white px-1"
                 style={{ fontFamily: FONT_TITLE, transform: "rotate(-1.5deg)" }}
               >
                 Projects
-                <Paperclip className="absolute -top-5 -left-8 text-slate-300 rotate-[-25deg]" size={30} strokeWidth={1.5} />
+                <Paperclip className="absolute -top-6 left-0 text-slate-300 rotate-[-25deg] sm:-left-4" size={30} strokeWidth={1.5} />
                 <svg viewBox="0 0 220 14" className="absolute -bottom-1 left-1 w-[85%]" preserveAspectRatio="none" aria-hidden="true">
                   <path d="M2 8c40-8 140-8 216 2" stroke="#7fb2ff" strokeWidth="4" strokeLinecap="round" fill="none" />
                 </svg>

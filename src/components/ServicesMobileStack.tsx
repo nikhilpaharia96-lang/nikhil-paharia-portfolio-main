@@ -176,7 +176,7 @@ function FanDeckCard({ service, index, total }: { service: ServiceItem; index: n
     >
       <motion.article
         initial={{ opacity: 0, x: rm ? 0 : index % 2 === 0 ? -90 : 90, y: rm ? 0 : 16, rotate: 0 }}
-        whileInView={{ opacity: 1, x: 0, y: 0, rotate: isLast ? 0 : tilt }}
+        whileInView={{ opacity: 1, x: 0, y: 0, rotate: isLast ? 0 : tilt * 0.45 }}
         viewport={{ once: false, margin: "-40px" }}
         onViewportEnter={() => !rm && playCardPop()}
         transition={{ duration: rm ? 0.2 : 0.65, ease: [0.16, 1, 0.3, 1] }}
