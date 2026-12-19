@@ -384,7 +384,7 @@ export default function Hero() {
               style={{ display: 'inline-block', maxWidth: '100%' }}
             >
               <h1
-                style={{ fontSize: 'clamp(2.625rem, calc(-1rem + 11.7vw), 3.5rem)', lineHeight: 0.78, letterSpacing: '-0.04em' }}
+                style={{ fontSize: 'clamp(1.75rem, 8.75vw, 3.5rem)', lineHeight: 0.78, letterSpacing: '-0.04em' }}
                 className="hero-name font-bold"
               >
                 <span className="block relative" style={{ width: 'fit-content', maxWidth: '100%' }}>
@@ -610,7 +610,8 @@ export default function Hero() {
             style={{
               width: 'clamp(329px, 92vw, 345px)',
               top: 'clamp(21px, 7vw, 49px)',
-              right: '-26%',
+              // narrower phones nudge the portrait right so the (wide) name never runs onto the face
+              right: 'calc(-26% - max(0px, (412px - 100vw) * 0.4))',
             }}
           >
             {/* Soft glow behind the portrait to blend its white background
