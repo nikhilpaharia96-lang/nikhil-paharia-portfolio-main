@@ -95,8 +95,8 @@ export default function Footer() {
             className="w-full h-full object-cover object-[78%_88%] scale-[1.12]"
           />
         </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#f7faff] via-[#f7faff]/80 to-[#f7faff]/10" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#f7faff] via-[#f7faff]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#f7f6f2] via-[#f7f6f2]/80 to-[#f7f6f2]/10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#f7f6f2] via-[#f7f6f2]/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-white/70 to-transparent" />
       </div>
 
@@ -142,7 +142,7 @@ export default function Footer() {
             <h2 style={FONT_HEADING} className="mt-[clamp(1.5rem,7vw,2.75rem)] text-[clamp(2.6rem,12.5vw,5rem)] leading-[1.08] text-[#0b1530]" aria-label="Let's build the future together.">
               <motion.span variants={rise} className="block" aria-hidden="true">Let&rsquo;s build</motion.span>
               <motion.span variants={rise} className="block" aria-hidden="true">
-                the <span className="bg-gradient-to-r from-[#0a8cff] to-[#6d5cf6] bg-clip-text text-transparent">future</span>
+                the <span className="bg-gradient-to-r from-[#0a8cff] to-[#1f4fd8] bg-clip-text text-transparent">future</span>
               </motion.span>
               <motion.span variants={rise} className="block font-calligraphy font-normal tracking-normal text-[#1e3a8a] text-[1.35em] leading-[0.9] -mt-[0.05em]" aria-hidden="true">
                 together.
@@ -176,7 +176,7 @@ export default function Footer() {
               className="flex flex-wrap items-baseline justify-center gap-x-[0.28em] text-[clamp(2.4rem,10vw,4.5rem)] leading-[1.05] hover:opacity-90 transition-opacity"
             >
               <span className="text-[#0b1530]"><StaggerChars text="Nikhil" reduce={reduce} base={0.15} /></span>
-              <span className="bg-gradient-to-r from-[#1d6feb] to-[#4f9bff] bg-clip-text text-transparent"><StaggerChars text="Paharia" reduce={reduce} base={0.45} /></span>
+              <span className="bg-gradient-to-r from-[#1f4fd8] to-[#1f4fd8] bg-clip-text text-transparent"><StaggerChars text="Paharia" reduce={reduce} base={0.45} /></span>
             </a>
           </Magnetic>
 
@@ -188,8 +188,8 @@ export default function Footer() {
             <svg viewBox="0 0 400 14" className="mx-auto -mt-1 w-[88%] h-3.5" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="ft-swoosh" x1="0" x2="1">
-                  <stop offset="0" stopColor="#1d6feb" stopOpacity="0" />
-                  <stop offset="0.15" stopColor="#1d6feb" />
+                  <stop offset="0" stopColor="#1f4fd8" stopOpacity="0" />
+                  <stop offset="0.15" stopColor="#1f4fd8" />
                   <stop offset="1" stopColor="#4f9bff" stopOpacity="0.15" />
                 </linearGradient>
               </defs>
@@ -229,7 +229,7 @@ export default function Footer() {
                     aria-label={label}
                     variants={child}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : { onClick: (e: React.MouseEvent) => e.preventDefault() })}
-                    className={`footer-social interactive w-[clamp(3rem,13vw,4rem)] h-[clamp(3rem,13vw,4rem)] rounded-full bg-white/90 text-[#0b1530] shadow-[0_10px_26px_-12px_rgba(37,99,235,0.45)] ring-1 ring-white flex items-center justify-center ${hoverBg} hover:text-white`}
+                    className={`footer-social interactive w-[clamp(3rem,13vw,4rem)] h-[clamp(3rem,13vw,4rem)] rounded-full bg-white/90 text-[#0b1530] shadow-[0_10px_26px_-12px_rgba(31,79,216,0.45)] ring-1 ring-white flex items-center justify-center ${hoverBg} hover:text-white`}
                   >
                     <Icon className="text-[clamp(1.25rem,5.6vw,1.75rem)]" />
                   </motion.a>

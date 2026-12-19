@@ -128,7 +128,7 @@ const BOOKS: Book[] = [
     }],
   },
   {
-    id: "building", title: "Building", no: "03", bg: "linear-gradient(160deg,#0c2a6b 0%,#1266F1 100%)",
+    id: "building", title: "Building", no: "03", bg: "linear-gradient(160deg,#0c2a6b 0%,#1f4fd8 100%)",
     cover: <CoverBody no="03" title="Started Building" sub="Code, projects, first clients" year="2025" />,
     spreads: [{
       l: yearLeft("2025", "Started Building", Code2),
@@ -238,7 +238,7 @@ const BOOKS: Book[] = [
       r: (
         <div className="ab-what" style={{ display: "grid", gap: "5cqw" }}>
           <div>
-            <Code2 style={{ width: "8cqw", height: "8cqw", color: "#1266F1" }} aria-hidden="true" />
+            <Code2 style={{ width: "8cqw", height: "8cqw", color: "#1f4fd8" }} aria-hidden="true" />
             <h4 className="ab-display" style={{ fontSize: "6.6cqw", margin: "2cqw 0 1cqw" }}>Full-Stack Development</h4>
             <p style={{ fontSize: "4.4cqw", lineHeight: 1.4 }} className="ab-serif">Web apps, SaaS, eCommerce and custom solutions.</p>
           </div>

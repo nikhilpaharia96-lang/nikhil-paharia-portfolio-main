@@ -179,9 +179,9 @@ export default function BookingDialog({ open, onOpenChange, slug, initialTotal }
     <Dialog open={open} onOpenChange={(o) => (!busy ? (step === "success" || step === "enquiry" ? closeAfterSuccess() : onOpenChange(o)) : undefined)}>
       <DialogContent
         data-clarity-mask="true"
-        className="max-h-[94vh] w-[calc(100%-20px)] max-w-lg gap-0 overflow-hidden rounded-3xl border border-white/50 bg-white/85 p-0 shadow-[0_30px_80px_-20px_rgba(18,102,241,0.45)] backdrop-blur-2xl [&>button]:z-10 [&>button]:text-white [&>button]:opacity-80"
+        className="max-h-[94vh] w-[calc(100%-20px)] max-w-lg gap-0 overflow-hidden rounded-3xl border border-white/50 bg-white/85 p-0 shadow-[0_30px_80px_-20px_rgba(31,79,216,0.45)] backdrop-blur-2xl [&>button]:z-10 [&>button]:text-white [&>button]:opacity-80"
       >
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#0b3a9e] via-[#1266f1] to-[#38a3ff] px-6 pb-5 pt-7 text-white sm:px-8">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#0b3a9e] via-[#1f4fd8] to-[#1f4fd8] px-6 pb-5 pt-7 text-white sm:px-8">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-100">Book this service</p>
           <DialogTitle className="mt-1 font-serif text-xl font-black uppercase tracking-tight sm:text-2xl">{SERVICE_PRICES[svc]?.title}</DialogTitle>
@@ -334,7 +334,7 @@ export default function BookingDialog({ open, onOpenChange, slug, initialTotal }
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   {CAL_OK && (
-                    <a href={CAL_LINK} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1266f1] to-[#0b49b8] py-3 text-sm font-bold text-white transition hover:brightness-110">
+                    <a href={CAL_LINK} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1f4fd8] to-[#1a43b8] py-3 text-sm font-bold text-white transition hover:brightness-110">
                       <PhoneCall className="h-4 w-4" /> Book a free 15-min call
                     </a>
                   )}
@@ -410,7 +410,7 @@ function Field({ label, error, hint, children }: { label: string; error?: string
 
 function PrimaryBtn({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1266f1] to-[#0b49b8] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/30 transition hover:brightness-110 active:scale-[0.99]">
+    <button type="button" onClick={onClick} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1f4fd8] to-[#1a43b8] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/30 transition hover:brightness-110 active:scale-[0.99]">
       {children}
     </button>
   );

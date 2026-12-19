@@ -14,7 +14,7 @@
   inset: -14% -18%;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(29, 111, 235, 0.34), rgba(96, 165, 250, 0.2) 55%, rgba(96, 165, 250, 0) 100%);
+  background: radial-gradient(closest-side, rgba(31,79,216,0.34), rgba(96, 165, 250, 0.2) 55%, rgba(96, 165, 250, 0) 100%);
   filter: blur(10px);
   opacity: 0;
 }
@@ -26,9 +26,9 @@
   pointer-events: none;
   background: radial-gradient(
     circle 260px at calc(var(--mx) + 220px) calc(var(--my) + 220px),
-    rgba(18, 102, 241, 0.34),
-    rgba(18, 102, 241, 0.14) 45%,
-    rgba(18, 102, 241, 0) 72%
+    rgba(31,79,216,0.34),
+    rgba(31,79,216,0.14) 45%,
+    rgba(31,79,216,0) 72%
   );
   opacity: var(--prox);
   transition: opacity 0.25s ease-out;
@@ -73,7 +73,7 @@
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 0 1.5px rgba(110, 170, 255, 0.95)) drop-shadow(0 0 11px rgba(18, 102, 241, 0.6));
+  filter: drop-shadow(0 0 1.5px rgba(110, 170, 255, 0.95)) drop-shadow(0 0 11px rgba(31,79,216,0.6));
   opacity: calc(0.3 + var(--prox) * 0.65);
   transition: opacity 0.25s ease-out;
 }

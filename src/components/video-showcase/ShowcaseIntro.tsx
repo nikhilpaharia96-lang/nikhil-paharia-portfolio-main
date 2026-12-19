@@ -25,11 +25,11 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
     >
       <motion.div
         variants={item}
-        className="mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full p-[1.5px] shadow-[0_14px_30px_-14px_rgba(29,111,235,0.55)]"
-        style={{ background: "linear-gradient(120deg, #1d6feb 0%, #6aa8ff 45%, #1d6feb 100%)" }}
+        className="mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full p-[1.5px] shadow-[0_14px_30px_-14px_rgba(31,79,216,0.55)]"
+        style={{ background: "linear-gradient(120deg, #1f4fd8 0%, #6aa8ff 45%, #1f4fd8 100%)" }}
       >
         <span className="inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full bg-white/95 py-1.5 pl-1.5 pr-4 backdrop-blur-xl">
-          <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#1d6feb] to-[#0b4fc2] text-white" aria-hidden="true">
+          <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#1f4fd8] to-[#1a43b8] text-white" aria-hidden="true">
             <Clapperboard className="h-3.5 w-3.5" />
             <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
               {!reduce && (
@@ -100,7 +100,7 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
           whileHover={reduce ? undefined : { y: -2, scale: 1.04 }}
           whileTap={reduce ? undefined : { scale: 0.96 }}
           transition={{ type: "spring", stiffness: 380, damping: 22 }}
-          className="group relative overflow-hidden inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-primary text-white text-sm font-semibold shadow-[0_14px_30px_-10px_rgba(29,111,235,0.7)] hover:shadow-[0_18px_38px_-10px_rgba(29,111,235,0.85)] hover:brightness-110 transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+          className="group relative overflow-hidden inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-primary text-white text-sm font-semibold shadow-[0_14px_30px_-10px_rgba(31,79,216,0.7)] hover:shadow-[0_18px_38px_-10px_rgba(31,79,216,0.85)] hover:brightness-110 transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
         >
           <span
             aria-hidden="true"
@@ -114,7 +114,7 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
           whileHover={reduce ? undefined : { y: -2, scale: 1.03 }}
           whileTap={reduce ? undefined : { scale: 0.96 }}
           transition={{ type: "spring", stiffness: 380, damping: 22 }}
-          className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/75 backdrop-blur-xl border border-white/80 text-sm font-semibold text-slate-800 shadow-[0_10px_26px_-12px_rgba(15,45,90,0.3)] hover:bg-white hover:shadow-[0_14px_32px_-12px_rgba(29,111,235,0.35)] transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+          className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/75 backdrop-blur-xl border border-white/80 text-sm font-semibold text-slate-800 shadow-[0_10px_26px_-12px_rgba(15,45,90,0.3)] hover:bg-white hover:shadow-[0_14px_32px_-12px_rgba(31,79,216,0.35)] transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
         >
           <Briefcase className="w-4 h-4 text-primary" aria-hidden="true" />
           Hire for Projects
@@ -127,7 +127,7 @@ export default function ShowcaseIntro({ onWatchShowreel }: ShowcaseIntroProps) {
       >
         {showcaseStats.map(({ icon: Icon, value, label }) => (
           <motion.div key={label} variants={item} className="group flex items-center gap-2.5">
-            <div className="w-10 h-10 shrink-0 rounded-xl bg-white/80 border border-white/90 flex items-center justify-center shadow-[0_8px_20px_-10px_rgba(15,45,90,0.35)] transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_24px_-10px_rgba(29,111,235,0.5)]">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-white/80 border border-white/90 flex items-center justify-center shadow-[0_8px_20px_-10px_rgba(15,45,90,0.35)] transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_24px_-10px_rgba(31,79,216,0.5)]">
               <Icon className="w-[18px] h-[18px] text-primary" aria-hidden="true" />
             </div>
             <div className="leading-tight">

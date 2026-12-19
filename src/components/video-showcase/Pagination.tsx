@@ -23,7 +23,7 @@ export default function Pagination({ count, selectedIndex, onSelect }: Paginatio
             className="interactive py-2 focus-visible:outline-none"
           >
             <motion.span
-              animate={{ width: active ? 24 : 8, backgroundColor: active ? "#1d6feb" : "#cbd5e1" }}
+              animate={{ width: active ? 24 : 8, backgroundColor: active ? "#1f4fd8" : "#cbd5e1" }}
               transition={pillSpring}
               className="block rounded-full h-2 focus-visible:ring-2 focus-visible:ring-primary/50"
             />

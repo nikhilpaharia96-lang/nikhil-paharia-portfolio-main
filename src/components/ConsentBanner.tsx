@@ -71,7 +71,7 @@ export default function ConsentBanner() {
         use first-party analytics (pages viewed, clicks, device type, approximate country, time on site) to improve the site and see which
         services visitors explore. These are behavioural estimates, never used to contact you. No camera, microphone or GPS access; form
         fields and payments are never recorded. Change or withdraw any time from “Privacy choices” in the footer.{" "}
-        <a href="/privacy" className="font-semibold text-[#1266F1] underline">Read the privacy policy</a>.
+        <a href="/privacy" className="font-semibold text-[#1f4fd8] underline">Read the privacy policy</a>.
       </p>
 
       {custom && (
@@ -88,11 +88,11 @@ export default function ConsentBanner() {
 
       <div className="mt-3 flex flex-wrap gap-2">
         {custom ? (
-          <button type="button" disabled={busy} onClick={() => apply(form)} className={`${btn} bg-[#1266F1] text-white hover:bg-[#0F58D6]`}>Save choices</button>
+          <button type="button" disabled={busy} onClick={() => apply(form)} className={`${btn} bg-[#1f4fd8] text-white hover:bg-[#1a43b8]`}>Save choices</button>
         ) : (
           <>
-            <button type="button" disabled={busy} onClick={() => apply({ analytics: true, personalization: true, location: true })} className={`${btn} bg-[#1266F1] text-white hover:bg-[#0F58D6]`}>Accept all</button>
-            <button type="button" disabled={busy} onClick={() => apply({ analytics: false, personalization: false, location: false })} className={`${btn} bg-[#1266F1] text-white hover:bg-[#0F58D6]`}>Reject optional</button>
+            <button type="button" disabled={busy} onClick={() => apply({ analytics: true, personalization: true, location: true })} className={`${btn} bg-[#1f4fd8] text-white hover:bg-[#1a43b8]`}>Accept all</button>
+            <button type="button" disabled={busy} onClick={() => apply({ analytics: false, personalization: false, location: false })} className={`${btn} bg-[#1f4fd8] text-white hover:bg-[#1a43b8]`}>Reject optional</button>
             <button type="button" disabled={busy} onClick={() => setCustom(true)} className={`${btn} border border-slate-300 text-slate-600 hover:bg-slate-100`}>Customise</button>
           </>
         )}

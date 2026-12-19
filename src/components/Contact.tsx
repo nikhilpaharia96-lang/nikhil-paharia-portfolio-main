@@ -60,7 +60,7 @@ function FloatField({ id, name, label, type = "text", required, multiline, rows 
     ${error
       ? "border-red-400 shadow-[0_0_0_3px_rgba(239,68,68,0.12)]"
       : focused
-      ? "border-primary shadow-[0_0_0_3px_rgba(29,111,235,0.13)]"
+      ? "border-primary shadow-[0_0_0_3px_rgba(31,79,216,0.13)]"
       : "border-slate-200 hover:border-slate-300"
     }
   `;
@@ -81,7 +81,7 @@ function FloatField({ id, name, label, type = "text", required, multiline, rows 
           y: lifted ? -10 : 0,
           scale: lifted ? 0.78 : 1,
           x: hasIcon && !lifted ? 4 : 0,
-          color: error ? "#ef4444" : lifted ? "#1d6feb" : "#94a3b8",
+          color: error ? "#ef4444" : lifted ? "#1f4fd8" : "#94a3b8",
         }}
 
         className={`absolute ${hasIcon ? "left-11" : "left-4"} top-4 origin-left pointer-events-none font-medium text-sm z-10`}
@@ -178,7 +178,7 @@ function FloatSelect({ id, name, label, options, required, error, value, onValue
     ${error
       ? "border-red-400 shadow-[0_0_0_3px_rgba(239,68,68,0.12)]"
       : focused
-      ? "border-primary shadow-[0_0_0_3px_rgba(29,111,235,0.13)]"
+      ? "border-primary shadow-[0_0_0_3px_rgba(31,79,216,0.13)]"
       : "border-slate-200 hover:border-slate-300"
     }
   `;
@@ -199,7 +199,7 @@ function FloatSelect({ id, name, label, options, required, error, value, onValue
           y: lifted ? -10 : 0,
           scale: lifted ? 0.78 : 1,
           x: hasIcon && !lifted ? 4 : 0,
-          color: error ? "#ef4444" : lifted ? "#1d6feb" : "#94a3b8",
+          color: error ? "#ef4444" : lifted ? "#1f4fd8" : "#94a3b8",
         }}
 
         className={`absolute ${hasIcon ? "left-11" : "left-4"} top-4 origin-left pointer-events-none font-medium text-sm z-10`}
@@ -230,7 +230,7 @@ function FloatSelect({ id, name, label, options, required, error, value, onValue
 
       {/* Custom dropdown arrow */}
       <motion.div
-        animate={{ rotate: focused ? 180 : 0, color: error ? "#ef4444" : focused ? "#1d6feb" : "#94a3b8" }}
+        animate={{ rotate: focused ? 180 : 0, color: error ? "#ef4444" : focused ? "#1f4fd8" : "#94a3b8" }}
 
         className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none z-10"
       >
@@ -560,7 +560,7 @@ export default function Contact() {
                       {...(href ? { href } : {})}
                       {...(isExternal ? { target: "_blank", rel: "noreferrer" } : {})}
                       variants={child}
-                      className={`interactive group flex items-center gap-4 p-3.5 rounded-xl border border-blue-100/70 bg-white/50 backdrop-blur-sm min-h-[48px] transition-[transform,box-shadow,background-color,border-color] duration-300 ${href ? "hover:-translate-y-0.5 hover:bg-white/80 hover:border-primary/30 hover:shadow-[0_10px_30px_rgba(29,111,235,0.15)]" : ""}`}
+                      className={`interactive group flex items-center gap-4 p-3.5 rounded-xl border border-blue-100/70 bg-white/50 backdrop-blur-sm min-h-[48px] transition-[transform,box-shadow,background-color,border-color] duration-300 ${href ? "hover:-translate-y-0.5 hover:bg-white/80 hover:border-primary/30 hover:shadow-[0_10px_30px_rgba(31,79,216,0.15)]" : ""}`}
                     >
                       <motion.div
 
@@ -596,7 +596,7 @@ export default function Contact() {
                       rel={href.startsWith("http") ? "noreferrer" : undefined}
                       aria-label={label}
                       variants={child}
-                      className="interactive w-11 h-11 rounded-full flex items-center justify-center border border-white/80 bg-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_16px_-8px_rgba(29,111,235,0.3)] transition-[transform,box-shadow,background-color,color] duration-300 hover:-translate-y-[3px] hover:scale-110 hover:bg-white/85 hover:shadow-[0_0_0_4px_rgba(29,111,235,0.12),0_10px_26px_-6px_rgba(29,111,235,0.5)] active:scale-95 text-slate-700 hover:text-primary"
+                      className="interactive w-11 h-11 rounded-full flex items-center justify-center border border-white/80 bg-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_16px_-8px_rgba(31,79,216,0.3)] transition-[transform,box-shadow,background-color,color] duration-300 hover:-translate-y-[3px] hover:scale-110 hover:bg-white/85 hover:shadow-[0_0_0_4px_rgba(31,79,216,0.12),0_10px_26px_-6px_rgba(31,79,216,0.5)] active:scale-95 text-slate-700 hover:text-primary"
                     >
                       <Icon className="w-5 h-5" />
                     </fm.a>
@@ -664,7 +664,7 @@ export default function Contact() {
 
 
 
-                  className={`group w-full min-h-[3.5rem] py-4 font-semibold tracking-[0.01em] text-[clamp(1.05rem,4.4vw,1.25rem)] rounded-full flex items-center justify-center gap-3.5 disabled:opacity-80 mt-2 relative overflow-hidden text-white shadow-[0_14px_30px_-12px_rgba(32,56,201,0.7)] ${sent ? "bg-green-500" : "bg-gradient-to-b from-[#1b78ee] via-[#1d5fdf] to-[#2038c9]"}`}
+                  className={`group w-full min-h-[3.5rem] py-4 font-semibold tracking-[0.01em] text-[clamp(1.05rem,4.4vw,1.25rem)] rounded-full flex items-center justify-center gap-3.5 disabled:opacity-80 mt-2 relative overflow-hidden text-white shadow-[0_14px_30px_-12px_rgba(32,56,201,0.7)] ${sent ? "bg-green-500" : "bg-gradient-to-b from-[#1b78ee] via-[#1f4fd8] to-[#1a43b8]"}`}
                 >
                   {/* Shine sweep on hover */}
                   <div

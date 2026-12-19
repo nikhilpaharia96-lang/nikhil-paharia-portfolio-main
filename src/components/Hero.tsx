@@ -69,7 +69,7 @@ function TaglineTyping({ text }: { text: string }) {
 // Shared between mobile (2x2 grid) and desktop (stacked column) Hero layouts
 // so both surfaces show the exact same four stats.
 const desktopStats = [
-  { value: "96+",   label: "Projects Completed",     Icon: RiFolderChartLine, color: "#1d6feb", bg: "from-blue-50 to-blue-100/60" },
+  { value: "96+",   label: "Projects Completed",     Icon: RiFolderChartLine, color: "#1f4fd8", bg: "from-blue-50 to-blue-100/60" },
   { value: "30+",   label: "Happy Clients",          Icon: RiGroupLine,       color: "#7c3aed", bg: "from-violet-50 to-violet-100/60" },
   { value: "1096+", label: "Days of Experience",     Icon: RiTimeLine,        color: "#0891b2", bg: "from-cyan-50 to-cyan-100/60" },
   { value: "100%",  label: "Commitment to Quality",  Icon: RiStarLine,        color: "#d97706", bg: "from-amber-50 to-amber-100/60" },
@@ -244,7 +244,7 @@ export default function Hero() {
 
         
         .ul-svg {  }
-        .ul-wrap:hover .ul-svg { filter: drop-shadow(0 0 10px rgba(29,111,235,1)) !important;  }
+        .ul-wrap:hover .ul-svg { filter: drop-shadow(0 0 10px rgba(31,79,216,1)) !important;  }
         
         .ul-shine { stroke-dasharray:220; stroke-dashoffset:220;   }
 
@@ -293,7 +293,7 @@ export default function Hero() {
         /* ── Recurring glow pulse — soft breathing glow around the profile photo ── */
         .profile-glow {
           position: absolute; inset: 0; z-index: 21; pointer-events: none;
-          box-shadow: 0 0 25px 6px rgba(59,130,246,0.35), 0 0 55px 18px rgba(29,111,235,0.18);
+          box-shadow: 0 0 25px 6px rgba(31,79,216,0.35), 0 0 55px 18px rgba(31,79,216,0.18);
         }
         
 
@@ -303,7 +303,7 @@ export default function Hero() {
 
         
         .cta-shimmer {
-          background: linear-gradient(100deg, transparent 30%, rgba(29,111,235,0.18) 50%, transparent 70%);
+          background: linear-gradient(100deg, transparent 30%, rgba(31,79,216,0.18) 50%, transparent 70%);
           transform: translateX(-120%);
         }
 
@@ -401,11 +401,11 @@ export default function Hero() {
                   >
                     <defs>
                       <linearGradient id="underline-shine-mobile" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#2563EB" />
-                        <stop offset="42%" stopColor="#2563EB" />
+                        <stop offset="0%" stopColor="#1f4fd8" />
+                        <stop offset="42%" stopColor="#1f4fd8" />
                         <stop offset="50%" stopColor="#bfdcff" />
-                        <stop offset="58%" stopColor="#2563EB" />
-                        <stop offset="100%" stopColor="#2563EB" />
+                        <stop offset="58%" stopColor="#1f4fd8" />
+                        <stop offset="100%" stopColor="#1f4fd8" />
                         {/* Sweeps left-to-right over 1.1s, then holds off-screen for the
                             rest of a 2s cycle before repeating — so the shine passes
                             over the underline once every 2 seconds, indefinitely. */}
@@ -483,7 +483,7 @@ export default function Hero() {
                 <defs>
                   <linearGradient id="tagline-brush-mobile" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#1546c4" />
-                    <stop offset="45%" stopColor="#1d6feb" />
+                    <stop offset="45%" stopColor="#1f4fd8" />
                     <stop offset="100%" stopColor="#3d8bff" stopOpacity="0.75" />
                   </linearGradient>
                 </defs>
@@ -498,7 +498,7 @@ export default function Hero() {
                 <motion.path
                   d="M 10 9.9 C 22 11.1 38 11.3 52 10.7"
                   fill="none"
-                  stroke="#1d6feb"
+                  stroke="#1f4fd8"
                   strokeWidth="1"
                   strokeLinecap="round"
                   opacity={0.35}
@@ -526,7 +526,7 @@ export default function Hero() {
                   <span className="relative inline-block assam-text gradient-text font-bold whitespace-nowrap" style={{ fontSize: '1.7em', lineHeight: 1, paddingBottom: '4px' }}>
                     Assam
                     <svg viewBox="5 0 58 5" fill="none" aria-hidden="true" style={{ position: 'absolute', bottom: 0, left: 4, width: '100%' }}>
-                      <path d="M1 3 Q29 -1 76 3" stroke="#1d6feb" strokeWidth="1.6" strokeLinecap="round" />
+                      <path d="M1 3 Q29 -1 76 3" stroke="#1f4fd8" strokeWidth="1.6" strokeLinecap="round" />
                     </svg>
                   </span>
                 </p>
@@ -675,7 +675,7 @@ export default function Hero() {
                 clear of the CTA row; the map icon is dropped on very narrow screens to save room) */}
             <div
               className="absolute z-30 right-1 bottom-full mb-2 flex items-center gap-1.5 bg-white/90 backdrop-blur-md border border-blue-100/70 rounded-xl px-2.5 max-[349px]:px-2 py-1.5"
-              style={{ boxShadow: '0 10px 26px rgba(29,111,235,0.16), 0 0 0 1px rgba(29,111,235,0.06)' }}
+              style={{ boxShadow: '0 10px 26px rgba(31,79,216,0.16), 0 0 0 1px rgba(31,79,216,0.06)' }}
             >
               <img src={assamMapImg} alt="" aria-hidden="true" className="hidden min-[350px]:block w-6 h-6 object-contain flex-shrink-0 mix-blend-multiply" />
               <div className="min-w-0">
@@ -696,10 +696,10 @@ export default function Hero() {
 
             className="flex flex-col items-center gap-1.5 mt-3"
           >
-            <p style={{ fontFamily: "'Caveat',cursive", fontSize: '20px', color: '#1d6feb', fontWeight: 700 }} className="relative">
+            <p style={{ fontFamily: "'Caveat',cursive", fontSize: '20px', color: '#1f4fd8', fontWeight: 700 }} className="relative">
               Let's Connect
               <svg viewBox="0 0 120 8" fill="none" style={{ width: '70px', margin: '0 auto', display: 'block' }} aria-hidden="true">
-                <path d="M2 3 Q60 -1 118 3" stroke="#1d6feb" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M2 3 Q60 -1 118 3" stroke="#1f4fd8" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </p>
             <SocialLinks variant="mobile" />
@@ -739,7 +739,7 @@ export default function Hero() {
             <motion.path
               d="M 33 45 Q 46 35 59 47"
               fill="none"
-              stroke="#1d6feb"
+              stroke="#1f4fd8"
               strokeWidth="0.15"
               strokeDasharray="1.1 1.6"
               strokeLinecap="round"
@@ -809,11 +809,11 @@ export default function Hero() {
               >
                 <defs>
                   <linearGradient id="underline-shine-desktop" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#2563EB" />
-                    <stop offset="42%" stopColor="#2563EB" />
+                    <stop offset="0%" stopColor="#1f4fd8" />
+                    <stop offset="42%" stopColor="#1f4fd8" />
                     <stop offset="50%" stopColor="#bfdcff" />
-                    <stop offset="58%" stopColor="#2563EB" />
-                    <stop offset="100%" stopColor="#2563EB" />
+                    <stop offset="58%" stopColor="#1f4fd8" />
+                    <stop offset="100%" stopColor="#1f4fd8" />
                     {/* Sweeps left-to-right over 1.1s, then holds off-screen for the
                         rest of a 2s cycle before repeating — so the shine passes
                         over the underline once every 2 seconds, indefinitely. */}
@@ -873,7 +873,7 @@ export default function Hero() {
                 <defs>
                   <linearGradient id="tagline-brush-desktop" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#1546c4" />
-                    <stop offset="45%" stopColor="#1d6feb" />
+                    <stop offset="45%" stopColor="#1f4fd8" />
                     <stop offset="100%" stopColor="#3d8bff" stopOpacity="0.75" />
                   </linearGradient>
                 </defs>
@@ -889,7 +889,7 @@ export default function Hero() {
                 <motion.path
                   d="M 10 9.9 C 22 11.1 38 11.3 52 10.7"
                   fill="none"
-                  stroke="#1d6feb"
+                  stroke="#1f4fd8"
                   strokeWidth="1"
                   strokeLinecap="round"
                   opacity={0.35}
@@ -915,7 +915,7 @@ export default function Hero() {
                   <span className="relative inline-block assam-text gradient-text font-bold whitespace-nowrap" style={{ fontSize: '1.85em', lineHeight: 1, paddingBottom: '4px' }}>
                     Assam
                     <svg viewBox="5 0 58 5" fill="none" aria-hidden="true" style={{ position: 'absolute', bottom: 0, left: 4, width: '100%' }}>
-                      <path d="M1 3 Q29 -1 76 3" stroke="#1d6feb" strokeWidth="1.6" strokeLinecap="round" />
+                      <path d="M1 3 Q29 -1 76 3" stroke="#1f4fd8" strokeWidth="1.6" strokeLinecap="round" />
                     </svg>
                   </span>
                   <span className="whitespace-nowrap">to the world</span>
@@ -981,8 +981,8 @@ export default function Hero() {
               className="flex items-center gap-3"
             >
               <div className="flex-shrink-0 leading-none">
-                <p style={{ fontFamily: "'Caveat',cursive", fontSize: '15px', color: '#1d6feb', lineHeight: 1.1, fontWeight: 700 }}>Let's</p>
-                <p style={{ fontFamily: "'Caveat',cursive", fontSize: '15px', color: '#1d6feb', lineHeight: 1.1, fontWeight: 700 }}>Connect</p>
+                <p style={{ fontFamily: "'Caveat',cursive", fontSize: '15px', color: '#1f4fd8', lineHeight: 1.1, fontWeight: 700 }}>Let's</p>
+                <p style={{ fontFamily: "'Caveat',cursive", fontSize: '15px', color: '#1f4fd8', lineHeight: 1.1, fontWeight: 700 }}>Connect</p>
               </div>
               <SocialLinks variant="desktop" />
             </motion.div>
@@ -1016,7 +1016,7 @@ export default function Hero() {
                 viewBox="0 0 200 200"
                 style={{ opacity: 0.7 }}
               >
-                <circle cx="100" cy="100" r="94" fill="none" stroke="#1d6feb" strokeOpacity="0.28" strokeWidth="1" strokeDasharray="3 6" />
+                <circle cx="100" cy="100" r="94" fill="none" stroke="#1f4fd8" strokeOpacity="0.28" strokeWidth="1" strokeDasharray="3 6" />
               </svg>
 
               {/* Orbit badges — React / Node / JS / </>, 4 max per spec.
@@ -1057,7 +1057,7 @@ export default function Hero() {
                   as a premium floating glass card with a subtle blue glow */}
               <div
                 className="absolute z-20 flex items-center gap-2.5 bg-white/80 backdrop-blur-md border border-blue-100/70 rounded-2xl px-3 py-2.5 max-w-[225px]"
-                style={{ right: '-22%', bottom: '-2%', boxShadow: '0 12px 32px rgba(29,111,235,0.16), 0 0 0 1px rgba(29,111,235,0.06)' }}
+                style={{ right: '-22%', bottom: '-2%', boxShadow: '0 12px 32px rgba(31,79,216,0.16), 0 0 0 1px rgba(31,79,216,0.06)' }}
               >
                 <img src={assamMapImg} alt="" aria-hidden="true" className="w-9 h-9 object-contain flex-shrink-0 mix-blend-multiply" />
                 <div>

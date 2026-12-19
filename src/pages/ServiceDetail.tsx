@@ -167,7 +167,7 @@ export default function ServiceDetail() {
                   <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">{card.desc}</p>
                 )}
                 <div className="mt-7 flex flex-wrap items-center gap-4">
-                  <span className="inline-flex items-baseline gap-2 rounded-full bg-gradient-to-br from-[#1d6feb] to-[#0f58d6] px-5 py-2.5 text-white shadow-lg shadow-primary/30">
+                  <span className="inline-flex items-baseline gap-2 rounded-full bg-gradient-to-br from-[#1f4fd8] to-[#1a43b8] px-5 py-2.5 text-white shadow-lg shadow-primary/30">
                     <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">Starting from</span>
                     <span className="font-mono text-lg font-extrabold">{formatINR(price.startingPrice)}{price.unit}</span>
                   </span>
@@ -358,7 +358,7 @@ export default function ServiceDetail() {
                   )}
                 </div>
 
-                <div className="bg-gradient-to-b from-primary to-[#0b49b8] p-6 sm:p-9 md:col-span-2">
+                <div className="bg-gradient-to-b from-primary to-[#1a43b8] p-6 sm:p-9 md:col-span-2">
                   <Wallet className="mb-3 h-7 w-7 text-white/80" />
                   <dl className="space-y-4">
                     <div>

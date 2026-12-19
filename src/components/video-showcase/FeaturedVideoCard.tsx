@@ -79,7 +79,7 @@ export default function FeaturedVideoCard() {
   const glowY = useTransform(my, (v) => `${v * 100}%`);
   const glowBg = useTransform(
     [glowX, glowY],
-    ([x, y]) => `radial-gradient(480px circle at ${x} ${y}, rgba(29,111,235,0.25), transparent 70%)`,
+    ([x, y]) => `radial-gradient(480px circle at ${x} ${y}, rgba(31,79,216,0.25), transparent 70%)`,
   );
 
   useEffect(() => {

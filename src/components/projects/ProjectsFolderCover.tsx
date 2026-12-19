@@ -100,7 +100,7 @@ export default function ProjectsFolderCover({
               className="h-full w-full"
             >
               <div className="h-full w-full transition-transform duration-500 ease-out group-hover:-translate-y-3 group-hover:scale-[1.03]">
-                <div className="h-full w-full overflow-hidden rounded-[clamp(0.8rem,3.2vw,1.5rem)] bg-gradient-to-b from-[#2d66e8] to-[#1e3fc4] ring-1 ring-white/40 shadow-[0_18px_34px_-14px_rgba(15,45,140,0.65)]">
+                <div className="h-full w-full overflow-hidden rounded-[clamp(0.8rem,3.2vw,1.5rem)] bg-gradient-to-b from-[#1f4fd8] to-[#1a43b8] ring-1 ring-white/40 shadow-[0_18px_34px_-14px_rgba(15,45,140,0.65)]">
                   <img
                     src={c.project?.image}
                     alt=""
@@ -133,7 +133,7 @@ export default function ProjectsFolderCover({
             >
               {/* label (bottom-right) */}
               <div className="absolute right-[8%] bottom-[11%] text-right" style={{ fontFamily: "'DM Sans','Inter',sans-serif" }}>
-                <p className="text-[clamp(0.55rem,2.2vw,0.8rem)] font-bold uppercase tracking-[0.22em] text-[#1d6feb]">Selected Work</p>
+                <p className="text-[clamp(0.55rem,2.2vw,0.8rem)] font-bold uppercase tracking-[0.22em] text-[#1f4fd8]">Selected Work</p>
                 <p className="mt-0.5 text-[clamp(1.5rem,6.4vw,2.7rem)] leading-none text-[#0b1530]" style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}>
                   Projects
                 </p>
@@ -142,8 +142,8 @@ export default function ProjectsFolderCover({
 
               {/* open hint (bottom-left) */}
               <div className="absolute left-[8%] bottom-[11%] flex items-center gap-[clamp(0.4rem,1.6vw,0.7rem)]">
-                <span className="relative flex h-[clamp(2.2rem,8vw,3.2rem)] w-[clamp(2.2rem,8vw,3.2rem)] items-center justify-center rounded-full bg-[#1d6feb] text-white shadow-[0_10px_22px_-8px_rgba(29,111,235,0.8)] transition-transform duration-300 group-hover:scale-110">
-                  {!reduce && <span className="absolute inset-0 rounded-full bg-[#1d6feb]/50 animate-ping" aria-hidden="true" />}
+                <span className="relative flex h-[clamp(2.2rem,8vw,3.2rem)] w-[clamp(2.2rem,8vw,3.2rem)] items-center justify-center rounded-full bg-[#1f4fd8] text-white shadow-[0_10px_22px_-8px_rgba(31,79,216,0.8)] transition-transform duration-300 group-hover:scale-110">
+                  {!reduce && <span className="absolute inset-0 rounded-full bg-[#1f4fd8]/50 animate-ping" aria-hidden="true" />}
                   <FolderOpen className="relative h-[48%] w-[48%]" strokeWidth={2} aria-hidden="true" />
                 </span>
                 <span className="text-[clamp(0.62rem,2.5vw,0.9rem)] font-semibold text-slate-500" style={{ fontFamily: "'DM Sans','Inter',sans-serif" }}>

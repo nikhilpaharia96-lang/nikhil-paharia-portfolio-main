@@ -187,7 +187,7 @@ const PROJECTS: Project[] = [
     tagline: "AI study companion that turns lectures into exam-ready notes.",
     status: "Live",
     tone: "blue",
-    accentColor: "#1d6feb",
+    accentColor: "#1f4fd8",
     overview: "StudyNova is an all-in-one AI study companion — it records lectures, transcribes them in real time, and restructures the transcript into clean, organised notes students can actually revise from.",
     features: ["Live lecture recording & transcription", "AI-generated structured notes", "AI doubt-solving teacher", "Exam booster & practice tools"],
     tech: ["React", "Node.js", "MongoDB"],
@@ -288,7 +288,7 @@ const PROJECTS: Project[] = [
     tagline: "A digital marketplace concept for creators, with a sales dashboard.",
     status: "Case Study",
     tone: "cream",
-    accentColor: "#1d6feb",
+    accentColor: "#1f4fd8",
     overview: "CreatorHub is a marketplace concept where creators can sell templates, courses and digital assets from one storefront, with an analytics dashboard to track orders and revenue.",
     features: ["Product marketplace & storefront", "Creator analytics dashboard", "Order & revenue tracking", "Category browsing"],
     tech: ["React", "Tailwind", "Chart.js"],
@@ -314,7 +314,7 @@ const PROJECTS: Project[] = [
     tagline: "This very site — built with love, precision and purpose.",
     status: "Live",
     tone: "ink",
-    accentColor: "#1d6feb",
+    accentColor: "#1f4fd8",
     overview: "The site you're on right now — a handcrafted, cinematically-animated portfolio designed and built from scratch, no template shortcuts.",
     features: ["Cinematic scroll-driven motion", "Custom design system", "Fully responsive & accessible", "Built from scratch"],
     tech: ["React", "Tailwind", "Framer Motion"],
@@ -377,15 +377,15 @@ function SquigglyArrow({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 90 40" className={className} width="90" height="40" fill="none" aria-hidden="true">
       <path
         d="M2 8c14 0 10 20 24 20s10-24 26-22 14 18 34 16"
-        stroke="#1d6feb" strokeWidth="2" strokeLinecap="round" fill="none"
+        stroke="#1f4fd8" strokeWidth="2" strokeLinecap="round" fill="none"
       />
-      <path d="M78 16l8 6-9 4" stroke="#1d6feb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M78 16l8 6-9 4" stroke="#1f4fd8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </svg>
   );
 }
 
 /** Highlighter marker effect behind a word, drawn with CSS only. */
-function Highlight({ children, color = "#1d6feb" }: { children: React.ReactNode; color?: string }) {
+function Highlight({ children, color = "#1f4fd8" }: { children: React.ReactNode; color?: string }) {
   return (
     <span
       className="relative inline-block px-1"
@@ -849,7 +849,7 @@ export default function Projects() {
             <Reveal fromY={26} className="mb-5">
               <div
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-black uppercase tracking-widest border-2"
-                style={{ borderColor: "#1d6feb", color: "#1d6feb", background: "#fff" }}
+                style={{ borderColor: "#1f4fd8", color: "#1f4fd8", background: "#fff" }}
               >
                 03 — Selected Work
               </div>
@@ -927,7 +927,7 @@ export default function Projects() {
                 <button
                   type="button"
                   onClick={() => swap(false)}
-                  className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-sm font-bold text-[#1d6feb] shadow-sm backdrop-blur transition hover:bg-[#1d6feb] hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+                  className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-sm font-bold text-[#1f4fd8] shadow-sm backdrop-blur transition hover:bg-[#1f4fd8] hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
                   style={{ fontFamily: FONT_NOTE }}
                 >
                   <Folder size={16} aria-hidden="true" /> Close folder
@@ -945,7 +945,7 @@ export default function Projects() {
                 onClick={() => setActiveFilter(tab.key)}
                 className="relative px-4 py-3 text-sm font-bold transition-colors"
                 style={{
-                  color: isActive ? "#1d6feb" : "#64748b",
+                  color: isActive ? "#1f4fd8" : "#64748b",
                   fontFamily: FONT_NOTE,
                 }}
               >
@@ -955,7 +955,7 @@ export default function Projects() {
                     layoutId="projectsFilterUnderline"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
                     className="absolute left-2 right-2 -bottom-[1px] h-[3px] rounded-full"
-                    style={{ background: "#1d6feb" }}
+                    style={{ background: "#1f4fd8" }}
                   />
                 )}
               </button>

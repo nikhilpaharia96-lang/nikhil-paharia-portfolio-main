@@ -39,14 +39,14 @@ const img = (src: string): Mark => ({ className }) => <img src={src} alt="" clas
 
 // Real brand logos (Simple Icons / Adobe SVG) on a white tile.
 const SERVICE_STYLE: Record<string, { Icon: Mark; from: string; to: string }> = {
-  "website-development": { Icon: brand(SiReact, "#087EA4"), from: "#1266F1", to: "#4f9bff" },
+  "website-development": { Icon: brand(SiReact, "#087EA4"), from: "#1f4fd8", to: "#4f9bff" },
   "video-editing": { Icon: img(premiereProLogo), from: "#e1306c", to: "#ff7aa8" },
   "digital-marketing": { Icon: brand(SiGoogleads, "#4285F4"), from: "#f59e0b", to: "#fcd34d" },
   "automation-ai-solutions": { Icon: brand(SiN8N, "#EA4B71"), from: "#059669", to: "#6ee7b7" },
   "e-commerce-solutions": { Icon: brand(SiShopify, "#5E8E3E"), from: "#ea580c", to: "#fdba74" },
   "cinematography-video-production": { Icon: brand(SiDavinciresolve, "#233A51"), from: "#334155", to: "#94a3b8" },
 };
-const styleOf = (slug: string) => SERVICE_STYLE[slug] ?? { Icon: brand(Sparkles, "#1266F1"), from: "#1266F1", to: "#4f9bff" };
+const styleOf = (slug: string) => SERVICE_STYLE[slug] ?? { Icon: brand(Sparkles, "#1f4fd8"), from: "#1f4fd8", to: "#4f9bff" };
 const WA_GREEN = "#25D366";
 const Wa = ({ className = "w-4 h-4", green = false }: { className?: string; green?: boolean }) => (
   <SiWhatsapp className={className} style={green ? { color: WA_GREEN } : undefined} aria-hidden="true" />
@@ -215,7 +215,7 @@ export default function LeadFunnelPopup() {
   };
 
   const btn = "inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40";
-  const primary = `${btn} bg-gradient-to-r from-[#1266F1] to-[#2f86ff] text-white shadow-[0_14px_30px_-10px_rgba(18,102,241,0.7)] hover:shadow-[0_18px_36px_-10px_rgba(18,102,241,0.85)] hover:-translate-y-0.5 active:translate-y-0`;
+  const primary = `${btn} bg-gradient-to-r from-[#1f4fd8] to-[#1f4fd8] text-white shadow-[0_14px_30px_-10px_rgba(31,79,216,0.7)] hover:shadow-[0_18px_36px_-10px_rgba(31,79,216,0.85)] hover:-translate-y-0.5 active:translate-y-0`;
   const secondary = `${btn} border-2 border-blue-100 bg-white text-[#0b1530] hover:bg-blue-50 hover:border-blue-200`;
   const field = "w-full rounded-xl border bg-white px-4 py-3 text-[15px] text-[#0b1530] placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/30 focus:border-primary";
 
@@ -269,7 +269,7 @@ export default function LeadFunnelPopup() {
               style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))", transformOrigin: "100% 100%" }}
             >
               {/* brand header band */}
-              <div className="-mx-5 sm:-mx-8 mb-5 relative overflow-hidden px-5 sm:px-8 pt-3 pb-4" style={{ background: "linear-gradient(135deg,#0b1530 0%,#123a9c 60%,#1266F1 100%)" }}>
+              <div className="-mx-5 sm:-mx-8 mb-5 relative overflow-hidden px-5 sm:px-8 pt-3 pb-4" style={{ background: "linear-gradient(135deg,#0b1530 0%,#123a9c 60%,#1f4fd8 100%)" }}>
                 <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full" style={{ background: "radial-gradient(circle,rgba(127,178,255,0.45),transparent 70%)" }} />
                 <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/30 sm:hidden" aria-hidden="true" />
                 <div className="relative flex items-center gap-3 pr-12">
@@ -279,7 +279,7 @@ export default function LeadFunnelPopup() {
                       <ArrowLeft className="w-4 h-4" />
                     </button>
                   )}
-                  <span className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-white/70" style={{ background: "linear-gradient(135deg,#1266F1,#7fb2ff)" }}>
+                  <span className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-white/70" style={{ background: "linear-gradient(135deg,#1f4fd8,#7fb2ff)" }}>
                     <img src={avatar} alt="Nikhil Paharia" width={48} height={48} className="h-full w-full object-cover" />
                   </span>
                   <span className="min-w-0 leading-tight">
@@ -307,7 +307,7 @@ export default function LeadFunnelPopup() {
                       return (
                         <a key={s.slug} href={waForService(s.title, s.price)} target="_blank" rel="noopener noreferrer" aria-label={`${s.title}, from ${s.price} — chat on WhatsApp`}
                           onClick={() => { track("funnel_need_selected", { service: s.slug }); track("funnel_whatsapp_click", { service: s.slug, after: "card" }); window.setTimeout(() => close("whatsapp"), 200); }}
-                          className="group relative flex flex-col items-start gap-2 rounded-2xl border border-blue-100 bg-white px-3 py-3 text-left shadow-[0_6px_16px_-10px_rgba(15,45,90,0.35)] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_14px_26px_-12px_rgba(18,102,241,0.45)] active:scale-[0.99] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40">
+                          className="group relative flex flex-col items-start gap-2 rounded-2xl border border-blue-100 bg-white px-3 py-3 text-left shadow-[0_6px_16px_-10px_rgba(15,45,90,0.35)] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_14px_26px_-12px_rgba(31,79,216,0.45)] active:scale-[0.99] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40">
                           <Wa green className="absolute right-2.5 top-2.5 h-4 w-4 opacity-90" />
                           <span className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white shadow-sm">
                             <st.Icon className="h-5 w-5 object-contain" />

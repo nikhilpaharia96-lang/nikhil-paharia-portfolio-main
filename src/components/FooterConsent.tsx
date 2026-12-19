@@ -27,8 +27,8 @@ export default function FooterConsent() {
     <div role="group" aria-label="Optional analytics" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[0.75rem] text-slate-600">
       <span>Optional analytics to improve this site — nothing is tracked until you choose.</span>
       <span className="flex items-center gap-1.5">
-        <button type="button" disabled={busy} onClick={() => choose(true)} className={`${b} bg-[#1266F1] text-white hover:bg-[#0F58D6]`}>Accept</button>
-        <button type="button" disabled={busy} onClick={() => choose(false)} className={`${b} bg-[#1266F1] text-white hover:bg-[#0F58D6]`}>Reject</button>
+        <button type="button" disabled={busy} onClick={() => choose(true)} className={`${b} bg-[#1f4fd8] text-white hover:bg-[#1a43b8]`}>Accept</button>
+        <button type="button" disabled={busy} onClick={() => choose(false)} className={`${b} bg-[#1f4fd8] text-white hover:bg-[#1a43b8]`}>Reject</button>
       </span>
     </div>
   );
