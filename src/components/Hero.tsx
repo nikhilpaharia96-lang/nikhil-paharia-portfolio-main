@@ -16,6 +16,7 @@ import SocialLinks from "@/components/SocialLinks";
 import FloatingLeaves from "@/components/FloatingLeaves";
 import PortraitFX from "@/components/PortraitFX";
 import TypedRotator from "@/components/TypedRotator";
+import "@/components/hero-premium.css";
 
 // ── Desktop-only Hero assets ──────────────────────────────────────────────
 import HeroServiceObjects from "./HeroServiceObjects";
@@ -357,7 +358,7 @@ export default function Hero() {
 
               className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur border border-blue-200 rounded-full px-2.5 sm:px-3.5 py-1 mb-2"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400  flex-shrink-0" />
+              <span className="hero-live-dot w-1.5 h-1.5 rounded-full bg-green-400  flex-shrink-0" />
               <span className="text-[9px] sm:text-[11px] font-mono text-primary uppercase tracking-widest whitespace-nowrap">Available for Hire</span>
             </motion.div>
 
@@ -367,7 +368,7 @@ export default function Hero() {
               animate={{ opacity: 1, x: 0 }}
 
               style={{ fontSize: 'clamp(1.375rem, 5vw, 1.75rem)', lineHeight: 1.15, fontWeight: 700, letterSpacing: '-0.02em' }}
-              className="text-foreground font-bold mb-0.5"
+              className="hero-greeting mb-0.5"
             >
               <SplitText type="chars" delay={0.1}>Hi, I'm</SplitText>
             </motion.p>
@@ -384,7 +385,7 @@ export default function Hero() {
             >
               <h1
                 style={{ fontSize: 'clamp(2.625rem, calc(-1rem + 11.7vw), 3.5rem)', lineHeight: 0.78, letterSpacing: '-0.04em' }}
-                className="font-bold"
+                className="hero-name font-bold"
               >
                 <span className="block relative" style={{ width: 'fit-content', maxWidth: '100%' }}>
                   <SplitText type="chars" delay={0.25}>Nikhil</SplitText>
@@ -554,7 +555,7 @@ export default function Hero() {
 
               animate={{ opacity: 1, x: 0 }}
 
-              className="flex gap-2 mb-2 rounded-xl bg-white/70 backdrop-blur-[3px] px-2 py-1.5 shadow-[0_2px_12px_-6px_rgba(18,102,241,0.25)]"
+              className="flex gap-2 mb-3 rounded-2xl bg-white/95 ring-1 ring-white px-2.5 py-2 shadow-[0_14px_28px_-18px_rgba(18,60,160,0.45)]"
               style={{ maxWidth: 'min(64vw, 250px)' }}
             >
               <div className="w-[3px] rounded-full bg-primary flex-shrink-0 self-stretch" />
@@ -570,7 +571,7 @@ export default function Hero() {
 
               animate={{ opacity: 1, y: 0 }}
 
-              className="flex flex-col items-start gap-1 mb-3"
+              className="hidden"
             >
               <span className="inline-flex items-center gap-1.5 text-slate-800 font-medium whitespace-nowrap bg-white/70 backdrop-blur-[3px] rounded-full pl-1.5 pr-2.5 py-0.5" style={{ fontSize: 'clamp(0.66rem, 2.4vw, 0.78rem)' }}>
                 <RiCodeSSlashLine className="text-primary flex-shrink-0" /> 𝐅𝐮𝐥𝐥-𝐒𝐭𝐚𝐜𝐤 𝐃𝐞𝐯𝐞𝐥𝐨𝐩𝐞𝐫
@@ -588,7 +589,7 @@ export default function Hero() {
                 blurred background so it stays fully legible even where the
                 portrait passes behind it. */}
             <HeroCTAs variant="mobile" />
-            <p className="mt-2 text-[11px] text-slate-700 font-medium leading-snug" style={{ maxWidth: 'min(52vw, 200px)' }}>96+ projects · 24-hr reply · No pay if you don't like it</p>
+            <p className="mt-2 text-[11px] text-slate-700 font-medium leading-snug" style={{ maxWidth: 'min(46vw, 180px)' }}>96+ projects · 24-hr reply · No pay if you don't like it</p>
 
           </motion.div>
 
@@ -762,7 +763,7 @@ export default function Hero() {
 
               className="inline-flex items-center gap-2 bg-white/80 backdrop-blur border border-blue-200 rounded-full px-4 py-1.5 mb-4 shadow-sm"
             >
-              <span className="w-2 h-2 rounded-full bg-green-400  flex-shrink-0" />
+              <span className="hero-live-dot w-2 h-2 rounded-full bg-green-400  flex-shrink-0" />
               <span className="text-xs font-mono text-primary uppercase tracking-widest whitespace-nowrap">Available for Hire</span>
             </motion.div>
 
@@ -771,7 +772,7 @@ export default function Hero() {
 
               animate={{ opacity: 1, x: 0 }}
 
-              className="text-foreground font-bold mb-1 text-3xl xl:text-4xl"
+              className="hero-greeting mb-1 text-3xl xl:text-4xl"
               style={{ letterSpacing: '-0.02em' }}
             >
               Hi, I'm
@@ -793,7 +794,7 @@ export default function Hero() {
                 style={{ top: '-16px', right: '-24px', opacity: 0.85 }}
               />
               <h1
-                className="font-bold text-4xl xl:text-5xl 2xl:text-6xl"
+                className="hero-name font-bold text-4xl xl:text-5xl 2xl:text-6xl"
                 style={{ lineHeight: 1.0, letterSpacing: '-0.02em' }}
               >
                 <SplitText type="chars" delay={0.3} className="gradient-text name-shimmer">Nikhil Paharia</SplitText>

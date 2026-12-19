@@ -1,0 +1,80 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Hero · premium finish
+   Everything is scoped to #home and lives in this one file, so the look can be
+   dialled back (or removed) without touching the hero's layout code.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Very light film grain + soft edge vignette: a little "material" on the flat photo and gradients.
+   The grain is deliberately faint (noise alpha ≈ 4%) — it should be felt, not seen. */
+#home { isolation: isolate; }
+#home::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 75% at 50% 42%, transparent 62%, rgba(14, 30, 70, 0.07) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.1 0 0 0 0 0.2 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: auto, 200px 200px;
+}
+
+/* One consistent glass language for the stat cards (was four different pastel tints). */
+#home .stat-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.46) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(29, 111, 235, 0.06),
+    0 22px 38px -22px rgba(18, 60, 160, 0.45),
+    0 2px 6px rgba(15, 23, 42, 0.05);
+}
+#home .stat-card .stat-icon,
+#home .stat-panel .stat-icon {
+  background: linear-gradient(145deg, #eaf2ff, #d8e7ff) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 8px -3px rgba(29, 111, 235, 0.35);
+}
+#home .stat-card .stat-icon svg,
+#home .stat-panel .stat-icon svg { color: #1d6feb !important; }
+#home .stat-card .stat-counter,
+#home .stat-card [class*="font-bold"] { color: #0b1530 !important; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+#home .stat-card [class*="text-slate-700"] { color: #51607a; font-weight: 600; letter-spacing: 0.01em; }
+#home .stat-panel {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 #fff, 0 20px 34px -22px rgba(18, 60, 160, 0.45);
+}
+#home .stat-panel .stat-counter { color: #0b1530; font-variant-numeric: tabular-nums; }
+
+/* CTAs: a touch of depth — inner highlight, richer shadow, glass secondary. */
+#home .hero-cta--hire {
+  background-image: linear-gradient(180deg, #3b86f8 0%, #1d6feb 48%, #1456c9 100%);
+  background-size: 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 0 rgba(8, 32, 100, 0.22),
+    0 16px 30px -12px rgba(29, 111, 235, 0.7),
+    0 2px 6px rgba(29, 111, 235, 0.3);
+  letter-spacing: 0.005em;
+}
+#home .hero-cta--work {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(244, 248, 255, 0.78));
+  border: 1px solid rgba(29, 111, 235, 0.22);
+  box-shadow: inset 0 1px 0 #fff, 0 12px 24px -14px rgba(29, 111, 235, 0.45);
+}
+
+/* "Available for hire": the dot gently pulses, like a live indicator. */
+@keyframes hero-live { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); } 70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+#home .hero-live-dot { background: #22c55e; animation: hero-live 2.2s ease-out infinite; }
+
+/* Editorial type: quieter greeting, firmer name. */
+#home .hero-greeting { color: #5b6b86; font-weight: 500; letter-spacing: -0.01em; }
+#home .hero-name { font-weight: 800; letter-spacing: -0.035em; }
+
+@media (prefers-reduced-motion: reduce) {
+  #home .hero-live-dot { animation: none; }
+}
