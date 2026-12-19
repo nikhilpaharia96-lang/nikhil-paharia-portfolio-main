@@ -84,6 +84,17 @@ export default function LeadFunnelPopup() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [launcher, setLauncher] = useState(false);
+  // On phones the hero already has its own "Free Quote" button, and the round launcher would sit on top of the
+  // social icons, so it waits until the visitor has scrolled a little.
+  const [scrolledPast, setScrolledPast] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const update = () => setScrolledPast(!mq.matches || window.scrollY > 160);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    mq.addEventListener("change", update);
+    return () => { window.removeEventListener("scroll", update); mq.removeEventListener("change", update); };
+  }, []);
   const [leadSent, setLeadSent] = useState(() => !!ls.get(LEAD_KEY));
   const reduce = !!useReducedMotion();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -223,7 +234,7 @@ export default function LeadFunnelPopup() {
     <>
       {/* launcher — stays available after the popup is dismissed, hidden once a lead is sent */}
       <AnimatePresence>
-        {launcher && !open && !leadSent && (
+        {launcher && scrolledPast && !open && !leadSent && (
           <motion.button
             type="button" aria-label="Get a free quote"
             initial={{ opacity: 0, scale: reduce ? 1 : 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.12 } }}

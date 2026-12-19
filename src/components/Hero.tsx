@@ -455,7 +455,7 @@ export default function Hero() {
 
               animate={{ opacity: 1, y: 0 }}
 
-              className="relative inline-block mb-2"
+              className="relative inline-block mb-2 max-w-[min(60vw,15.5rem)] sm:max-w-none"
               style={{ transform: 'rotate(-1.5deg)' }}
             >
               <p
@@ -465,6 +465,9 @@ export default function Hero() {
                   fontWeight: 700,
                   fontSize: 'clamp(1.07rem, 4vw, 2.4rem)',
                   letterSpacing: '0.3px',
+                  lineHeight: 1.15,
+                  paddingBottom: '5px',
+                  textWrap: 'balance',
                 }}
               >
                 Full-Stack Developer <span className="text-primary">&</span> Video Editor
@@ -589,7 +592,7 @@ export default function Hero() {
                 blurred background so it stays fully legible even where the
                 portrait passes behind it. */}
             <HeroCTAs variant="mobile" />
-            <p className="mt-2 text-[11px] text-slate-700 font-medium leading-snug" style={{ maxWidth: 'min(46vw, 180px)' }}>96+ projects · 24-hr reply · No pay if you don't like it</p>
+            <p className="mt-2 inline-block rounded-lg bg-white/85 backdrop-blur-sm px-2 py-1 text-[11px] text-slate-800 font-medium leading-snug shadow-sm" style={{ maxWidth: 'min(46vw, 180px)' }}>96+ projects · 24-hr reply · No pay if you don't like it</p>
 
           </motion.div>
 
