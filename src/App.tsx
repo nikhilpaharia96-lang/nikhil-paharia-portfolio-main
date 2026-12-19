@@ -26,6 +26,7 @@ const BookingReturn = lazy(() => import("@/pages/BookingReturn"));
 const ServiceDetail = lazy(() => import("@/pages/ServiceDetail"));
 const Support = lazy(() => import("@/pages/Support"));
 const Guwahati = lazy(() => import("@/pages/Guwahati"));
+const About = lazy(() => import("@/pages/About"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
@@ -130,6 +131,7 @@ function App() {
                 <Route path="/" component={Portfolio} />
                 <Route path="/services/:slug" component={ServiceDetail} />
                 <Route path="/guwahati" component={Guwahati} />
+                <Route path="/about" component={About} />
                 <Route path="/privacy" component={Privacy} />
                 <Route path="/payment" component={Support} />
                 <Route path="/booking/return" component={BookingReturn} />

@@ -39,6 +39,7 @@ const groups: Group[] = [
     label: "About",
     sections: ["testimonials"],
     items: [
+      { name: "About Nikhil", desc: "My story and what I do", to: "/about" },
       { name: "Testimonials", desc: "What clients say", href: "#testimonials" },
     ],
   },
