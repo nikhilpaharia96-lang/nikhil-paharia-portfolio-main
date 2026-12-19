@@ -8,6 +8,7 @@ import GlobalBackground from "@/components/GlobalBackground";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
+import StoryScroll from "@/components/StoryScroll";
 // About section is switched off for now: re-add `import AboutBooks` and <AboutBooks /> below to bring it back.
 import Projects from "@/components/Projects";
 import VideoShowcase from "@/components/video-showcase/VideoShowcase";
@@ -94,6 +95,7 @@ function Portfolio() {
       <main className="max-w-full overflow-x-hidden">
         <Hero />
         <Marquee />
+        <StoryScroll />
         <Projects />
         <VideoShowcase />
         <Services />

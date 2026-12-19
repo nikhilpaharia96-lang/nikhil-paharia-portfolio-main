@@ -37,3 +37,7 @@ html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 @media (hover: none) {
   :where(button, a[class*="rounded"]):active { transform: scale(.97); transition: transform .12s ease; }
 }
+
+/* position: sticky (used by the scroll story) breaks inside overflow-x:hidden, so clip instead */
+html, body, main, #root, #root > div { overflow-x: clip !important; }
+.relative.overflow-x-hidden { overflow-x: clip !important; }
