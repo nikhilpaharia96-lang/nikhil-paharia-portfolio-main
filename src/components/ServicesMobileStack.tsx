@@ -32,7 +32,7 @@ export type ServiceItem = {
 };
 
 type CardColor = "blue" | "cream" | "navy" | "sky";
-const colorCycle: CardColor[] = ["cream"]; // one calm surface for every service card
+const colorCycle: CardColor[] = ["blue", "cream", "navy", "sky"];
 
 const palette: Record<CardColor, { bg: string; text: string; sub: string; priceBg: string; priceText: string }> = {
   blue: { bg: "bg-primary", text: "text-white", sub: "text-blue-100", priceBg: "bg-white/15", priceText: "text-white" },

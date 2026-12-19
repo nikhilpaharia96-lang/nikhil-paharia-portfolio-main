@@ -85,7 +85,7 @@
   top: -8%;
   width: min(90vw, 820px);
   aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(31,79,216,.2) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(29,111,235,.2) 0%, transparent 65%);
   animation: ffx-breathe 13s ease-in-out -4s infinite;
   will-change: transform, opacity;
 }
@@ -101,7 +101,7 @@
   position: absolute;
   inset: -30% -25%;
   z-index: -1;
-  background: radial-gradient(ellipse at center, rgba(31,79,216,.28), transparent 65%);
+  background: radial-gradient(ellipse at center, rgba(29,111,235,.28), transparent 65%);
   opacity: .4;
   animation: ffx-glow 4.8s ease-in-out infinite;
 }
@@ -138,19 +138,19 @@
   border: 1px solid rgba(255,255,255,.75);
   backdrop-filter: blur(10px) saturate(150%);
   -webkit-backdrop-filter: blur(10px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 6px 18px rgba(31,79,216,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 6px 18px rgba(29,111,235,.14);
   transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease, background-color .3s ease, color .3s ease;
 }
 .footer-social:hover,
 .footer-social:focus-visible {
   transform: translateY(-3px) scale(1.14);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 4px rgba(31,79,216,.12), 0 10px 28px rgba(31,79,216,.45);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 4px rgba(29,111,235,.12), 0 10px 28px rgba(29,111,235,.45);
 }
 .footer-social:active { transform: scale(.94); }
 
 /* ── Back-to-top: idle float, arrow shoots up on hover ── */
 .footer-top-btn { transition: background-color .3s, color .3s, border-color .3s, box-shadow .35s; }
-.footer-top-btn:hover { box-shadow: 0 0 0 5px rgba(31,79,216,.12), 0 10px 26px rgba(31,79,216,.4); }
+.footer-top-btn:hover { box-shadow: 0 0 0 5px rgba(29,111,235,.12), 0 10px 26px rgba(29,111,235,.4); }
 .footer-arrow { display: block; animation: ffx-bob 2.6s ease-in-out infinite; }
 .footer-top-btn:hover .footer-arrow { animation: ffx-shoot .7s cubic-bezier(.16,1,.3,1) infinite; }
 @keyframes ffx-bob   { 0%,100% { transform: translateY(1px); } 50% { transform: translateY(-3px); } }

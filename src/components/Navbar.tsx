@@ -49,7 +49,7 @@ const WHATSAPP = "https://wa.me/919395722454?text=Hi%20Nikhil%2C%20I%27d%20like%
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f4fd8]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1266F1]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 
 export default function Navbar() {
   const reduce = useReducedMotion();
@@ -297,7 +297,7 @@ export default function Navbar() {
                       className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
                     />
                     {isActive && !isOpen && (
-                      <span aria-hidden="true" className="absolute left-1/2 -bottom-0.5 h-1 w-1 -translate-x-1/2 rounded-full bg-[#1f4fd8]" />
+                      <span aria-hidden="true" className="absolute left-1/2 -bottom-0.5 h-1 w-1 -translate-x-1/2 rounded-full bg-[#1266F1]" />
                     )}
                   </button>
 
@@ -333,7 +333,7 @@ export default function Navbar() {
                             <a
                               href={g.footer.href}
                               onClick={(e) => go(e, g.footer!)}
-                              className="mt-1.5 flex items-center justify-between rounded-xl bg-slate-900/[0.03] px-3.5 py-2.5 text-[13.5px] font-medium text-[#1f4fd8] transition-colors hover:bg-[#1f4fd8]/[0.08] focus-visible:outline-none focus-visible:bg-[#1f4fd8]/[0.08]"
+                              className="mt-1.5 flex items-center justify-between rounded-xl bg-slate-900/[0.03] px-3.5 py-2.5 text-[13.5px] font-medium text-[#1266F1] transition-colors hover:bg-[#1266F1]/[0.08] focus-visible:outline-none focus-visible:bg-[#1266F1]/[0.08]"
                             >
                               {g.footer.name}
                               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -362,7 +362,7 @@ export default function Navbar() {
             <a
               href="#contact"
               onClick={connect}
-              className={`hidden min-[380px]:inline-flex group items-center gap-1 sm:gap-1.5 rounded-[12px] bg-gradient-to-b from-[#1f4fd8] to-[#1f4fd8] pl-3.5 pr-3 sm:pl-4 sm:pr-3.5 h-10 text-[13.5px] font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(10,70,190,0.9),0_8px_18px_-8px_rgba(31,79,216,0.75)] transition-[transform,filter] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none ${focusRing}`}
+              className={`hidden min-[380px]:inline-flex group items-center gap-1 sm:gap-1.5 rounded-[12px] bg-gradient-to-b from-[#2A7BFF] to-[#1266F1] pl-3.5 pr-3 sm:pl-4 sm:pr-3.5 h-10 text-[13.5px] font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(10,70,190,0.9),0_8px_18px_-8px_rgba(18,102,241,0.75)] transition-[transform,filter] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none ${focusRing}`}
             >
               Hire me
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden="true" />
@@ -407,7 +407,7 @@ export default function Navbar() {
           <span
             ref={progressRef}
             className="block h-full w-full origin-left"
-            style={{ transform: "scaleX(0)", background: "linear-gradient(90deg, rgba(31,79,216,0), #1f4fd8 35%, #ff6a1a)" }}
+            style={{ transform: "scaleX(0)", background: "linear-gradient(90deg, rgba(18,102,241,0), #1266F1 35%, #ff6a1a)" }}
           />
         </span>
       </div>
@@ -452,11 +452,11 @@ export default function Navbar() {
                             onClick={(e) => go(e, item)}
                             aria-current={isActive ? "page" : undefined}
                             className={`flex min-h-[50px] items-center justify-between rounded-[14px] px-4 text-[18px] font-medium tracking-[-0.025em] transition-[background-color,color,transform] active:scale-[0.985] active:bg-slate-900/[0.06] motion-reduce:transition-none ${focusRing} ${
-                              isActive ? "bg-[#1f4fd8]/[0.08] text-[#1f4fd8]" : "text-[#0b1530] hover:bg-slate-900/[0.04]"
+                              isActive ? "bg-[#1266F1]/[0.08] text-[#1266F1]" : "text-[#0b1530] hover:bg-slate-900/[0.04]"
                             }`}
                           >
                             {item.name}
-                            <ChevronRight aria-hidden="true" className={`h-[18px] w-[18px] ${isActive ? "text-[#1f4fd8]" : "text-slate-300"}`} />
+                            <ChevronRight aria-hidden="true" className={`h-[18px] w-[18px] ${isActive ? "text-[#1266F1]" : "text-slate-300"}`} />
                           </a>
                         </motion.li>
                       );
@@ -477,7 +477,7 @@ export default function Navbar() {
                 </a>
                 <a
                   href="mailto:nikhilpaharia96@gmail.com"
-                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[14px] bg-[#1f4fd8]/[0.08] text-[14px] font-semibold text-[#1f4fd8] transition-[background-color,transform] hover:bg-[#1f4fd8]/[0.14] active:scale-[0.97] ${focusRing}`}
+                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[14px] bg-[#1266F1]/[0.08] text-[14px] font-semibold text-[#1266F1] transition-[background-color,transform] hover:bg-[#1266F1]/[0.14] active:scale-[0.97] ${focusRing}`}
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" /> Email
                 </a>
@@ -485,7 +485,7 @@ export default function Navbar() {
               <a
                 href="#contact"
                 onClick={connect}
-                className={`min-[380px]:hidden inline-flex w-full min-h-[50px] items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#1f4fd8] to-[#1f4fd8] text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98] ${focusRing}`}
+                className={`min-[380px]:hidden inline-flex w-full min-h-[50px] items-center justify-center gap-1.5 rounded-[14px] bg-gradient-to-b from-[#2A7BFF] to-[#1266F1] text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98] ${focusRing}`}
               >
                 Hire me
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

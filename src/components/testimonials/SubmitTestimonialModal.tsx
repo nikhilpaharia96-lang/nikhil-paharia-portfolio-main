@@ -393,7 +393,7 @@ export default function SubmitTestimonialModal({ open, onClose }: SubmitTestimon
                     <button
                       type="submit"
                       disabled={status === "submitting"}
-                      className="interactive w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-primary text-white text-sm font-semibold shadow-[0_10px_28px_-10px_rgba(31,79,216,0.5)] hover:bg-primary/90  disabled:opacity-70 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                      className="interactive w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-primary text-white text-sm font-semibold shadow-[0_10px_28px_-10px_rgba(29,111,235,0.5)] hover:bg-primary/90  disabled:opacity-70 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                     >
                       {status === "submitting" ? (
                         <>

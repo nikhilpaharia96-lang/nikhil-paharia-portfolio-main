@@ -48,7 +48,7 @@ export default function ProfileQuestionnaire() {
         {!state.personalization ? (
           <div className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-slate-700">
             <p>To save answers, please allow <b>Personalization</b>. Your other choices stay as they are.</p>
-            <button type="button" onClick={() => setIntelConsent({ analytics: state.analytics, personalization: true, location: state.location, src: "center" })} className="mt-2 rounded-full bg-[#1f4fd8] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white">Allow personalization</button>
+            <button type="button" onClick={() => setIntelConsent({ analytics: state.analytics, personalization: true, location: state.location, src: "center" })} className="mt-2 rounded-full bg-[#1266F1] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white">Allow personalization</button>
           </div>
         ) : status === "saved" ? (
           <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Thank you — saved. You can change or delete this any time from the Privacy page.</p>
@@ -73,7 +73,7 @@ export default function ProfileQuestionnaire() {
             </div>
             {status === "error" && <p role="alert" className="text-sm text-red-600">{error}</p>}
             <div className="flex gap-2">
-              <button type="button" disabled={status === "saving"} onClick={submit} className="rounded-full bg-[#1f4fd8] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white disabled:opacity-50">{status === "saving" ? "Saving…" : "Save"}</button>
+              <button type="button" disabled={status === "saving"} onClick={submit} className="rounded-full bg-[#1266F1] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white disabled:opacity-50">{status === "saving" ? "Saving…" : "Save"}</button>
               <button type="button" onClick={() => setOpen(false)} className="rounded-full border border-slate-300 px-5 py-2 text-xs font-bold uppercase tracking-wider text-slate-600">Skip</button>
             </div>
           </div>

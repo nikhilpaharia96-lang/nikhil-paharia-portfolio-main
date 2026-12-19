@@ -30,7 +30,7 @@
   animation: fp-twinkle var(--tw, 6s) ease-in-out infinite;
 }
 .fp__dot--glow {
-  box-shadow: 0 0 8px 1px rgba(31,79,216,0.45);
+  box-shadow: 0 0 8px 1px rgba(29, 111, 235, 0.45);
 }
 
 /* Tones for the sunlit dust variant */

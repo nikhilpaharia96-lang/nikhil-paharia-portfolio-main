@@ -149,7 +149,7 @@ export default function Support() {
         order_id: orderData.orderId,
         name: "Teacher's Day Celebration 2026",
         description: `Contribution by ${trimmedName} (${semester})`,
-        theme: { color: "#1f4fd8" },
+        theme: { color: "#1D6FEB" },
         prefill: { name: trimmedName },
         handler: async (response: RazorpayCheckoutResponse) => {
           // Mark this as "being handled" immediately, before the await,

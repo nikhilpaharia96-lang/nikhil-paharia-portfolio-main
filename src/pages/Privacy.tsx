@@ -8,7 +8,7 @@ import { INTEL_POLICY_VERSION } from "../../shared/intel";
 const EMAIL = "nikhilpaharia96@gmail.com";
 const box = "rounded-2xl border border-slate-200 bg-white p-4 sm:p-5";
 const btn = "rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40";
-const primary = `${btn} bg-[#1f4fd8] text-white hover:bg-[#1a43b8] disabled:opacity-50`;
+const primary = `${btn} bg-[#1266F1] text-white hover:bg-[#0F58D6] disabled:opacity-50`;
 const ghost = `${btn} border border-slate-300 text-slate-700 hover:bg-slate-100`;
 const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 
@@ -90,7 +90,7 @@ export default function Privacy() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 text-slate-700">
       <div className="mx-auto max-w-3xl">
-        <Link href="/" className="text-sm font-semibold text-[#1f4fd8]">← Back to the portfolio</Link>
+        <Link href="/" className="text-sm font-semibold text-[#1266F1]">← Back to the portfolio</Link>
         <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Privacy policy & your data choices</h1>
         <p className="mt-1 text-xs text-slate-500">Version {INTEL_POLICY_VERSION}. Written to follow India's Digital Personal Data Protection Act, 2023.</p>
 
@@ -139,7 +139,7 @@ export default function Privacy() {
         <p className="mt-2 text-sm">This site is for businesses and professionals and is not aimed at anyone under 18. If you are under 18, please do not fill in the optional form; ask a parent or guardian.</p>
 
         <H>Contact and grievances</H>
-        <p className="mt-2 text-sm">Nikhil Paharia — <a className="font-semibold text-[#1f4fd8] underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>. I reply to privacy requests within 30 days. If you are not satisfied you may complain to the Data Protection Board of India once it is operational.</p>
+        <p className="mt-2 text-sm">Nikhil Paharia — <a className="font-semibold text-[#1266F1] underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>. I reply to privacy requests within 30 days. If you are not satisfied you may complain to the Data Protection Board of India once it is operational.</p>
         <p className="mt-6 text-xs text-slate-400">This policy may change; the version above changes with it, and you will be asked for your choices again if what I collect changes.</p>
       </div>
     </main>

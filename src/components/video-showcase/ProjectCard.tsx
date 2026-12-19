@@ -27,7 +27,7 @@ export default function ProjectCard({ project, variant, distance, index, onSelec
   const glowY = useTransform(my, (v) => `${v * 100}%`);
   const glowBg = useTransform(
     [glowX, glowY],
-    ([x, y]) => `radial-gradient(240px circle at ${x} ${y}, rgba(31,79,216,0.3), transparent 70%)`,
+    ([x, y]) => `radial-gradient(240px circle at ${x} ${y}, rgba(29,111,235,0.3), transparent 70%)`,
   );
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -74,7 +74,7 @@ export default function ProjectCard({ project, variant, distance, index, onSelec
           style={{
             background: premium
               ? "linear-gradient(140deg, rgba(226,189,120,0.75), rgba(255,255,255,0.18) 45%, rgba(226,189,120,0.45))"
-              : "linear-gradient(140deg, rgba(31,79,216,0.55), rgba(255,255,255,0.15) 45%, rgba(31,79,216,0.35))",
+              : "linear-gradient(140deg, rgba(29,111,235,0.55), rgba(255,255,255,0.15) 45%, rgba(29,111,235,0.35))",
           }}
         />
 

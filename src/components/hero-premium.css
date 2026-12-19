@@ -27,17 +27,17 @@
   backdrop-filter: blur(18px) saturate(1.35);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(31,79,216,0.06),
+    inset 0 -1px 0 rgba(29, 111, 235, 0.06),
     0 22px 38px -22px rgba(18, 60, 160, 0.45),
     0 2px 6px rgba(15, 23, 42, 0.05);
 }
 #home .stat-card .stat-icon,
 #home .stat-panel .stat-icon {
-  background: linear-gradient(145deg, #e8eefc, #d8e7ff) !important;
-  box-shadow: inset 0 1px 0 #fff, 0 3px 8px -3px rgba(31,79,216,0.35);
+  background: linear-gradient(145deg, #eaf2ff, #d8e7ff) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 8px -3px rgba(29, 111, 235, 0.35);
 }
 #home .stat-card .stat-icon svg,
-#home .stat-panel .stat-icon svg { color: #1f4fd8 !important; }
+#home .stat-panel .stat-icon svg { color: #1d6feb !important; }
 #home .stat-card .stat-counter,
 #home .stat-card [class*="font-bold"] { color: #0b1530 !important; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 #home .stat-card [class*="text-slate-700"] { color: #51607a; font-weight: 600; letter-spacing: 0.01em; }
@@ -52,19 +52,19 @@
 
 /* CTAs: a touch of depth — inner highlight, richer shadow, glass secondary. */
 #home .hero-cta--hire {
-  background-image: linear-gradient(180deg, #3b86f8 0%, #1f4fd8 48%, #1456c9 100%);
+  background-image: linear-gradient(180deg, #3b86f8 0%, #1d6feb 48%, #1456c9 100%);
   background-size: 100% 100%;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.38),
     inset 0 -2px 0 rgba(8, 32, 100, 0.22),
-    0 16px 30px -12px rgba(31,79,216,0.7),
-    0 2px 6px rgba(31,79,216,0.3);
+    0 16px 30px -12px rgba(29, 111, 235, 0.7),
+    0 2px 6px rgba(29, 111, 235, 0.3);
   letter-spacing: 0.005em;
 }
 #home .hero-cta--work {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(244, 248, 255, 0.78));
-  border: 1px solid rgba(31,79,216,0.22);
-  box-shadow: inset 0 1px 0 #fff, 0 12px 24px -14px rgba(31,79,216,0.45);
+  border: 1px solid rgba(29, 111, 235, 0.22);
+  box-shadow: inset 0 1px 0 #fff, 0 12px 24px -14px rgba(29, 111, 235, 0.45);
 }
 
 /* "Available for hire": the dot gently pulses, like a live indicator. */
