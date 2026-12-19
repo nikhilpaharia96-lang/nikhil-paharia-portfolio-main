@@ -349,7 +349,7 @@ export default function Hero() {
 
             animate={{ opacity: 1, x: 0 }}
 
-            className="relative z-10 text-left"
+            className="relative z-10 text-left hero-text-scrim"
           >
             {/* Available for Hire badge */}
             <motion.div
@@ -359,7 +359,7 @@ export default function Hero() {
               className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur border border-blue-200 rounded-full px-2.5 sm:px-3.5 py-1 mb-2"
             >
               <span className="hero-live-dot w-1.5 h-1.5 rounded-full bg-green-400  flex-shrink-0" />
-              <span className="text-[9px] sm:text-[11px] font-mono text-primary uppercase tracking-widest whitespace-nowrap">Available for Hire</span>
+              <span className="text-[10px] sm:text-[11px] font-mono text-primary uppercase tracking-widest whitespace-nowrap">Available for Hire</span>
             </motion.div>
 
             {/* Hi, I'm */}
@@ -592,7 +592,7 @@ export default function Hero() {
                 blurred background so it stays fully legible even where the
                 portrait passes behind it. */}
             <HeroCTAs variant="mobile" />
-            <p className="mt-2 inline-block rounded-lg bg-white/85 backdrop-blur-sm px-2 py-1 text-[11px] text-slate-800 font-medium leading-snug shadow-sm" style={{ maxWidth: 'min(46vw, 180px)' }}>96+ projects · 24-hr reply · No pay if you don't like it</p>
+            <p className="mt-2 inline-block rounded-lg bg-white/85 backdrop-blur-sm px-2 py-1 text-[11.5px] text-slate-800 font-medium leading-snug shadow-sm" style={{ maxWidth: 'min(52vw, 200px)' }}>96+ projects · 24-hr reply · No pay if you don't like it</p>
 
           </motion.div>
 
@@ -686,7 +686,7 @@ export default function Hero() {
                 <p className="text-[10px] max-[349px]:text-[9px] sm:text-[11px] font-bold text-foreground flex items-center gap-1 leading-tight whitespace-nowrap">
                   From Assam <span className="w-1 h-1 rounded-full bg-primary inline-block flex-shrink-0" />
                 </p>
-                <p className="text-[8.5px] max-[349px]:text-[7.5px] sm:text-[9.5px] text-slate-500 leading-snug whitespace-nowrap">Inspired by nature</p>
+                <p className="text-[10px] max-[349px]:text-[9px] sm:text-[9.5px] text-slate-500 leading-snug whitespace-nowrap">Inspired by nature</p>
               </div>
             </div>
             <MobileStats stats={desktopStats} />
@@ -713,7 +713,7 @@ export default function Hero() {
               after the social row so it never overlaps content even when
               the Hero is trimmed to exactly one screen. */}
           <div className="flex flex-col items-center gap-0.5 mt-2 ">
-            <span className="text-[9px] text-slate-500 tracking-widest uppercase font-mono">Scroll</span>
+            <span className="text-[10px] text-slate-500 tracking-widest uppercase font-mono">Scroll</span>
             <RiArrowDownLine className="text-primary text-sm" />
           </div>
 
