@@ -19,7 +19,11 @@ import { EXPENSE_CATEGORIES, quoteState, quoteTotal, quoteExpiry } from "../../s
 import { fromTemplate } from "../../shared/quotationTemplates.js";
 import { encodeQuotation, clientLink } from "../../shared/quotationLink.js";
 import { STATUSES as QUOTE_STATUSES } from "../../shared/quotation.js";
-import { createExpense, financeSummary, getQuote, listPayments, listQuotes, nextQuoteNumber, saveQuote } from "./osFinance.js";
+import { createExpense, docId, financeSummary, getDoc, getQuote, listDocs, listPayments, listQuotes, nextQuoteNumber, saveDoc, saveQuote, updateExpense } from "./osFinance.js";
+import { DOC_LABEL, invoiceTotals, isPolicy, newDoc, reminderText, rs, type DocType } from "../../shared/documents.js";
+import { DOC_FIELD_KEYS, DOC_FIELD_PROPS, DocFieldError, applyDocFields, docSummary } from "../../shared/documentFields.js";
+import { DOC_TYPES, docLink, encodeDoc } from "../../shared/docLink.js";
+import { fitsInQr } from "../../shared/quotationLink.js";
 import { CAMPAIGN_CHANNELS, CAMPAIGN_STATUSES } from "../../shared/marketing.js";
 import { businessSettings, campaignReport, conversionReport, createCampaign, revenueAnalytics, saveKb, searchKb, updateCampaign } from "./osMarketing.js";
 import { listApprovals, requestPayment } from "./osApprovals.js";
@@ -350,7 +354,7 @@ const TOOLS: Tool[] = [
   {
     name: "update_quotation", title: "Update a quotation", owner: true,
     description: "Change a quotation's status (draft / sent / accepted / declined), validity or client details. Marking it 'sent' only records that Nikhil sent it — nothing is delivered from here.",
-    inputSchema: obj({ number: { type: "string" }, status: { type: "string", enum: [...QUOTE_STATUSES] }, valid_days: { type: "integer", minimum: 1, maximum: 365 }, client_phone: { type: "string" }, client_email: { type: "string" }, title: { type: "string" } }, ["number"]),
+    inputSchema: obj({ number: { type: "string" }, status: { type: "string", enum: [...QUOTE_STATUSES] }, valid_days: { type: "integer", minimum: 1, maximum: 365 }, client_phone: { type: "string" }, client_email: { type: "string" }, title: { type: "string" }, items: { type: "array", maxItems: 25, description: "Replaces the pricing rows", items: obj({ item: { type: "string" }, amount_inr: { type: "integer", minimum: 0 }, basis: { type: "string" } }, ["item", "amount_inr"]) } }, ["number"]),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: async (a) => {
       const q = await getQuote(a.number);
@@ -359,6 +363,7 @@ const TOOLS: Tool[] = [
       if (typeof a.client_phone === "string") q.clientPhone = str(a.client_phone);
       if (typeof a.client_email === "string") q.clientEmail = str(a.client_email);
       if (typeof a.title === "string" && str(a.title)) q.title = str(a.title);
+      if (Array.isArray(a.items)) q.items = (a.items as Record<string, unknown>[]).slice(0, 25).map((r) => ({ item: str(r?.item), basis: str(r?.basis), amount: Number(r?.amount_inr) }));
       const s2 = await saveQuote(q);
       await logActivity("mcp", "quotation.update", `${s2.number} · ${s2.status}`);
       return { number: s2.number, status: s2.status, state: quoteState(s2, istToday()), valid_days: s2.validDays };
@@ -374,6 +379,90 @@ const TOOLS: Tool[] = [
       let link: string | null = null;
       try { const u = clientLink(origin, await encodeQuotation(q)); link = u; } catch { link = null; }
       return { number: q.number, share_link: link, pdf: "Open the admin → Quotations → this quotation → Download PDF.", total_inr: quoteTotal(q) };
+    },
+  },
+  {
+    name: "list_documents", title: "List documents", owner: true,
+    description: `Lists saved documents: ${DOC_TYPES.map((t) => DOC_LABEL[t].toLowerCase()).join(", ")}. Filter by type or search a client / business / number. ${DATA_NOTE}`,
+    inputSchema: obj({ type: { type: "string", enum: [...DOC_TYPES] }, search: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 100 } }),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => {
+      const q = str(a.search).toLowerCase(), type = str(a.type);
+      const all = (await listDocs()).filter((d) => (!type || d.type === type) && (!q || JSON.stringify([d.number, d.clientName, d.clientCompany, d.business, d.projectTitle]).toLowerCase().includes(q)));
+      const limit = Number.isInteger(a.limit) ? Math.min(100, Math.max(1, a.limit as number)) : 30;
+      return { total: all.length, documents: all.slice(0, limit).map((d) => docSummary(d, docId(d))) };
+    },
+  },
+  {
+    name: "get_document", title: "Read a document", owner: true,
+    description: `Returns every field of one saved document by id (the number, e.g. INV-2026-001, or "privacy:Business Name" for store pages). ${DATA_NOTE}`,
+    inputSchema: obj({ id: { type: "string" } }, ["id"]), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => { const d = await getDoc(a.id); return { id: docId(d), ...d }; },
+  },
+  {
+    name: "create_document", title: "Create a document", owner: true,
+    description: "Creates and saves a document from its standard template (invoice, receipt, proposal, brief, change request, AMC, agreement, NDA, handover certificate, privacy policy, terms of service, refund & shipping policy, contact page). Pass only what you know; the rest keeps its template default. It is validated, numbered automatically and saved. Nothing is sent to the client. Never invent amounts, UPI IDs or legal facts: ask the owner.",
+    inputSchema: obj({ type: { type: "string", enum: [...DOC_TYPES] }, ...DOC_FIELD_PROPS }, ["type"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: async (a) => {
+      if (!DOC_TYPES.includes(a.type as DocType)) throw new BookingError(400, "Unknown document type.");
+      const unknown = Object.keys(a).filter((k) => k !== "type" && k !== "_ip" && !DOC_FIELD_KEYS.has(k));
+      if (unknown.length) throw new BookingError(400, `Unknown field: ${unknown[0]}.`);
+      const existing = await listDocs();
+      let d = newDoc(a.type as DocType, istToday(), existing.map((x) => x.number));
+      try { d = applyDocFields(d, a); } catch (e) { if (e instanceof DocFieldError) throw new BookingError(400, e.message); throw e; }
+      if (existing.some((x) => docId(x) === docId(d))) throw new BookingError(409, "A document with this id already exists. Use update_document instead.");
+      const saved = await saveDoc(d);
+      return { id: docId(saved), type: saved.type, number: saved.number || undefined, note: "Saved. Open it in Admin → Documents to download the PDF, or use document_client_link for the online view and QR." };
+    },
+  },
+  {
+    name: "update_document", title: "Update a document", owner: true,
+    description: "Changes fields of a saved document (same fields as create_document). Lists you pass (items, milestones, groups, …) replace the existing list. The document number, type and (for store pages) the business name cannot be changed. Nothing is sent to the client.",
+    inputSchema: obj({ id: { type: "string" }, ...DOC_FIELD_PROPS }, ["id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a) => {
+      const unknown = Object.keys(a).filter((k) => k !== "id" && k !== "_ip" && !DOC_FIELD_KEYS.has(k));
+      if (unknown.length) throw new BookingError(400, `Unknown field: ${unknown[0]}.`);
+      const cur = await getDoc(a.id);
+      if (isPolicy(cur.type) && a.business !== undefined && str(a.business) !== cur.business) throw new BookingError(400, "A store page's business name can't be changed; create a new one instead.");
+      let d = cur;
+      try { d = applyDocFields(cur, a); } catch (e) { if (e instanceof DocFieldError) throw new BookingError(400, e.message); throw e; }
+      const saved = await saveDoc(d);
+      return { id: docId(saved), type: saved.type, updated: true };
+    },
+  },
+  {
+    name: "document_client_link", title: "Document online link & QR", owner: true,
+    description: "Returns the private online link for a saved document (opens a read-only page with a PDF button and WhatsApp confirm buttons). The PDF also carries a scan-to-view QR for this link. Nothing is sent from here.",
+    inputSchema: obj({ id: { type: "string" } }, ["id"]), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => {
+      const d = await getDoc(a.id);
+      const link = docLink("https://www.nikhilpaharia.online", await encodeDoc(d));
+      return { id: docId(d), share_link: link, qr_ready: fitsInQr(link), pdf: "Admin → Documents → open it → Download PDF." };
+    },
+  },
+  {
+    name: "invoice_reminder", title: "Invoice payment reminder", owner: true,
+    description: "Writes a payment-reminder message for an invoice (friendly before the due date, firmer after) and a tap-to-send WhatsApp link. Nothing is sent automatically.",
+    inputSchema: obj({ id: { type: "string", description: "Invoice number" } }, ["id"]), annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (a) => {
+      const d = await getDoc(a.id);
+      if (d.type !== "invoice") throw new BookingError(400, "That document is not an invoice.");
+      const t = invoiceTotals(d);
+      if (t.balance <= 0) return { balance: rs(0), note: "Nothing is due on this invoice." };
+      const message = reminderText(d, istToday());
+      return { balance_inr: t.balance, message, whatsapp_link: `https://wa.me/${d.clientPhone ? `91${d.clientPhone}` : ""}?text=${encodeURIComponent(message)}`, note: "Draft only; the owner taps the link to send." };
+    },
+  },
+  {
+    name: "update_expense", title: "Update an expense", owner: true,
+    description: "Corrects an expense's amount, category, date, vendor or note. Expenses can't be deleted from here.",
+    inputSchema: obj({ id: { type: "string" }, amount_inr: { type: "integer", minimum: 1 }, category: { type: "string", enum: [...EXPENSE_CATEGORIES] }, date: { type: "string" }, vendor: { type: "string" }, note: { type: "string" } }, ["id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a) => {
+      const e = await updateExpense(a.id, { amount: a.amount_inr, category: a.category, date: a.date, vendor: a.vendor, note: a.note });
+      return { id: e.id, date: e.date, amount_inr: e.amount, category: e.category };
     },
   },
   {
@@ -530,7 +619,7 @@ export async function rpc(msg: Json, owner: boolean, ip: string): Promise<Json |
     const want = str(params.protocolVersion);
     return ok({
       protocolVersion: PROTOCOLS.includes(want) ? want : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: SERVER,
-      instructions: `Public tools describe Nikhil Paharia's services, prices and projects and can send him an enquiry.${owner ? " Owner tools are unlocked: leads, follow-ups, payments and visitors. " + DATA_NOTE : ""}`,
+      instructions: `Public tools describe Nikhil Paharia's services, prices and projects and can send him an enquiry.${owner ? " Owner tools are unlocked: leads, tasks, projects, calendar, quotations, documents (invoices, receipts, agreements, NDAs, policies…), expenses, campaigns, knowledge base, prospects and visitors. Nothing can be deleted or approved from here; payments need the owner's approval click. " + DATA_NOTE : ""}`,
     });
   }
   if (method === "ping") return ok({});

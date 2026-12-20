@@ -14,7 +14,7 @@ import { colDel, colGet, colList, colPut } from "./os.js";
  * every device see the same data; the old browser-only copies can be imported once.
  */
 const MAX_EXPENSES = 5000, MAX_QUOTES = 1000, MAX_DOCS = 2000;
-const docId = (d: Doc) => (isPolicy(d.type) ? `${d.type}:${d.business}` : d.number);
+export const docId = (d: Doc) => (isPolicy(d.type) ? `${d.type}:${d.business}` : d.number);
 const bad = (m: string) => new BookingError(400, m);
 
 // ── expenses ──
@@ -67,6 +67,11 @@ export async function nextQuoteNumber(date = istToday()): Promise<string> { retu
 
 // ── documents ──
 export const listDocs = async (): Promise<Doc[]> => (await colList<Doc>("docs")).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+export async function getDoc(id: unknown): Promise<Doc> {
+  const d = typeof id === "string" && id.length <= 160 ? await colGet<Doc>("docs", id) : null;
+  if (!d) throw new BookingError(404, "Document not found.");
+  return d;
+}
 export async function saveDoc(raw: unknown): Promise<Doc> {
   const d = raw as Doc;
   if (!d || typeof d !== "object" || typeof d.type !== "string") throw bad("Document missing.");
