@@ -329,12 +329,13 @@ const TOOLS: Tool[] = [
   },
   {
     name: "create_quotation", title: "Prepare a quotation (draft)", owner: true,
-    description: "Creates a DRAFT quotation from the business template for a client. Pricing rows come from the items you pass; if none are passed, a single row at the service's real starting price is used. Nothing is sent to the client.",
+    description: "Creates a DRAFT quotation from the business template for a client and saves it on the server, where it shows in Admin → Quotations. Pricing rows come from the items you pass; if none are passed, a single row at the service's real starting price is used. Pass milestones for a custom payment split (default 30/40/30). Nothing is sent to the client.",
     inputSchema: obj({
       client_name: { type: "string" }, client_company: { type: "string" }, client_phone: { type: "string", description: "10 digits" }, client_email: { type: "string" },
       service: SLUG, title: { type: "string", description: "Project title, defaults to the service name" },
       items: { type: "array", maxItems: 25, items: obj({ item: { type: "string" }, amount_inr: { type: "integer", minimum: 0 }, basis: { type: "string" } }, ["item", "amount_inr"]) },
       valid_days: { type: "integer", minimum: 1, maximum: 365 },
+      milestones: { type: "array", maxItems: 10, description: "Payment split, e.g. [{label:\"Advance\",percent:30},{label:\"On completion\",percent:70}]. Percents must add up to 100. Defaults to the template split.", items: obj({ label: { type: "string" }, percent: { type: "integer", minimum: 0, maximum: 100 } }, ["label", "percent"]) },
     }, ["client_name", "service"]),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     run: async (a) => {
@@ -346,6 +347,7 @@ const TOOLS: Tool[] = [
       if (Number.isInteger(a.valid_days)) q.validDays = a.valid_days as number;
       const rows = Array.isArray(a.items) ? (a.items as Record<string, unknown>[]) : [];
       q.items = rows.length ? rows.map((r) => ({ item: str(r.item), basis: str(r.basis), amount: Number(r.amount_inr) })) : [{ item: sv.title, basis: "Starting price", amount: sv.startingPrice }];
+      if (Array.isArray(a.milestones) && a.milestones.length) q.milestones = (a.milestones as Record<string, unknown>[]).slice(0, 10).map((m) => ({ label: str(m?.label), percent: Number(m?.percent) }));
       const saved = await saveQuote(q);
       await logActivity("mcp", "quotation.create", `${saved.number} · ${saved.clientName}`);
       return { number: saved.number, status: saved.status, total_inr: quoteTotal(saved), expires_on: quoteExpiry(saved), note: "Saved as a draft. Review and send it from the admin Quotations tab." };
@@ -354,7 +356,7 @@ const TOOLS: Tool[] = [
   {
     name: "update_quotation", title: "Update a quotation", owner: true,
     description: "Change a quotation's status (draft / sent / accepted / declined), validity or client details. Marking it 'sent' only records that Nikhil sent it — nothing is delivered from here.",
-    inputSchema: obj({ number: { type: "string" }, status: { type: "string", enum: [...QUOTE_STATUSES] }, valid_days: { type: "integer", minimum: 1, maximum: 365 }, client_phone: { type: "string" }, client_email: { type: "string" }, title: { type: "string" }, items: { type: "array", maxItems: 25, description: "Replaces the pricing rows", items: obj({ item: { type: "string" }, amount_inr: { type: "integer", minimum: 0 }, basis: { type: "string" } }, ["item", "amount_inr"]) } }, ["number"]),
+    inputSchema: obj({ number: { type: "string" }, status: { type: "string", enum: [...QUOTE_STATUSES] }, valid_days: { type: "integer", minimum: 1, maximum: 365 }, client_phone: { type: "string" }, client_email: { type: "string" }, title: { type: "string" }, items: { type: "array", maxItems: 25, description: "Replaces the pricing rows", items: obj({ item: { type: "string" }, amount_inr: { type: "integer", minimum: 0 }, basis: { type: "string" } }, ["item", "amount_inr"]) }, milestones: { type: "array", maxItems: 10, description: "Payment split, e.g. [{label:\"Advance\",percent:30},{label:\"On completion\",percent:70}]. Percents must add up to 100. Defaults to the template split.", items: obj({ label: { type: "string" }, percent: { type: "integer", minimum: 0, maximum: 100 } }, ["label", "percent"]) } }, ["number"]),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: async (a) => {
       const q = await getQuote(a.number);
@@ -364,6 +366,7 @@ const TOOLS: Tool[] = [
       if (typeof a.client_email === "string") q.clientEmail = str(a.client_email);
       if (typeof a.title === "string" && str(a.title)) q.title = str(a.title);
       if (Array.isArray(a.items)) q.items = (a.items as Record<string, unknown>[]).slice(0, 25).map((r) => ({ item: str(r?.item), basis: str(r?.basis), amount: Number(r?.amount_inr) }));
+      if (Array.isArray(a.milestones) && a.milestones.length) q.milestones = (a.milestones as Record<string, unknown>[]).slice(0, 10).map((m) => ({ label: str(m?.label), percent: Number(m?.percent) }));
       const s2 = await saveQuote(q);
       await logActivity("mcp", "quotation.update", `${s2.number} · ${s2.status}`);
       return { number: s2.number, status: s2.status, state: quoteState(s2, istToday()), valid_days: s2.validDays };

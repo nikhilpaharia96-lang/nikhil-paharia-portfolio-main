@@ -100,3 +100,17 @@ test("MCP: update_expense corrects an expense; update_quotation can replace pric
   await call("update_quotation", { number: q.number, items: [{ item: "Design", amount_inr: 2000 }, { item: "Build", amount_inr: 3000 }] });
   assert.equal(data(await call("get_quotation", { number: q.number })).total_inr ?? data(await call("get_quotation", { number: q.number })).total, 5000);
 });
+
+test("MCP: an AI can save a quotation with a custom 30/70 payment split (the Nomita example)", async () => {
+  const q = data(await call("create_quotation", { client_name: "Nomita Paharia", service: "website-development", title: "Website Development", items: [{ item: "Website Development", amount_inr: 15000 }], milestones: [{ label: "Advance", percent: 30 }, { label: "On completion", percent: 70 }] }));
+  assert.equal(q.status, "draft"); assert.equal(q.total_inr, 15000);
+  const got = data(await call("get_quotation", { number: q.number }));
+  assert.deepEqual(got.milestones, [{ label: "Advance", percent: 30 }, { label: "On completion", percent: 70 }]);
+  assert.equal(got.clientName, "Nomita Paharia");
+  assert.equal(data(await call("list_quotations", {})).quotations.some((x: any) => x.number === q.number), true);
+  // percents must add up to 100, on create and on update
+  assert.ok(isErr(await call("create_quotation", { client_name: "X", service: "website-development", milestones: [{ label: "a", percent: 30 }] })));
+  assert.ok(isErr(await call("update_quotation", { number: q.number, milestones: [{ label: "a", percent: 99 }] })));
+  await call("update_quotation", { number: q.number, milestones: [{ label: "Advance", percent: 50 }, { label: "On completion", percent: 50 }] });
+  assert.deepEqual(data(await call("get_quotation", { number: q.number })).milestones.map((m: any) => m.percent), [50, 50]);
+});
